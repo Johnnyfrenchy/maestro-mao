@@ -2,11 +2,12 @@
 import { isDone } from './progress';
 import type { SessionItem } from './session';
 import type { SpaceId } from '../content/types';
+import { localDayKey } from './dates';
 
 const SS_KEY = 'maestro.session.v1';
 const REVIEW_FLAG = 'maestro.session.review';
 export interface Stored { date: string; items: SessionItem[]; index: number }
-export const todayKey = () => new Date().toISOString().slice(0, 10);
+export const todayKey = () => localDayKey();
 
 export function loadStored(): Stored | null {
   try {

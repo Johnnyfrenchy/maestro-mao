@@ -74,13 +74,14 @@ export function kindMeta(kind: EarKind) {
 
 const KEY_PCS = [0, 2, 5, 7, 9]; // Do, Ré, Fa, Sol, La
 
-/** Cadence I–IV–V–I (i–iv–V–i en mineur) autour de la tonique `tonic`. */
+/**
+ * Cadence qui installe la tonalité autour de `tonic` : I–IV–V–I en majeur ;
+ * en mineur naturel i–iv–♭VII–i (pas de V majeur : sa sensible contredirait le 7e degré naturel demandé ensuite).
+ */
 export function cadenceFor(tonic: number, minor = false): number[][] {
   const t = tonic;
-  const I = minor ? [t, t + 3, t + 7] : [t, t + 4, t + 7];
-  const IV = minor ? [t + 5, t + 8, t + 12] : [t + 5, t + 9, t + 12];
-  const V = [t + 7, t + 11, t + 14];
-  return [I, IV, V, I];
+  if (minor) return [[t, t + 3, t + 7], [t + 5, t + 8, t + 12], [t - 2, t + 2, t + 5], [t, t + 3, t + 7]];
+  return [[t, t + 4, t + 7], [t + 5, t + 9, t + 12], [t + 7, t + 11, t + 14], [t, t + 4, t + 7]];
 }
 
 // ---------- Degrés ----------

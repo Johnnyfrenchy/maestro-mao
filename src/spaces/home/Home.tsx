@@ -11,6 +11,7 @@ import { navigate } from '../../router';
 import { AdventureMap } from './AdventureMap';
 import { lessonPath, loadStored, saveStored, skipDone, takeReviewFlag, todayKey, type Stored } from '../../core/sessionFlow';
 import './home.css';
+import { localDayKey } from '../../core/dates';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -35,7 +36,7 @@ export function Home() {
   const doneCount = allLessons.filter((l) => state.completed[l.id]).length;
   const weekMinutes = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - i);
-    return state.practice[d.toISOString().slice(0, 10)] ?? 0;
+    return state.practice[localDayKey(d)] ?? 0;
   }).reduce((a, b) => a + b, 0);
 
   const activeStored = stored && stored.index < stored.items.length ? stored : null;

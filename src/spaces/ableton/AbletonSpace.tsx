@@ -15,19 +15,25 @@ const DECK_LABEL: Record<string, string> = { raccourcis: 'Raccourcis', launchkey
 
 function Path() {
   const chapters = chaptersOf('ableton');
-  // Une leçon est ouverte si c'est la première du chapitre ou si la précédente est faite.
+  // Une leçon s'ouvre quand la précédente est faite (le 1er chapitre d'un chapitre attend la fin du chapitre d'avant)
+  // et quand ses prérequis de clavier sont faits.
   const unlockedIds = new Set<string>();
   const currentIds = new Set<string>();
-  for (const ch of chapters) {
+  const reasons = new Map<string, string>();
+  chapters.forEach((ch, ci) => {
     let found = false;
     ch.lessons.forEach((l, i) => {
-      if (i === 0 || isDone(ch.lessons[i - 1].id)) {
+      const prevOk = i > 0 ? isDone(ch.lessons[i - 1].id) : ci === 0 || chapters[ci - 1].lessons.every((x) => isDone(x.id));
+      const missing = (l.requires ?? []).filter((r) => !isDone(r));
+      if (!prevOk) reasons.set(l.id, i > 0 ? 'Termine la leçon précédente pour l\'ouvrir.' : 'Termine le chapitre précédent pour ouvrir celui-ci.');
+      else if (missing.length) reasons.set(l.id, `D'abord au clavier : « ${findLesson(missing[0])?.lesson.title ?? missing[0]} ».`);
+      if (prevOk && !missing.length) {
         unlockedIds.add(l.id);
         if (!isDone(l.id) && !found) { currentIds.add(l.id); found = true; }
       }
     });
-  }
-  return <LessonPath space="ableton" route="ableton" chapters={chapters} unlocked={(id) => unlockedIds.has(id)} currentIds={currentIds} />;
+  });
+  return <LessonPath space="ableton" route="ableton" chapters={chapters} unlocked={(id) => unlockedIds.has(id) || isDone(id)} currentIds={currentIds} lockReason={(id) => reasons.get(id) ?? null} />;
 }
 
 function Shortcuts() {

@@ -381,6 +381,10 @@ impl Piano {
         if bytes.len() < 3 {
             return;
         }
+        // Canal 10 (pads de batterie) : pas de piano.
+        if bytes[0] & 0x0F == 9 {
+            return;
+        }
         let Ok(mut e) = self.engine.lock() else { return };
         match bytes[0] & 0xF0 {
             0x90 if bytes[2] > 0 => e.note_on(bytes[1], bytes[2]),

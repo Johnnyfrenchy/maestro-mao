@@ -46,7 +46,8 @@ pub fn midi_connect(app: AppHandle, state: State<MidiState>, names: Vec<String>)
         if conns.contains_key(&name) {
             continue;
         }
-        let input = new_input()?;
+        // Un port occupé (ex. déjà ouvert par Live) ne doit pas empêcher de connecter les autres.
+        let Ok(input) = new_input() else { continue };
         let port = input
             .ports()
             .into_iter()
@@ -70,9 +71,10 @@ pub fn midi_connect(app: AppHandle, state: State<MidiState>, names: Vec<String>)
                     let _ = handle.emit("midi-message", MidiMessage { device: device.clone(), bytes: bytes.to_vec() });
                 },
                 (),
-            )
-            .map_err(|e| e.to_string())?;
-        conns.insert(name, conn);
+            );
+        if let Ok(conn) = conn {
+            conns.insert(name, conn);
+        }
     }
     Ok(conns.keys().cloned().collect())
 }

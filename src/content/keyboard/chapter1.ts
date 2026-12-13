@@ -55,7 +55,7 @@ const lesson1: Lesson = {
       kind: 'text',
       title: 'Où est le Do ?',
       body:
-        "Les touches blanches portent des noms. Le plus important : le **Do** est la blanche **juste à gauche d'un groupe de 2 noires**. Juste après viennent Ré, puis Mi.\n\nLe **Fa**, lui, est la blanche **juste à gauche d'un groupe de 3 noires**. Ensuite : Sol, La, Si, et on retombe sur Do.\n\nLes noires ont aussi un nom. On leur ajoute **#** (dièse : un demi-ton plus haut que la blanche à gauche) ou **♭** (bémol : un demi-ton plus bas que la blanche à droite). Pas besoin de les retenir maintenant.",
+        "Les touches blanches portent des noms. Le plus important : le **Do** est la blanche **juste à gauche d'un groupe de 2 noires**. Juste après viennent Ré, puis Mi.\n\nLe **Fa**, lui, est la blanche **juste à gauche d'un groupe de 3 noires**. Ensuite : Sol, La, Si, et on retombe sur Do.\n\nLes noires ont aussi des noms : on les verra très bientôt.",
     },
     {
       kind: 'quiz',
@@ -71,6 +71,7 @@ const lesson1: Lesson = {
       mode: 'sequence',
       anyOctave: true,
       showTarget: false,
+      distinct: true,
     },
     {
       kind: 'quiz',
@@ -93,7 +94,7 @@ const lesson2: Lesson = {
       kind: 'text',
       title: 'Sept noms, puis on recommence',
       body:
-        "Les touches blanches portent 7 noms : **Do, Ré, Mi, Fa, Sol, La, Si**. Après le Si, on retombe sur Do, un cran plus aigu.\n\nLe **Do central** est le Do le plus proche du milieu de ton clavier. Dans Maestro, c'est notre point de départ (MIDI 60, noté C4).",
+        "Les touches blanches portent 7 noms : **Do, Ré, Mi, Fa, Sol, La, Si**. Après le Si, on retombe sur Do, un cran plus aigu.\n\nLe **Do central** est le Do le plus proche du milieu de ton clavier. Dans Maestro, c'est notre point de départ (MIDI 60).\n\n**Attention au nom** : Maestro l'écrit **C4** (la norme des musiciens), mais **Live l'affiche C3** dans son piano roll. C'est la même touche, Live compte juste les octaves autrement.",
     },
     {
       kind: 'play',
@@ -126,6 +127,62 @@ const lesson2: Lesson = {
       instruction: 'Petit jeu : joue **Do – Mi – Sol** une note à la fois. Tu viens de dessiner l\'accord de Do.',
       notes: [60, 64, 67],
       mode: 'sequence',
+    },
+  ],
+};
+
+const lessonBlack: Lesson = {
+  id: 'kb-1-02b',
+  title: 'Les touches noires : dièses et bémols',
+  summary: 'Une touche noire, deux noms : le dièse monte, le bémol descend.',
+  minutes: 5,
+  xp: 25,
+  steps: [
+    {
+      kind: 'text',
+      title: 'Monter ou descendre d’un cran',
+      body:
+        "Entre deux touches voisines (noires ou blanches comprises), il y a un **demi-ton** : le plus petit pas du clavier.\n\n- Le **dièse** (**#**) **monte** d'un demi-ton : **Do#** est la noire juste à droite du Do.\n- Le **bémol** (**♭**) **descend** d'un demi-ton : **Ré♭** est la noire juste à gauche du Ré.\n\nTu vois l'astuce ? **Do#** et **Ré♭**, c'est **la même touche**. Une noire a deux noms, selon qu'on la regarde depuis la blanche de gauche ou celle de droite.",
+    },
+    {
+      kind: 'play',
+      instruction: 'Joue **Do#** : la noire juste à droite du Do central.',
+      notes: [61],
+      mode: 'together',
+    },
+    {
+      kind: 'play',
+      instruction: 'Joue **Mi♭** : la noire juste à gauche du Mi.',
+      notes: [63],
+      mode: 'together',
+      flats: true,
+    },
+    {
+      kind: 'quiz',
+      question: '**Ré#** et **Mi♭**, ce sont…',
+      choices: ['La même touche noire', 'Deux touches différentes', 'Une blanche et une noire'],
+      answer: 0,
+      explain: 'Ré# = le Ré monté d\'un demi-ton ; Mi♭ = le Mi descendu d\'un demi-ton. Les deux tombent sur la même noire, entre Ré et Mi.',
+    },
+    {
+      kind: 'play',
+      instruction: 'Le **groupe de 3 noires**, de gauche à droite : **Fa#, Sol#, La#**. Joue-les une par une.',
+      notes: [66, 68, 70],
+      mode: 'sequence',
+    },
+    {
+      kind: 'play',
+      instruction: 'Les mêmes touches en bémols : **Sol♭, La♭, Si♭**. Ce sont bien les mêmes touches !',
+      notes: [66, 68, 70],
+      mode: 'sequence',
+      flats: true,
+    },
+    {
+      kind: 'quiz',
+      question: 'Pourquoi n\'y a-t-il pas de noire entre **Mi et Fa** ?',
+      choices: ['Mi et Fa sont déjà à un demi-ton l\'un de l\'autre', 'C\'est une erreur de fabrication', 'Il y en a une, mais cachée'],
+      answer: 0,
+      explain: 'Mi–Fa et Si–Do sont déjà des demi-tons : pas de place pour une noire. C\'est pour ça que les noires forment des groupes de 2 et de 3.',
     },
   ],
 };
@@ -226,7 +283,7 @@ const lesson5: Lesson = {
       kind: 'text',
       title: 'Le demi-ton et le ton',
       body:
-        "Le plus petit écart du clavier est le **demi-ton** : deux touches voisines, noires ou blanches comprises. **Do → Do#** = 1 demi-ton (le **dièse** « # » monte d'un demi-ton).\n\nUn **ton** = 2 demi-tons. **Do → Ré** est un ton (on saute la noire entre les deux).\n\nÀ part deux endroits : **Mi → Fa** et **Si → Do** n'ont pas de noire entre elles. Ce sont des demi-tons.",
+        "Le plus petit écart du clavier est le **demi-ton** : deux touches voisines, noires ou blanches comprises. **Do → Do#** = 1 demi-ton (tu as vu le dièse : il monte d'un demi-ton).\n\nUn **ton** = 2 demi-tons. **Do → Ré** est un ton (on saute la noire entre les deux).\n\nÀ part deux endroits : **Mi → Fa** et **Si → Do** n'ont pas de noire entre elles. Ce sont des demi-tons.",
     },
     {
       kind: 'play',
@@ -245,7 +302,7 @@ const lesson5: Lesson = {
       question: 'Entre quelles notes de la gamme de Do majeur trouve-t-on les deux demi-tons ?',
       choices: ['Mi–Fa et Si–Do', 'Do–Ré et Fa–Sol', 'Ré–Mi et La–Si'],
       answer: 0,
-      explain: 'Les demi-tons tombent aux degrés III–IV et VII–VIII : c\'est Mi–Fa et Si–Do, exactement là où il n\'y a pas de noire.',
+      explain: 'Les demi-tons tombent entre la 3e et la 4e note, puis entre la 7e et la 8e : c\'est Mi–Fa et Si–Do, exactement là où il n\'y a pas de noire.',
     },
     {
       kind: 'listen',
@@ -263,12 +320,12 @@ const lesson5: Lesson = {
       kind: 'quiz',
       question: 'Pourquoi Sol majeur a-t-il un **Fa#** et pas un Fa ?',
       choices: [
-        'Pour que l\'avant-dernière note soit à un ton du Sol, comme le VII de la formule',
+        'Pour respecter la formule : un ton entre la 6e et la 7e note, puis un demi-ton jusqu\'au Sol',
         'Parce que Sol est plus aigu que Do',
         'C\'est juste une habitude',
       ],
       answer: 0,
-      explain: 'Entre le VI (Mi) et le VII, il faut un ton : donc Fa#. Puis un demi-ton jusqu\'au Sol. La formule décide tout.',
+      explain: 'Entre la 6e note (Mi) et la 7e, il faut un ton : donc Fa#. Puis un demi-ton jusqu\'au Sol. La formule décide tout.',
     },
   ],
 };
@@ -297,7 +354,7 @@ const lesson6: Lesson = {
       question: 'Quelle gamme sonne « sombre et épique » ?',
       choices: ['Do majeur', 'La mineur', 'Les deux pareil'],
       answer: 1,
-      explain: 'En La mineur, la 3e note (Do) est un demi-ton plus bas que celle de La majeur (Do#). Ce petit écart change toute l\'ambiance.',
+      explain: 'La mineur utilise les mêmes touches blanches que Do majeur, mais en partant du La : les demi-tons ne tombent plus au même endroit, et la 3e note (Do) est tout près de la base. C\'est ce petit écart qui rend l\'ambiance sombre.',
     },
     {
       kind: 'play',
@@ -491,5 +548,5 @@ export const keyboardChapter1: Chapter = {
   space: 'clavier',
   title: 'Premiers pas au clavier',
   subtitle: 'Des repères aux premiers accords : tout ce qu\'il faut pour faire sonner le clavier.',
-  lessons: [lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8],
+  lessons: [lesson1, lesson2, lessonBlack, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8],
 };

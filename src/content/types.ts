@@ -20,7 +20,9 @@ export type Step =
    * - together : toutes les notes enfoncées en même temps (accord). `anyOctave` : seules les classes de hauteur comptent.
    * - sequence : les notes jouées une par une dans l'ordre.
    */
-  | { kind: 'play'; instruction: Md; notes: number[]; mode: 'together' | 'sequence'; anyOctave?: boolean; showTarget?: boolean }
+  | { kind: 'play'; instruction: Md; notes: number[]; mode: 'together' | 'sequence'; anyOctave?: boolean; showTarget?: boolean;
+      /** Nommer les touches noires en bémols (par défaut : si la consigne parle de ♭). */ flats?: boolean;
+      /** En mode suite : chaque note doit être une touche différente (ex. « trouve 3 Do différents »). */ distinct?: boolean }
   /** Écouter un exemple (accord, gamme, progression) joué par l'app. */
   | { kind: 'listen'; instruction: Md; chords: number[][]; beat?: number; arpeggio?: boolean }
   /**

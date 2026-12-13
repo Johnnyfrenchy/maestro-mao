@@ -296,7 +296,7 @@ const lesson5: Lesson = {
       kind: 'text',
       title: 'Transposons : Ré mineur',
       body:
-        "Les chiffres ne changent pas, seules les notes bougent. En **Ré mineur** : **i** Rém, **VI** Si♭, **III** Fa, **VII** Do. Joue-les avec des positions proches, les renversements viennent plus tard.",
+        "Les chiffres ne changent pas, seules les notes bougent. Première tonalité avec une noire : **Ré mineur** utilise le **Si♭** (la noire juste à gauche du Si) à la place du Si. Pourquoi ? Parce que la formule du mineur, en partant de Ré, l'impose. En **Ré mineur** : **i** Rém, **VI** Si♭, **III** Fa, **VII** Do. Joue-les avec des positions proches, les renversements viennent plus tard.",
     },
     play('**i** : Ré mineur (Ré Fa La).', di),
     play('**VI** : Si♭ majeur (Si♭ Ré Fa).', dVI),

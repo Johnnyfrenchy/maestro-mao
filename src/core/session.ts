@@ -4,6 +4,7 @@ import type { Chapter, SpaceId } from '../content/types';
 import { CHAPTERS, CARDS } from '../content';
 import { getState } from './storage';
 import type { SrsCardState } from './srs';
+import { localDayKey } from './dates';
 
 export type SessionItem =
   | { kind: 'review'; cardIds: string[]; minutes: number }
@@ -83,7 +84,7 @@ export function sessionTotalMinutes(items: SessionItem[]): number {
   return items.reduce((n, i) => n + i.minutes, 0);
 }
 
-const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+const dayKey = (d: Date) => localDayKey(d);
 
 /**
  * Série de jours avec joker : un jour manqué par semaine (fenêtre glissante de 7 jours)

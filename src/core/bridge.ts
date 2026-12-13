@@ -37,6 +37,8 @@ export function startBridge() {
     if (!soundOn) return;
     // Notes du Launchkey déjà jouées par le moteur natif, directement depuis le thread MIDI.
     if (directOn && e.device !== 'écran') return;
+    // Pads de batterie (canal 10) : pas de piano.
+    if (e.channel === 10) return;
     if (e.type === 'noteon') {
       const out = noteMap ? noteMap(e.note) : [e.note];
       sounding.get(e.note)?.forEach(noteOff);

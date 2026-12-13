@@ -120,3 +120,12 @@ describe('maîtrise', () => {
     expect(bestScore(kind, 1)).toBe(9);
   });
 });
+
+import { cadenceFor as cad } from './ear';
+import { describe as d2, expect as e2, it as i2 } from 'vitest';
+d2('cadence mineure', () => {
+  i2('reste dans le mineur naturel (pas de sensible)', () => {
+    const minorPcs = new Set([0, 2, 3, 5, 7, 8, 10].map((i) => (9 + i) % 12));
+    cad(57, true).flat().forEach((n) => e2(minorPcs.has(((n % 12) + 12) % 12)).toBe(true));
+  });
+});

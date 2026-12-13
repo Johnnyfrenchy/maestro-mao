@@ -7,6 +7,7 @@ import { AudioLatency } from '../../components/AudioLatency';
 import { LivePanel, LiveVisionPanel } from '../../components/LivePanel';
 import { UpdateSettings } from '../../components/UpdateBanner';
 import { AudioWaveform } from 'lucide-preact';
+import { localDayKey } from '../../core/dates';
 
 export function Settings() {
   const s = useAppState();
@@ -17,7 +18,7 @@ export function Settings() {
     const blob = new Blob([exportState()], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `maestro-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `maestro-sauvegarde-${localDayKey()}.json`;
     a.click();
   };
   const upload = async (e: Event) => {

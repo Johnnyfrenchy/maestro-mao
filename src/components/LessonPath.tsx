@@ -9,7 +9,7 @@ import './path.css';
 
 const OFFSETS = [0, 52, 84, 52, 0, -52, -84, -52];
 
-export function LessonPath({ space, route, chapters, unlocked, currentIds, color }: {
+export function LessonPath({ space, route, chapters, unlocked, currentIds, color, lockReason }: {
   space: 'ableton' | 'clavier' | 'atelier';
   /** Couleur propre (ex. une région de style) ; sinon celle de l'espace. */
   color?: string;
@@ -17,6 +17,8 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds, color
   chapters: Chapter[];
   unlocked: (lessonId: string) => boolean;
   currentIds: Set<string>;
+  /** Message affiché sur une leçon verrouillée (sinon : « termine la leçon précédente »). */
+  lockReason?: (lessonId: string) => string | null;
 }) {
   const [open, setOpen] = useState<string | null>(null);
 
@@ -85,7 +87,7 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds, color
                               {done ? 'Revoir' : 'C’est parti'}
                             </button>
                           ) : (
-                            <div class="lp-pop-lock"><Lock size={15} /> Termine la leçon précédente pour l'ouvrir.</div>
+                            <div class="lp-pop-lock"><Lock size={15} /> {lockReason?.(l.id) ?? 'Termine la leçon précédente pour l\'ouvrir.'}</div>
                           )}
                         </div>
                       )}

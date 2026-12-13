@@ -1,5 +1,6 @@
 // Aventure : XP, rangs, leçons terminées, jours de pratique.
 import { getState, updateState } from './storage';
+import { localDayKey } from './dates';
 
 export interface Rank { id: string; name: string; minXp: number; motto: string }
 
@@ -23,7 +24,7 @@ export function isDone(id: string): boolean {
   return !!getState().completed[id];
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDayKey();
 
 /** Marque une leçon/un exercice comme terminé et donne l'XP (une seule fois par id). */
 export function complete(id: string, xp: number) {
@@ -54,7 +55,7 @@ export function streak(): number {
   let n = 0;
   const d = new Date();
   if (!days[today()]) d.setDate(d.getDate() - 1);
-  while (days[d.toISOString().slice(0, 10)]) {
+  while (days[localDayKey(d)]) {
     n++;
     d.setDate(d.getDate() - 1);
   }

@@ -32,6 +32,8 @@ function PlayStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'pl
   const [solved, setSolved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lang = getState().settings.noteNames;
+  const flats = step.flats ?? /♭|bémol/.test(step.instruction);
+  const [used, setUsed] = useState<number[]>([]);
 
   // Mode accord : toutes les notes cibles enfoncées en même temps.
   useEffect(() => {
@@ -45,18 +47,27 @@ function PlayStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'pl
     if (solved || step.mode !== 'sequence' || e.type !== 'noteon') return;
     const expected = step.notes[progress];
     const match = step.anyOctave ? (e.note - expected) % 12 === 0 : e.note === expected;
+    if (match && step.distinct && used.includes(e.note)) {
+      const msg = `Ce ${midiToName(e.note, lang, flats).replace(/-?\d+$/, '')}-là, tu l'as déjà joué : cherches-en un autre, plus grave ou plus aigu.`;
+      setError(msg);
+      onWrong(msg);
+      return;
+    }
     if (match) {
+      setUsed((u) => [...u, e.note]);
       setError(null);
       onWrong(null);
       const p = progress + 1;
       setProgress(p);
       if (p === step.notes.length) { setSolved(true); onSolved(); }
     } else {
-      const msg = `Tu as joué ${midiToName(e.note, lang)}, on attendait ${midiToName(expected, lang)}. On reprend depuis cette note.`;
+      const msg = step.anyOctave
+        ? `Tu as joué ${midiToName(e.note, lang, flats).replace(/-?\d+$/, '')}, on attendait un ${midiToName(expected, lang, flats).replace(/-?\d+$/, '')}.`
+        : `Tu as joué ${midiToName(e.note, lang, flats)}, on attendait ${midiToName(expected, lang, flats)}. On reprend depuis cette note.`;
       setError(msg);
       onWrong(msg);
     }
-  }, [progress, solved]);
+  }, [progress, solved, used]);
 
   const [low, high] = pianoRange(step.notes);
   const targets = step.showTarget === false ? [] : step.mode === 'sequence' && !solved ? [step.notes[progress]] : step.notes;
@@ -66,7 +77,7 @@ function PlayStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'pl
       {step.mode === 'sequence' && (
         <div class="progress sm"><div style={{ width: `${(progress / step.notes.length) * 100}%` }} /></div>
       )}
-      <PianoKeyboard low={low} high={high} targets={targets} targetPcs={step.anyOctave} labels="targets" />
+      <PianoKeyboard low={low} high={high} targets={targets} targetPcs={step.anyOctave} labels="targets" flats={flats} />
       <div class="row">
         <button class="btn" onClick={() => (step.mode === 'together' ? playNotes(step.notes) : playNotes(step.notes, { spread: 0.45, duration: 0.6 }))}><Volume2 size={18} /> Écouter le modèle</button>
         {!solved && !error && <span class="muted small">Joue sur ton Launchkey, ou sur le clavier ci-dessous.</span>}
@@ -246,12 +257,19 @@ function CountUp({ to }: { to: number }) {
   return <>{n}</>;
 }
 
+/** Étoiles de fin de leçon d'après le nombre d'erreurs (notes ou réponses fausses). */
+export function starsForErrors(n: number): 1 | 2 | 3 {
+  return n <= 1 ? 3 : n <= 5 ? 2 : 1;
+}
+
 export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () => void }) {
   const [i, setI] = useState(0);
   const [solved, setSolved] = useState<Record<number, boolean>>({});
   const [wrong, setWrong] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const started = useRef(Date.now());
+  const errors = useRef(0);
+  const onWrong = (m: string | null) => { if (m) errors.current++; setWrong(m); };
   const step = lesson.steps[i];
   const blocking = BLOCKING.includes(step.kind);
   const canNext = !blocking || solved[i];
@@ -281,14 +299,19 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
 
   if (finished) {
     const flow = sessionContext(lesson.id);
+    const stars = starsForErrors(errors.current);
     return (
       <div class="lesson-finish">
         <div class="finish-medal pop"><PartyPopper size={54} strokeWidth={2.2} /></div>
         <h1>Leçon terminée !</h1>
         <p class="finish-title">{lesson.title}</p>
-        <div class="finish-stars" aria-label="3 étoiles sur 3">
-          {[0, 1, 2].map((k) => <Star key={k} size={46} fill="#ffb020" color="#d98c00" class="finish-star" style={{ animationDelay: `${0.25 + k * 0.18}s` }} />)}
+        <div class="finish-stars" aria-label={`${stars} étoile${stars > 1 ? 's' : ''} sur 3`}>
+          {[0, 1, 2].map((k) => <Star key={k} size={46} fill={k < stars ? '#ffb020' : 'none'} color={k < stars ? '#d98c00' : '#c9cbd6'} class="finish-star" style={{ animationDelay: `${0.25 + k * 0.18}s` }} />)}
         </div>
+        <p class="muted small" style={{ margin: 0 }}>
+          {errors.current === 0 ? 'Sans faute, bravo !' : `${errors.current} erreur${errors.current > 1 ? 's' : ''} en route.`}
+          {stars < 3 && ' Refais la leçon quand tu veux pour décrocher les 3 étoiles.'}
+        </p>
         <div class="finish-xp">
           <Gem size={28} fill="currentColor" />
           <span>{already ? 'Révision faite' : <>+<CountUp to={lesson.xp} /> XP</>}</span>
@@ -331,11 +354,11 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
         </div>
       </div>
       <div class="lesson-step" key={i}>
-        <StepView step={step} onSolved={() => { setWrong(null); setSolved((s) => ({ ...s, [i]: true })); }} onWrong={setWrong} />
+        <StepView step={step} onSolved={() => { setWrong(null); setSolved((s) => ({ ...s, [i]: true })); }} onWrong={onWrong} />
       </div>
       <div class={`lesson-footer ${state}`} role="status" aria-live="polite">
         <div class="lesson-footer-in">
-          {state === 'idle' && (
+          {state !== 'right' && (
             <button class="btn btn-ghost" disabled={i === 0} onClick={() => go(i - 1)}>Précédent</button>
           )}
           {state === 'right' && (
