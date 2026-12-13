@@ -1,0 +1,17 @@
+.groove { display: grid; gap: 12px; }
+.groove-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.groove-controls .spacer { flex: 1; }
+.groove-tempo { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; }
+.groove-tempo input[type=range] { width: 150px; accent-color: var(--accent); }
+.groove-tempo input[type=number] { width: 64px; padding: 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+.groove-stage { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.groove-stage canvas { display: block; width: 100%; }
+.groove-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 40px; }
+.groove-status .feedback { flex: 1; min-width: 200px; }
+.groove-stars { font-size: 1.4rem; letter-spacing: 2px; color: var(--warn); }
+.groove-stars .off { color: var(--border); }
+.groove-score { font-weight: 700; }
+.feedback.perfect, .feedback.good { background: #e6f6ee; color: #136b46; }
+.feedback.early, .feedback.late { background: #fff5db; color: #8a5a00; }
+.feedback.miss, .feedback.wrong { background: #fdecec; color: #a3262a; }
+.groove-piano { opacity: .95; }

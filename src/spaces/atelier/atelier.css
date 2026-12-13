@@ -1,0 +1,8 @@
+.atelier { display: flex; flex-direction: column; gap: 18px; }
+.atelier h1 { color: var(--atelier); margin: 0; }
+.atelier-intro { border-left: 4px solid var(--atelier); }
+.atelier-controls { margin-bottom: 8px; gap: 16px; }
+.atelier-controls label { display: flex; flex-direction: column; gap: 4px; }
+.atelier select { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); }
+.atelier-prog { margin-top: 16px; }
+.atelier-chords { display: inline-flex; gap: 6px; }

@@ -1,0 +1,12 @@
+.fc-card { display: grid; gap: 16px; max-width: 640px; }
+.fc-face { min-height: 150px; display: grid; gap: 14px; align-content: center; text-align: center; padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+.fc-front { font-size: 1.15rem; font-weight: 600; }
+.fc-back { border-top: 1px dashed var(--border); padding-top: 12px; font-size: 1.1rem; }
+.fc-grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fc-grade { padding: 10px 6px; }
+.fc-again { border-color: var(--err); }
+.fc-hard { border-color: var(--warn); }
+.fc-good { border-color: var(--ok); }
+.fc-easy { border-color: var(--accent); }
+.fc-stats { gap: 8px; }
+.fc-done { text-align: center; justify-items: center; }
