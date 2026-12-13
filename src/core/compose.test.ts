@@ -16,16 +16,22 @@ describe('chiffres romains', () => {
   });
   it('La mineur', () => {
     expect(pcs('i', 9, 'minor')).toEqual([9, 0, 4]);
-    expect(pcs('VI', 9, 'minor')).toEqual([5, 9, 0]);
-    expect(pcs('VII', 9, 'minor')).toEqual([7, 11, 2]);
-    expect(pcs('♭VI', 9, 'minor')).toEqual(pcs('VI', 9, 'minor'));
+    expect(pcs('♭VI', 9, 'minor')).toEqual([5, 9, 0]);
+    expect(pcs('♭VII', 9, 'minor')).toEqual([7, 11, 2]);
+  });
+  it('accords enrichis et basses', () => {
+    expect(resolveChord('Iadd9', 0, 'major').name).toBe('Cadd9');
+    expect(resolveChord('i9', 0, 'dorian').name).toBe('Cm9');
+    expect(resolveChord('IVmaj7/I', 0, 'major').name).toBe('Fmaj7/C');
+    expect(resolveChord('V/VII', 0, 'major').bassPc).toBe(11);
+    expect(resolveChord('I5', 4, 'mixolydian').pcs).toEqual([4, 11]);
   });
   it('rejette le charabia', () => expect(() => parseRoman('IX')).toThrow());
 });
 
 describe('voicings', () => {
   it('conduite des voix serrée', () => {
-    for (const romans of [['I', 'vi', 'IV', 'V'], ['i', 'VI', 'III', 'VII'], ['ii7', 'V7', 'Imaj7', 'vi7']]) {
+    for (const romans of [['I', 'vi', 'IV', 'V'], ['i', '♭VI', '♭III', '♭VII'], ['ii7', 'V7', 'Imaj7', 'vi7']]) {
       const ch = voiceChords(romans, 0, 'major');
       ch.forEach((c) => c.notes.forEach((n) => { expect(n).toBeGreaterThanOrEqual(48); expect(n).toBeLessThanOrEqual(79); }));
       let tot = 0;
@@ -72,8 +78,8 @@ describe('génération', () => {
     }
   });
   it('substitutions : 3 à 5, toutes lisibles', () => {
-    for (const r of ['I', 'vi', 'IV', 'V7', 'i', 'iv', 'ii7', 'Imaj7', '♭VII', 'III']) {
-      const subs = substitutions(r, { tonic: 0, mode: r === 'i' || r === 'iv' || r === 'III' ? 'minor' : 'major' });
+    for (const r of ['I', 'vi', 'IV', 'V7', 'i', 'iv', 'ii7', 'Imaj7', '♭VII', '♭III', '♭VI', 'i9', 'IVadd9/I']) {
+      const subs = substitutions(r, { tonic: 0, mode: r.startsWith('i') || r.startsWith('♭') ? 'minor' : 'major' });
       expect(subs.length).toBeGreaterThanOrEqual(3);
       expect(subs.length).toBeLessThanOrEqual(5);
       subs.forEach((s) => { expect(() => resolveChord(s.roman, 0, 'major')).not.toThrow(); expect(s.why.length).toBeGreaterThan(5); });
@@ -128,16 +134,50 @@ describe('MIDI', () => {
   it('makeProgression', () => expect(makeProgression(['I'], 0, 'major').chords[0].name).toBe('C'));
 });
 
-import { voiceChords as vc2 } from './compose';
-describe('lecture des chiffres romains selon la grille', () => {
-  const names = (romans: string[], mode: any) => vc2(romans, 0, mode).map((c) => c.name);
-  it('une grille en I se lit en majeur, même en dorien', () => {
-    expect(names(['ii7', 'V7', 'Imaj7', 'vi7'], 'dorian')).toEqual(['Dm7', 'G7', 'Cmaj7', 'Am7']);
+import { MODES, inMode, spellPc, usesFlats, voiceChords as vc2 } from './compose';
+describe('les grilles respectent le mode choisi', () => {
+  it('toutes les notes de chaque grille, pour chaque style, mode et tonique, sont dans le mode (sauf emprunts déclarés)', () => {
+    for (const st of STYLES) {
+      for (const mode of st.modes) {
+        for (const tpl of st.templates[mode]!) {
+          for (let tonic = 0; tonic < 12; tonic++) {
+            for (const r of tpl) {
+              if (st.borrowed?.includes(r)) continue;
+              expect(inMode(r, tonic, mode), `${st.id} ${mode} ${tonic} ${r}`).toBe(true);
+            }
+          }
+        }
+      }
+    }
   });
-  it('une grille en i se lit en mineur naturel', () => {
-    expect(names(['i', 'VI', 'III', 'VII'], 'dorian')).toEqual(['Cm', 'A♭', 'E♭', 'B♭']);
+  it('chaque style a au moins 2 grilles de 4 accords, sans accord répété aux mesures 1 et 2', () => {
+    for (const st of STYLES) {
+      const all = st.modes.flatMap((m) => st.templates[m]!);
+      expect(all.length).toBeGreaterThanOrEqual(2);
+      all.forEach((t) => { expect(t).toHaveLength(4); expect(t[0]).not.toBe(t[1]); });
+      expect(st.modes).toContain(st.defaultMode);
+      st.modes.forEach((m) => expect(MODES.some((x) => x.id === m)).toBe(true));
+    }
   });
-  it('dorien : IV majeur', () => {
-    expect(names(['i7', 'IV7'], 'dorian')).toEqual(['Cm7', 'F7']);
+  it('la progression générée suit le mode demandé', () => {
+    for (const st of STYLES) for (const mode of st.modes) for (let seed = 1; seed <= 15; seed++) {
+      const p = generateProgression(st, seed % 12, mode, 8, seed);
+      p.romans.forEach((r) => expect(st.templates[mode]!.some((t) => t.includes(r))).toBe(true));
+    }
+  });
+  it('Do dorien en glitch-hop : plus de La♭m7, que des accords de Do dorien', () => {
+    const st = STYLES.find((s) => s.id === 'glitch')!;
+    for (let seed = 1; seed <= 30; seed++) {
+      const names = generateProgression(st, 0, 'dorian', 4, seed).chords.map((c) => c.name);
+      expect(names).not.toContain('A♭m7');
+    }
+    expect(vc2(['i7', 'IV7', '♭III', 'v7'], 0, 'dorian').map((c) => c.name)).toEqual(['Cm7', 'F7', 'E♭', 'Gm7']);
+  });
+  it('orthographe : bémols en Do/Fa/Si♭…, dièses en Sol/Ré/La…', () => {
+    expect(usesFlats(0, 'dorian')).toBe(true); // Do dorien = armure de Si♭
+    expect(usesFlats(7, 'major')).toBe(false);
+    expect(usesFlats(9, 'minor')).toBe(true); // La mineur noté en bémols (♭VI = Fa, ♭VII = Sol : pas d'altération)
+    expect(spellPc(3, 0, 'dorian', 'fr')).toBe('Mi♭');
+    expect(spellPc(6, 2, 'major', 'fr')).toBe('Fa♯');
   });
 });

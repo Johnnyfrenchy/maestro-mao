@@ -13,11 +13,25 @@ export function setSoundOn(v: boolean) {
 const AZERTY: Record<string, number> = { q: 0, z: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, m: 16 };
 let octaveBase = 60;
 
+/** Transforme une note jouée en notes entendues (verrouillage de gamme, accords à une touche). [] = ignorée. */
+export type NoteMap = (note: number) => number[];
+let noteMap: NoteMap | null = null;
+const sounding = new Map<number, number[]>();
+export function setNoteMap(f: NoteMap | null) { noteMap = f; }
+
 export function startBridge() {
   midi.events.on((e) => {
     if (!soundOn) return;
-    if (e.type === 'noteon') noteOn(e.note, e.velocity);
-    if (e.type === 'noteoff') noteOff(e.note);
+    if (e.type === 'noteon') {
+      const out = noteMap ? noteMap(e.note) : [e.note];
+      sounding.get(e.note)?.forEach(noteOff);
+      sounding.set(e.note, out);
+      out.forEach((n) => noteOn(n, e.velocity));
+    }
+    if (e.type === 'noteoff') {
+      (sounding.get(e.note) ?? [e.note]).forEach(noteOff);
+      sounding.delete(e.note);
+    }
   });
   // Débloque l'audio au premier clic ou à la première touche (contrainte WebView).
   const unlock = () => ensureAudio();

@@ -14,8 +14,10 @@ export function isBlackKey(midi: number): boolean {
 }
 
 /** "C4", "F#3"… (convention Ableton : C3 = 60 ; ici on suit la convention scientifique C4 = 60). */
-export function midiToName(midi: number, lang: 'en' | 'fr' = 'en'): string {
-  const names = lang === 'fr' ? NOTE_NAMES_FR : NOTE_NAMES_SHARP;
+export const NOTE_NAMES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
+export const NOTE_NAMES_FR_FLAT = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'] as const;
+export function midiToName(midi: number, lang: 'en' | 'fr' = 'en', flats = false): string {
+  const names = lang === 'fr' ? (flats ? NOTE_NAMES_FR_FLAT : NOTE_NAMES_FR) : (flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP);
   const octave = Math.floor(midi / 12) - 1;
   return `${names[pitchClass(midi)]}${octave}`;
 }

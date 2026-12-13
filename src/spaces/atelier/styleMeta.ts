@@ -1,12 +1,12 @@
 // Métadonnées partagées des régions de style (V4) : icône, couleur, lien avec les styles de l'assistant de composition.
-import { Disc3, Flame, Music, Orbit, Sun, Wine, Zap } from 'lucide-preact';
+import { Clapperboard, Coffee, Disc3, Flame, Guitar, Heart, Moon, Music, Orbit, Star, Sun, Sunset, Wine, Zap } from 'lucide-preact';
 import type { LucideIcon } from 'lucide-preact';
 import { STYLE_REGIONS } from '../../content';
 import { styleById } from '../../core/compose';
 import { isDone } from '../../core/progress';
 import { ATELIER_GATE } from '../../core/session';
 
-export const ICONS: Record<string, LucideIcon> = { epic: Flame, electro: Orbit, house: Disc3, glitch: Zap, jazz: Wine, indie: Sun };
+export const ICONS: Record<string, LucideIcon> = { epic: Flame, electro: Orbit, house: Disc3, glitch: Zap, jazz: Wine, indie: Sun, film: Clapperboard, synthwave: Sunset, lofi: Coffee, rnb: Heart, pop: Star, rock: Guitar, blues: Moon };
 
 /** Chapitre de style (st-epic…) → id de style de l'assistant (epic…). */
 export const COMPOSE_STYLE: Record<string, string> = {

@@ -226,7 +226,7 @@ const house3 = L('st-house-03', 'Rythme et production : kick, stabs, side-chain'
 const house4 = L('st-house-04', 'Mission : une boucle house de 8 mesures', 'Kick, basse, stabs et un petit filtre.', 18, 70, [
   text('Le cahier des charges',
     "**8 mesures**, **124 bpm**, **La dorien/mineur**. Kick à 4 temps, clap, charleston, basse syncopée, stabs m7 et side-chain sur la basse. Une idée par couche, sans en faire trop."),
-  action("Atelier de Maestro, style **House**, tonique La, mode dorien. Génère **8 mesures**, écoute, verrouille ce qui te plaît. Le mode dorien donne le côté groove.", "Les templates house sont courts : i7, iv7, ii7 – V7 – Imaj7."),
+  action("Atelier de Maestro, style **House**, tonique La, mode dorien. Génère **8 mesures**, écoute, verrouille ce qui te plaît. Le mode dorien donne le côté groove.", "Les grilles house tournent autour de i7/i9 et IV7/IV9 en dorien : deux accords qui se répondent suffisent à faire groover."),
   action("Dans Live, pose d'abord le **kick** et le **clap**, puis le **charleston** : la boucle doit déjà donner envie de bouger sans mélodie."),
   action("Ajoute la **basse** : joue-la en octave, sur les « et ». Laisse des silences, c'est eux qui font groover."),
   action("Ajoute les **stabs** (Lam7 – Rém7 sur 4 mesures, ×2). Active le **side-chain** du kick sur la basse et les stabs."),
@@ -403,7 +403,7 @@ const indie3 = L('st-indie-03', 'Rythme et production : croches, textures, ambia
 const indie4 = L('st-indie-04', 'Mission : un couplet et un refrain en 8 mesures', 'Quatre mesures calmes, quatre mesures ouvertes.', 18, 70, [
   text('Le cahier des charges',
     "**8 mesures**, **110 bpm**, **Do majeur**. Mesures 1 à 4 : couplet sur **vi – IV – I – V**, léger. Mesures 5 à 8 : refrain sur **I – V – vi – IV**, plus plein, avec une mélodie plus haute."),
-  action("Atelier de Maestro, style **Indie pop**, Do majeur. Génère 4 mesures, puis 8. Regarde les deux templates : vi – IV – I – V et I – V – vi – IV.", "Utilise le bouton de mélodie pour avoir une idée."),
+  action("Atelier de Maestro, style **Pop**, Do majeur. Génère 4 mesures, puis 8, jusqu'à tomber sur vi – IV – I – V et I – V – vi – IV. Essaie aussi le style **Indie psyché** pour une couleur plus rêveuse.", "Utilise le bouton de mélodie pour avoir une idée."),
   action("Couplet (m. 1 à 4) : **accords** en croches douces, basse, batterie légère (kick + charleston, pas de caisse claire)."),
   action("Refrain (m. 5 à 8) : ajoute la **caisse claire**, double la **basse**, passe la mélodie une **octave plus haut**. Ouvre le **retour de réverbération**."),
   action("Mesure 4 : petite **transition** (fill de batterie ou silence d'une croche) pour marquer le passage."),

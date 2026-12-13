@@ -1,8 +1,13 @@
 // Assistant de composition : styles, progressions en chiffres romains, voicings, basse, mélodie, export MIDI.
 // Logique pure : le hasard vient d'une graine injectable (mulberry32), donc tout est reproductible et testable.
+//
+// Convention des chiffres romains (celle des livres de pop/rock) : un chiffre nu est un degré de la gamme
+// MAJEURE de la tonique, ♭/♯ le décale d'un demi-ton. La casse donne la qualité (I majeur, i mineur).
+// Ex. en Do : i = Do mineur, ♭VI = La♭, ♭VII = Si♭, IV7 = Fa7. Chaque style a ses grilles PAR MODE,
+// et un test vérifie que toutes les notes appartiennent au mode (sauf emprunts déclarés).
 import { scaleById } from './theory';
 
-export type ModeId = 'major' | 'minor' | 'dorian' | 'mixolydian';
+export type ModeId = 'major' | 'minor' | 'dorian' | 'mixolydian' | 'lydian' | 'phrygian';
 export type TrackId = 'chords' | 'bass' | 'melody';
 export type Fn = 'T' | 'S' | 'D';
 
@@ -13,10 +18,28 @@ export const MODES: { id: ModeId; name: string }[] = [
   { id: 'minor', name: 'Mineur' },
   { id: 'dorian', name: 'Dorien' },
   { id: 'mixolydian', name: 'Mixolydien' },
+  { id: 'lydian', name: 'Lydien' },
+  { id: 'phrygian', name: 'Phrygien' },
 ];
 
+// ---------- Orthographe des notes (dièses ou bémols selon la tonalité) ----------
+const SHARP_EN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_EN = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const SHARP_FR = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+const FLAT_FR = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
 export const TONIC_NAMES = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
-const LETTERS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const MODE_OFFSET: Record<ModeId, number> = { major: 0, dorian: 2, phrygian: 4, lydian: 5, mixolydian: 7, minor: 9 };
+
+/** La tonalité s'écrit-elle en bémols ? (d'après la gamme majeure relative ; Do est noté en bémols pour les emprunts ♭VI, ♭VII). */
+export function usesFlats(tonic: number, mode: ModeId): boolean {
+  const rel = (((tonic - MODE_OFFSET[mode]) % 12) + 12) % 12;
+  return [0, 5, 10, 3, 8, 1, 6].includes(rel);
+}
+export function spellPc(pc: number, tonic: number, mode: ModeId, lang: 'en' | 'fr' = 'en'): string {
+  const flats = usesFlats(tonic, mode);
+  const t = lang === 'fr' ? (flats ? FLAT_FR : SHARP_FR) : (flats ? FLAT_EN : SHARP_EN);
+  return t[((pc % 12) + 12) % 12];
+}
 
 // ---------- Hasard ----------
 export type Rng = () => number;
@@ -39,7 +62,10 @@ export interface MelodyCfg { cells: Hit[][]; restProb: number; leapProb: number;
 export interface Style {
   id: string; name: string; description: string; color: string;
   bpm: [number, number]; modes: ModeId[]; defaultMode: ModeId;
-  templates: string[][];
+  /** Grilles de 4 accords, par mode. */
+  templates: Partial<Record<ModeId, string[][]>>;
+  /** Accords volontairement hors du mode (emprunts), autorisés par les tests. */
+  borrowed?: string[];
   chordArp: boolean; chordHits: Hit[];
   bassHits: BassHit[];
   melody: MelodyCfg;
@@ -47,62 +73,179 @@ export interface Style {
 
 const eighths = (len: number, vel = 80): Hit[] => Array.from({ length: 8 }, (_, i) => ({ beat: i * 0.5, len, vel: i % 2 ? vel - 12 : vel }));
 const sixteenths: Hit[] = Array.from({ length: 16 }, (_, i) => ({ beat: i * 0.25, len: 0.24, vel: i % 4 === 0 ? 84 : 66 }));
+const quarters = (kind: (b: number) => BassHit['kind'], len = 0.9): BassHit[] => [0, 1, 2, 3].map((b) => ({ beat: b, len, kind: kind(b), vel: b === 0 ? 98 : 84 }));
+const longNotes: Hit[][] = [[{ beat: 0, len: 2 }, { beat: 2, len: 2 }], [{ beat: 0, len: 3 }, { beat: 3, len: 1 }], [{ beat: 0, len: 1.5 }, { beat: 1.5, len: 0.5 }, { beat: 2, len: 2 }]];
+const songCells: Hit[][] = [[{ beat: 0, len: 1 }, { beat: 1, len: 0.5 }, { beat: 1.5, len: 0.5 }, { beat: 2, len: 2 }], [{ beat: 0.5, len: 0.5 }, { beat: 1, len: 1 }, { beat: 2, len: 1 }, { beat: 3, len: 1 }]];
+
+const S = (s: Omit<Style, 'modes'>): Style => ({ ...s, modes: Object.keys(s.templates) as ModeId[] });
 
 export const STYLES: Style[] = [
-  {
+  S({
     id: 'epic', name: 'Épique / trailer', color: '#d6455d',
     description: 'Accords tenus, basse en ostinato de croches, mélodie lente aux notes longues : le souffle des trailers.',
-    bpm: [80, 100], modes: ['minor'], defaultMode: 'minor',
-    templates: [['i', 'VI', 'III', 'VII'], ['i', 'VI', 'VII', 'i'], ['i', 'iv', 'VI', 'V'], ['i', '♭VI', '♭VII', 'i']],
+    bpm: [80, 100], defaultMode: 'minor',
+    templates: {
+      minor: [['i', '♭VI', '♭III', '♭VII'], ['i', '♭VI', '♭VII', 'v'], ['i', 'iv', '♭VI', '♭VII'], ['i', '♭VII', '♭VI', '♭VII'], ['♭VI', '♭VII', 'i', 'iv'], ['i', '♭VI', 'iv', 'V']],
+      phrygian: [['i', '♭II', '♭III', '♭II'], ['i', '♭II', '♭vii', 'i'], ['i', '♭VI', '♭II', 'i']],
+    },
+    borrowed: ['V'],
     chordArp: false, chordHits: [{ beat: 0, len: 4, vel: 78 }],
     bassHits: Array.from({ length: 8 }, (_, i) => ({ beat: i * 0.5, len: 0.45, kind: 'root' as const, vel: i === 0 ? 100 : 78 })),
-    melody: { cells: [[{ beat: 0, len: 2 }, { beat: 2, len: 2 }], [{ beat: 0, len: 3 }, { beat: 3, len: 1 }], [{ beat: 0, len: 1.5 }, { beat: 1.5, len: 0.5 }, { beat: 2, len: 2 }]], restProb: 0, leapProb: 0.15, repeatCell: false },
-  },
-  {
+    melody: { cells: longNotes, restProb: 0, leapProb: 0.15, repeatCell: false },
+  }),
+  S({
+    id: 'film', name: 'Film intime', color: '#8a6cd1',
+    description: 'Piano doux en arpèges lents, basses qui descendent, accords suspendus : la scène émouvante du film.',
+    bpm: [64, 80], defaultMode: 'major',
+    templates: {
+      major: [['I', 'V/VII', 'vi', 'IV'], ['Iadd9', 'iii', 'IV', 'iv'], ['IVadd9', 'I/III', 'ii7', 'Vsus4'], ['vi', 'IVmaj7', 'I', 'Vsus4']],
+      lydian: [['Imaj7', 'II', 'Imaj7', 'vii'], ['I', 'II/I', 'vii7', 'V']],
+      minor: [['iadd9', '♭VImaj7', '♭III', '♭VIIsus2'], ['i', 'i/♭VII', '♭VI', 'iv']],
+    },
+    borrowed: ['iv'],
+    chordArp: true, chordHits: eighths(0.9, 64),
+    bassHits: [{ beat: 0, len: 3.9, kind: 'root', vel: 80 }],
+    melody: { cells: longNotes, restProb: 0.05, leapProb: 0.2, repeatCell: false },
+  }),
+  S({
     id: 'electro', name: 'Électro orchestrale', color: '#3b7de8',
     description: 'Arpèges de doubles croches, basse sur les temps et petits motifs mélodiques qui reviennent en boucle.',
-    bpm: [118, 124], modes: ['minor', 'dorian'], defaultMode: 'minor',
-    templates: [['i', 'VI', 'III', 'VII'], ['i', 'v', 'VI', 'IV'], ['vi', 'IV', 'I', 'V']],
+    bpm: [118, 124], defaultMode: 'minor',
+    templates: {
+      minor: [['i', '♭VI', '♭III', '♭VII'], ['i', '♭VII', '♭VI', 'v'], ['iv', '♭VI', '♭VII', 'i'], ['iadd9', '♭VImaj7', '♭III', '♭VII']],
+      dorian: [['i7', 'IV', '♭VII', 'i7'], ['i7', 'ii7', '♭IIImaj7', 'IV7'], ['i9', '♭VIImaj7', '♭IIImaj7', 'IV']],
+    },
     chordArp: true, chordHits: sixteenths,
     bassHits: [0, 1, 2, 3].map((b) => ({ beat: b, len: 0.9, kind: 'root' as const, vel: b === 0 ? 100 : 86 })),
     melody: { cells: [[{ beat: 0, len: 0.5 }, { beat: 0.5, len: 0.5 }, { beat: 1, len: 1 }, { beat: 2, len: 0.5 }, { beat: 2.5, len: 0.5 }, { beat: 3, len: 1 }], [{ beat: 0, len: 0.75 }, { beat: 0.75, len: 0.75 }, { beat: 1.5, len: 0.5 }, { beat: 2, len: 2 }]], restProb: 0, leapProb: 0.2, repeatCell: true },
-  },
-  {
+  }),
+  S({
+    id: 'synthwave', name: 'Synthwave', color: '#c13fd8',
+    description: 'Années 80 au néon : accords tenus en croches, basse en octaves qui pulse, mélodie héroïque.',
+    bpm: [84, 110], defaultMode: 'minor',
+    templates: {
+      minor: [['i', '♭VI', '♭III', '♭VII'], ['i', '♭VII', '♭VI', '♭VII'], ['iadd9', '♭VImaj7', '♭IIIadd9', '♭VII'], ['♭VI', '♭VII', 'i', 'v']],
+      dorian: [['i', 'IV', '♭VII', '♭III'], ['i7', '♭VII', 'IV', 'IV']],
+    },
+    chordArp: false, chordHits: eighths(0.45, 72),
+    bassHits: Array.from({ length: 8 }, (_, i) => ({ beat: i * 0.5, len: 0.4, kind: i % 2 ? 'oct' as const : 'root' as const, vel: i % 2 ? 76 : 96 })),
+    melody: { cells: songCells, restProb: 0.05, leapProb: 0.25, repeatCell: false },
+  }),
+  S({
     id: 'house', name: 'House', color: '#f2661a',
     description: 'Stabs d’accords sur les contretemps, basse syncopée, mélodie rare : ça donne envie de bouger.',
-    bpm: [120, 126], modes: ['dorian', 'minor'], defaultMode: 'dorian',
-    templates: [['i7', 'i7', 'iv7', 'iv7'], ['ii7', 'V7', 'Imaj7'], ['vi7', 'ii7', 'V7']],
+    bpm: [120, 126], defaultMode: 'dorian',
+    templates: {
+      dorian: [['i9', 'IV9', 'i9', 'IV9'], ['i7', '♭IIImaj7', 'IV7', '♭VII'], ['i7', 'v7', '♭VIImaj7', 'IV7'], ['i9', '♭VIImaj7', 'IV9', 'v7']],
+      minor: [['i7', '♭VImaj7', '♭IIImaj7', '♭VII'], ['i7', 'iv7', '♭VImaj7', 'v7'], ['i9', 'iv9', 'i9', '♭VII']],
+    },
     chordArp: false, chordHits: [0.5, 1.5, 2.5, 3.5].map((b) => ({ beat: b, len: 0.3, vel: 88 })),
     bassHits: [{ beat: 0, len: 0.75, kind: 'root', vel: 100 }, { beat: 1.5, len: 0.5, kind: 'root' }, { beat: 2.75, len: 0.25, kind: 'oct' }, { beat: 3.5, len: 0.5, kind: 'fifth' }],
     melody: { cells: [[{ beat: 1.5, len: 0.5 }, { beat: 2.5, len: 1 }], [{ beat: 0.5, len: 0.5 }, { beat: 3, len: 1 }]], restProb: 0.45, leapProb: 0.25, repeatCell: false },
-  },
-  {
+  }),
+  S({
     id: 'glitch', name: 'Glitch-hop / électro-funk', color: '#1db57a',
     description: 'Coups d’accords courts et syncopés, basse funky avec octaves, petites phrases mélodiques.',
-    bpm: [95, 110], modes: ['dorian', 'mixolydian'], defaultMode: 'dorian',
-    templates: [['i7', 'i7', 'IV7', 'IV7'], ['I7', '♭VII', 'IV', 'I7']],
+    bpm: [95, 110], defaultMode: 'dorian',
+    templates: {
+      dorian: [['i7', '♭III', 'IV7', '♭VII'], ['i9', 'ii7', '♭III', 'IV7'], ['i7', 'IV9', '♭VII', 'v7'], ['i7', 'v7', 'IV7', '♭VII']],
+      mixolydian: [['I7', '♭VII', 'IV', 'I7'], ['I7', 'v7', '♭VII', 'IV'], ['I9', 'IV', '♭VIImaj7', 'IV']],
+    },
     chordArp: false, chordHits: [{ beat: 0, len: 0.3, vel: 92 }, { beat: 0.75, len: 0.2 }, { beat: 1.5, len: 0.3, vel: 88 }, { beat: 2.5, len: 0.2 }, { beat: 3.25, len: 0.4, vel: 90 }],
     bassHits: [{ beat: 0, len: 0.5, kind: 'root', vel: 100 }, { beat: 0.75, len: 0.25, kind: 'oct' }, { beat: 1.5, len: 0.25, kind: 'root' }, { beat: 2, len: 0.5, kind: 'root' }, { beat: 2.75, len: 0.25, kind: 'oct' }, { beat: 3, len: 0.25, kind: 'fifth' }, { beat: 3.5, len: 0.25, kind: 'oct' }, { beat: 3.75, len: 0.25, kind: 'approach' }],
     melody: { cells: [[{ beat: 0.5, len: 0.25 }, { beat: 0.75, len: 0.25 }, { beat: 1.5, len: 0.5 }, { beat: 2.5, len: 0.25 }, { beat: 2.75, len: 0.25 }, { beat: 3, len: 0.75 }], [{ beat: 0, len: 0.5 }, { beat: 1, len: 0.25 }, { beat: 1.25, len: 0.25 }, { beat: 2, len: 1 }]], restProb: 0.15, leapProb: 0.25, repeatCell: false },
-  },
-  {
+  }),
+  S({
+    id: 'lofi', name: 'Lo-fi hip-hop', color: '#a57c52',
+    description: 'Accords de neuvième jazzy posés lentement, basse ronde, mélodie paresseuse : parfait pour réviser.',
+    bpm: [70, 90], defaultMode: 'major',
+    templates: {
+      major: [['ii9', 'V9', 'Imaj9', 'vi9'], ['IVmaj7', 'iii7', 'ii7', 'Imaj7'], ['Imaj7', 'vi9', 'ii9', 'V7sus4'], ['IVmaj9', 'V6', 'iii7', 'vi9']],
+      dorian: [['i9', 'IV9', '♭IIImaj7', 'ii7']],
+      minor: [['i9', 'iv9', '♭VImaj7', 'v7'], ['♭VImaj7', 'v7', 'i9', 'i9']],
+    },
+    chordArp: false, chordHits: [{ beat: 0, len: 1.8, vel: 70 }, { beat: 2.5, len: 1.3, vel: 62 }],
+    bassHits: [{ beat: 0, len: 1.4, kind: 'root', vel: 92 }, { beat: 1.75, len: 0.5, kind: 'fifth', vel: 74 }, { beat: 2.5, len: 1.3, kind: 'root', vel: 84 }],
+    melody: { cells: [[{ beat: 0.5, len: 0.5 }, { beat: 1, len: 1 }, { beat: 2.75, len: 1 }], [{ beat: 0, len: 1.5 }, { beat: 2, len: 0.5 }, { beat: 2.5, len: 1.5 }]], restProb: 0.15, leapProb: 0.3, repeatCell: false },
+  }),
+  S({
+    id: 'rnb', name: 'RnB / néo-soul', color: '#b5446e',
+    description: 'Accords riches (maj9, m9) en nappes, basse chantante, mélodie souple et syncopée.',
+    bpm: [68, 92], defaultMode: 'major',
+    templates: {
+      major: [['IVmaj9', 'iii7', 'ii9', 'Imaj9'], ['Imaj9', 'iii7', 'vi9', 'IVmaj9'], ['ii9', 'iii7', 'IVmaj7', 'V7sus4'], ['vi9', 'ii9', 'IVmaj7', 'Imaj7']],
+      dorian: [['i9', 'IV9', 'i9', '♭VIImaj7'], ['ii7', '♭IIImaj7', 'IV9', 'i9']],
+    },
+    chordArp: false, chordHits: [{ beat: 0, len: 2.5, vel: 72 }, { beat: 2.75, len: 1.1, vel: 66 }],
+    bassHits: [{ beat: 0, len: 1.4, kind: 'root', vel: 94 }, { beat: 1.5, len: 0.5, kind: 'oct', vel: 72 }, { beat: 2.75, len: 0.5, kind: 'fifth', vel: 80 }, { beat: 3.5, len: 0.5, kind: 'approach', vel: 76 }],
+    melody: { cells: [[{ beat: 0.25, len: 0.5 }, { beat: 0.75, len: 0.75 }, { beat: 1.75, len: 1.25 }, { beat: 3.25, len: 0.5 }], [{ beat: 0, len: 0.75 }, { beat: 1, len: 0.5 }, { beat: 1.5, len: 1.5 }]], restProb: 0.1, leapProb: 0.3, repeatCell: false },
+  }),
+  S({
     id: 'jazz', name: 'Jazz fusion', color: '#d99a0b',
     description: 'Accords de septième en comping, basse marchante en noires, mélodie plus dense et sinueuse.',
-    bpm: [90, 110], modes: ['dorian', 'major'], defaultMode: 'dorian',
-    templates: [['ii7', 'V7', 'Imaj7', 'vi7'], ['Imaj7', 'Imaj7', 'IVmaj7', 'IVmaj7'], ['iii7', 'vi7', 'ii7', 'V7']],
+    bpm: [90, 110], defaultMode: 'dorian',
+    templates: {
+      dorian: [['i9', 'IV9', 'i9', 'IV9'], ['i7', 'ii7', '♭IIImaj7', 'IV7'], ['i9', '♭VIImaj7', '♭IIImaj7', 'IV9']],
+      major: [['ii7', 'V7', 'Imaj7', 'vi7'], ['Imaj7', 'vi7', 'ii7', 'V7'], ['iii7', 'vi7', 'ii9', 'V9'], ['Imaj9', 'IVmaj7', 'iii7', 'vi7']],
+      lydian: [['Imaj7', 'II7', 'vii7', 'Imaj7'], ['Imaj9', 'II9', 'Vmaj7', 'vii7']],
+    },
     chordArp: false, chordHits: [{ beat: 0, len: 1.5, vel: 80 }, { beat: 1.5, len: 0.5, vel: 70 }, { beat: 2.5, len: 1, vel: 76 }, { beat: 3.5, len: 0.4, vel: 66 }],
     bassHits: [{ beat: 0, len: 0.95, kind: 'root', vel: 96 }, { beat: 1, len: 0.95, kind: 'third' }, { beat: 2, len: 0.95, kind: 'fifth' }, { beat: 3, len: 0.95, kind: 'approach' }],
     melody: { cells: [[0, 0.5, 1, 1.5, 2, 2.5, 3].map((b) => ({ beat: b, len: 0.5 })), [{ beat: 0, len: 0.5 }, { beat: 0.5, len: 0.5 }, { beat: 1, len: 0.5 }, { beat: 1.5, len: 1 }, { beat: 2.5, len: 0.5 }, { beat: 3, len: 0.5 }, { beat: 3.5, len: 0.5 }]], restProb: 0.08, leapProb: 0.3, repeatCell: false },
-  },
-  {
-    id: 'indie', name: 'Indie pop', color: '#e0559a',
-    description: 'Accords en croches régulières, basse en noires et mélodie chantante à la Tame Impala.',
-    bpm: [100, 120], modes: ['major'], defaultMode: 'major',
-    templates: [['I', 'V', 'vi', 'IV'], ['I', 'iii', 'IV', 'iv'], ['vi', 'IV', 'I', 'V']],
+  }),
+  S({
+    id: 'indie', name: 'Indie psyché (dreamy)', color: '#e0559a',
+    description: 'Façon Tame Impala : accords enrichis (maj7, add9, sus), pédale de basse, arpège de synthé qui tourne, couleurs modales.',
+    bpm: [100, 116], defaultMode: 'dorian',
+    templates: {
+      dorian: [['i9', 'IV9', 'i9', '♭VIImaj7'], ['i7', 'IVadd9/I', '♭IIImaj7', 'IV'], ['i9', '♭IIImaj7', 'IV6', 'v7']],
+      mixolydian: [['Iadd9', '♭VIIadd9', 'IVmaj7', 'Iadd9'], ['I', 'v7', '♭VIImaj7', 'IV6'], ['Iadd9', '♭VII/I', 'IV/I', 'Iadd9']],
+      major: [['Imaj7', 'iii7', 'IVmaj7', 'iv6'], ['Iadd9', 'IVmaj7/I', 'vi7', 'IVmaj7'], ['Imaj7', 'vi9', 'IVmaj9', '♭VIImaj7']],
+      lydian: [['Imaj9', 'IIadd9', 'vii7', 'Vmaj7'], ['Imaj7', 'II/I', 'Imaj7', 'II/I']],
+    },
+    borrowed: ['iv6', '♭VIImaj7'],
+    chordArp: true, chordHits: sixteenths.map((h) => ({ ...h, len: 0.22, vel: (h.vel ?? 70) - 6 })),
+    bassHits: [{ beat: 0, len: 1.4, kind: 'root', vel: 96 }, { beat: 1.5, len: 0.5, kind: 'root', vel: 78 }, { beat: 2, len: 1, kind: 'oct', vel: 82 }, { beat: 3, len: 0.9, kind: 'fifth', vel: 80 }],
+    melody: { cells: songCells, restProb: 0.08, leapProb: 0.2, repeatCell: true },
+  }),
+  S({
+    id: 'pop', name: 'Pop', color: '#ef7d57',
+    description: 'Les grilles qui font les tubes, avec quelques couleurs (add9, sus4) : accords en croches, basse en noires, mélodie qui se chante.',
+    bpm: [96, 124], defaultMode: 'major',
+    templates: {
+      major: [['I', 'V', 'vi', 'IV'], ['vi', 'IV', 'I', 'V'], ['I', 'vi', 'IV', 'V'], ['IVadd9', 'I', 'V', 'vi'], ['Iadd9', 'Vsus4', 'vi7', 'IVmaj7'], ['I', 'V', '♭VI', '♭VII']],
+      mixolydian: [['I', '♭VII', 'IV', 'I']],
+    },
+    borrowed: ['♭VI', '♭VII'],
     chordArp: false, chordHits: eighths(0.42, 76),
-    bassHits: [0, 1, 2, 3].map((b) => ({ beat: b, len: 0.9, kind: b === 3 ? 'fifth' as const : 'root' as const, vel: b === 0 ? 98 : 84 })),
-    melody: { cells: [[{ beat: 0, len: 1 }, { beat: 1, len: 0.5 }, { beat: 1.5, len: 0.5 }, { beat: 2, len: 2 }], [{ beat: 0.5, len: 0.5 }, { beat: 1, len: 1 }, { beat: 2, len: 1 }, { beat: 3, len: 1 }]], restProb: 0.05, leapProb: 0.2, repeatCell: false },
-  },
+    bassHits: quarters((b) => (b === 3 ? 'fifth' : 'root')),
+    melody: { cells: songCells, restProb: 0.05, leapProb: 0.2, repeatCell: false },
+  }),
+  S({
+    id: 'rock', name: 'Rock', color: '#5a6270',
+    description: 'Power chords et accords francs en croches, basse qui martèle la fondamentale, riff de mélodie.',
+    bpm: [110, 140], defaultMode: 'mixolydian',
+    templates: {
+      mixolydian: [['I5', '♭VII5', 'IV5', 'I5'], ['I', 'IV', '♭VII', 'IV'], ['I', '♭VII', 'IV', 'IV'], ['I', 'v', '♭VII', 'IV']],
+      major: [['I', 'IV', 'V', 'IV'], ['I5', 'V5', 'vi', 'IV5'], ['IV', 'I', 'V', 'V']],
+      minor: [['i5', '♭VII5', '♭VI5', '♭VII5'], ['i', '♭VI', '♭III', '♭VII'], ['i5', 'iv5', '♭VII5', 'i5']],
+    },
+    chordArp: false, chordHits: eighths(0.4, 90),
+    bassHits: Array.from({ length: 8 }, (_, i) => ({ beat: i * 0.5, len: 0.42, kind: 'root' as const, vel: i % 2 ? 80 : 98 })),
+    melody: { cells: [[{ beat: 0, len: 0.5 }, { beat: 0.5, len: 0.5 }, { beat: 1, len: 1 }, { beat: 2.5, len: 0.5 }, { beat: 3, len: 1 }], [{ beat: 0, len: 1.5 }, { beat: 1.5, len: 0.5 }, { beat: 2, len: 2 }]], restProb: 0.05, leapProb: 0.25, repeatCell: true },
+  }),
+  S({
+    id: 'blues', name: 'Blues', color: '#2f6fb0',
+    description: 'Accords de septième sur la grille du blues (I7, IV7, V7), basse en marche, phrases qui répondent.',
+    bpm: [70, 100], defaultMode: 'mixolydian',
+    templates: {
+      mixolydian: [['I7', 'IV7', 'I7', 'I7'], ['IV7', '♯iv°7', 'I7', 'I7'], ['V7', 'IV7', 'I7', 'V7'], ['I7', 'IV7', 'I7', 'V7']],
+    },
+    borrowed: ['IV7', 'V7', '♯iv°7'],
+    chordArp: false, chordHits: [0, 1, 2, 3].map((b) => ({ beat: b + (b % 2 ? 0.33 : 0), len: 0.5, vel: b % 2 ? 66 : 80 })),
+    bassHits: [{ beat: 0, len: 0.95, kind: 'root', vel: 96 }, { beat: 1, len: 0.95, kind: 'third' }, { beat: 2, len: 0.95, kind: 'fifth' }, { beat: 3, len: 0.95, kind: 'approach' }],
+    melody: { cells: [[{ beat: 0, len: 0.66 }, { beat: 0.66, len: 0.34 }, { beat: 1, len: 1.5 }], [{ beat: 2, len: 0.66 }, { beat: 2.66, len: 0.34 }, { beat: 3, len: 1 }]], restProb: 0.1, leapProb: 0.25, repeatCell: true },
+  }),
 ];
 
 export function styleById(id: string): Style {
@@ -114,32 +257,52 @@ export function styleById(id: string): Style {
 // ---------- Chiffres romains ----------
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const NUMERALS = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
-const ROMAN_RE = /^([♭b♯#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°7|°|ø7|ø)?(maj7|7|sus4|sus2)?$/;
+const ROMAN_RE = /^([♭b♯#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°7|°|ø7|ø)?(maj9|maj7|add9|7sus4|sus4|sus2|9|7|6|5)?$/;
+const BASS_RE = /^([♭b♯#]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)$/;
 
-type Quality = 'maj' | 'min' | 'dim' | 'dim7' | 'm7b5' | 'dom7' | 'min7' | 'maj7' | 'sus2' | 'sus4';
+export type Quality = 'maj' | 'min' | 'dim' | 'dim7' | 'm7b5' | 'dom7' | 'min7' | 'maj7' | 'sus2' | 'sus4'
+  | 'add9' | 'madd9' | 'maj9' | 'm9' | 'dom9' | 'six' | 'm6' | '7sus4' | 'power';
 const Q_INTERVALS: Record<Quality, number[]> = {
   maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10],
   dom7: [0, 4, 7, 10], min7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus2: [0, 2, 7], sus4: [0, 5, 7],
+  add9: [0, 4, 7, 14], madd9: [0, 3, 7, 14], maj9: [0, 4, 7, 11, 14], m9: [0, 3, 7, 10, 14], dom9: [0, 4, 7, 10, 14],
+  six: [0, 4, 7, 9], m6: [0, 3, 7, 9], '7sus4': [0, 5, 7, 10], power: [0, 7, 12],
 };
-const Q_SYMBOL: Record<Quality, string> = { maj: '', min: 'm', dim: '°', dim7: '°7', m7b5: 'ø', dom7: '7', min7: 'm7', maj7: 'maj7', sus2: 'sus2', sus4: 'sus4' };
+const Q_SYMBOL: Record<Quality, string> = {
+  maj: '', min: 'm', dim: '°', dim7: '°7', m7b5: 'ø', dom7: '7', min7: 'm7', maj7: 'maj7', sus2: 'sus2', sus4: 'sus4',
+  add9: 'add9', madd9: 'm(add9)', maj9: 'maj9', m9: 'm9', dom9: '9', six: '6', m6: 'm6', '7sus4': '7sus4', power: '5',
+};
 
-export interface ParsedRoman { acc: number; degree: number; upper: boolean; quality: Quality }
+export interface ParsedRoman { acc: number; degree: number; upper: boolean; quality: Quality; bassRel: number | null }
+
+const accOf = (s: string) => (s === '♭' || s === 'b' ? -1 : s ? 1 : 0);
 
 export function parseRoman(roman: string): ParsedRoman {
-  const m = ROMAN_RE.exec(roman.trim());
+  const [main, bassS] = roman.trim().split('/');
+  const m = ROMAN_RE.exec(main);
   if (!m) throw new Error(`Chiffre romain illisible : ${roman}`);
   const [, accS, num, dimS, ext] = m;
   const upper = num === num.toUpperCase();
   const degree = NUMERALS.indexOf(num.toLowerCase());
-  const acc = accS === '♭' || accS === 'b' ? -1 : accS ? 1 : 0;
+  const acc = accOf(accS);
   let quality: Quality;
   if (dimS?.startsWith('°')) quality = dimS === '°7' || ext === '7' ? 'dim7' : 'dim';
   else if (dimS?.startsWith('ø')) quality = 'm7b5';
-  else if (ext === 'sus4' || ext === 'sus2') quality = ext;
-  else if (ext === 'maj7') quality = 'maj7';
+  else if (ext === 'sus4' || ext === 'sus2' || ext === '7sus4') quality = ext;
+  else if (ext === 'maj7' || ext === 'maj9') quality = ext;
+  else if (ext === 'add9') quality = upper ? 'add9' : 'madd9';
+  else if (ext === '9') quality = upper ? 'dom9' : 'm9';
   else if (ext === '7') quality = upper ? 'dom7' : 'min7';
+  else if (ext === '6') quality = upper ? 'six' : 'm6';
+  else if (ext === '5') quality = 'power';
   else quality = upper ? 'maj' : 'min';
-  return { acc, degree, upper, quality };
+  let bassRel: number | null = null;
+  if (bassS !== undefined) {
+    const b = BASS_RE.exec(bassS);
+    if (!b) throw new Error(`Basse illisible : ${roman}`);
+    bassRel = MAJOR[NUMERALS.indexOf(b[2].toLowerCase())] + accOf(b[1]);
+  }
+  return { acc, degree, upper, quality, bassRel };
 }
 
 function heptaIntervals(mode: ModeId): number[] {
@@ -152,52 +315,48 @@ export interface ChordInfo {
 }
 
 function functionOf(p: ParsedRoman): Fn {
+  if (p.acc < 0 && (p.degree === 5 || p.degree === 1)) return 'S';
   if (p.acc < 0 && p.degree === 6) return 'S';
-  if (p.acc < 0 && p.degree === 5) return 'S';
-  if (p.degree === 0 || p.degree === 2) return 'T';
-  if (p.degree === 5) return 'T';
+  if (p.acc < 0 && p.degree === 2) return 'T';
+  if (p.degree === 0 || p.degree === 2 || p.degree === 5) return 'T';
   if (p.degree === 1 || p.degree === 3) return 'S';
   return 'D';
 }
 
-const MINOR_NAT = [0, 2, 3, 5, 7, 8, 10];
-const MINOR_FAMILY: ModeId[] = ['minor', 'dorian', 'phrygian', 'harmonic-minor'] as ModeId[];
+const mod12 = (n: number) => ((n % 12) + 12) % 12;
 
-/**
- * Gamme de référence pour lire des chiffres romains : une grille construite sur « I » se lit en majeur,
- * une grille sur « i » se lit en mineur naturel (convention des chiffres romains). Sinon, selon la famille du mode.
- * La qualité (majeur/mineur) vient toujours de la casse du chiffre : en dorien, « IV7 » donne bien Fa7 en Do.
- */
-export function referenceScale(romans: string[], mode: ModeId): 'major' | 'minor' {
-  const bare = romans.map((r) => { try { return parseRoman(r); } catch { return null; } }).filter((p) => p && p.acc === 0 && p.degree === 0);
-  if (bare.some((p) => p!.upper)) return 'major';
-  if (bare.some((p) => !p!.upper)) return 'minor';
-  return MINOR_FAMILY.includes(mode) ? 'minor' : 'major';
-}
-
-/** Chiffre romain → accord (sans voicing). Les chiffres nus suivent la gamme de référence, ♭/♯ sont relatifs à la gamme majeure. */
-export function resolveChord(roman: string, tonic: number, mode: ModeId, ref: 'major' | 'minor' = MINOR_FAMILY.includes(mode) ? 'minor' : 'major'): Omit<ChordInfo, 'notes' | 'bass'> {
+/** Chiffre romain → accord (sans voicing). Chiffre nu = degré de la gamme majeure de la tonique ; ♭/♯ le décale. */
+export function resolveChord(roman: string, tonic: number, mode: ModeId): Omit<ChordInfo, 'notes' | 'bass'> & { bassPc: number } {
   const p = parseRoman(roman);
-  const rel = p.acc === 0 ? (ref === 'major' ? MAJOR : MINOR_NAT)[p.degree] : MAJOR[p.degree] + p.acc;
-  const rootPc = (((tonic + rel) % 12) + 12) % 12;
+  const rootPc = mod12(tonic + MAJOR[p.degree] + p.acc);
   const intervals = Q_INTERVALS[p.quality];
   const symbol = Q_SYMBOL[p.quality];
+  const bassPc = p.bassRel === null ? rootPc : mod12(tonic + p.bassRel);
+  const name = spellPc(rootPc, tonic, mode) + symbol + (bassPc !== rootPc ? `/${spellPc(bassPc, tonic, mode)}` : '');
   return {
-    roman, rootPc, quality: p.quality, intervals, symbol, name: LETTERS[rootPc] + symbol,
-    pcs: intervals.map((i) => (rootPc + i) % 12), fn: functionOf(p),
+    roman, rootPc, quality: p.quality, intervals, symbol, name, bassPc,
+    pcs: [...new Set(intervals.map((i) => (rootPc + i) % 12))], fn: functionOf(p),
   };
 }
 
-/** Toutes les dispositions serrées (renversements, décalages d'octave) d'un accord dans C3..G5. */
+/** Les notes de l'accord sont-elles toutes dans le mode ? */
+export function inMode(roman: string, tonic: number, mode: ModeId): boolean {
+  const scale = new Set(heptaIntervals(mode).map((i) => (tonic + i) % 12));
+  const c = resolveChord(roman, tonic, mode);
+  return c.pcs.every((p) => scale.has(p)) && scale.has(c.bassPc);
+}
+
+/** Toutes les dispositions serrées (renversements, décalages d'octave) d'un accord dans C3..A5. */
 function voicingCandidates(rootPc: number, intervals: number[]): number[][] {
   const out: number[][] = [];
+  const top = intervals.length >= 5 ? 81 : 79;
   for (let inv = 0; inv < intervals.length; inv++) {
     const rot = [...intervals.slice(inv), ...intervals.slice(0, inv).map((i) => i + 12)];
-    const base = rot.map((i) => rootPc + i); // ascendant, à partir d'une hauteur relative
-    for (let low = 48; low <= 79; low++) {
+    const base = rot.map((i) => rootPc + i);
+    for (let low = 48; low <= top; low++) {
       if (low % 12 !== base[0] % 12) continue;
       const notes = base.map((n) => n - base[0] + low);
-      if (notes[notes.length - 1] <= 79) out.push(notes);
+      if (notes[notes.length - 1] <= top) out.push(notes);
     }
   }
   return out;
@@ -213,10 +372,9 @@ function motion(prev: number[], cur: number[]): number {
 /** Choisit pour chaque accord le renversement le plus proche du précédent (premier accord autour de C4). */
 export function voiceChords(romans: string[], tonic: number, mode: ModeId): ChordInfo[] {
   const out: ChordInfo[] = [];
-  const ref = referenceScale(romans, mode);
   let prev: number[] | null = null;
   for (const roman of romans) {
-    const c = resolveChord(roman, tonic, mode, ref);
+    const { bassPc, ...c } = resolveChord(roman, tonic, mode);
     const cands = voicingCandidates(c.rootPc, c.intervals);
     let best = cands[0], bestScore = Infinity;
     for (const v of cands) {
@@ -225,7 +383,7 @@ export function voiceChords(romans: string[], tonic: number, mode: ModeId): Chor
       if (score < bestScore) { bestScore = score; best = v; }
     }
     prev = best;
-    out.push({ ...c, notes: best, bass: 36 + c.rootPc });
+    out.push({ ...c, notes: best, bass: 36 + bassPc });
   }
   return out;
 }
@@ -236,17 +394,20 @@ export function makeProgression(romans: string[], tonic: number, mode: ModeId): 
   return { tonic, mode, romans, chords: voiceChords(romans, tonic, mode) };
 }
 
-/** Une carte d'accord par mesure ; un gabarit de 2-3 accords est étalé sur 4 mesures. */
+/** Grilles disponibles pour un style dans un mode (repli sur le mode par défaut). */
+export function templatesFor(style: Style, mode: ModeId): string[][] {
+  return style.templates[mode] ?? style.templates[style.defaultMode]!;
+}
+
+/** Une carte d'accord par mesure. En 8 mesures, la 2e moitié prend une autre grille du même mode. */
 export function generateProgression(style: Style, tonic: number, mode: ModeId, bars: 4 | 8, seed: number, keep?: (string | null)[]): Progression {
   const r = mulberry32(seed);
-  const tpl = pick(r, style.templates);
-  const four = tpl.length === 4 ? [...tpl] : tpl.length === 3 ? [tpl[0], tpl[0], tpl[1], tpl[2]] : [tpl[0], tpl[0], tpl[1], tpl[1]];
-  let romans = four;
+  const tpls = templatesFor(style, mode);
+  const first = pick(r, tpls);
+  let romans = [...first];
   if (bars === 8) {
-    const second = [...four];
-    // 2e passage : on tourne autour d'une dominante pour relancer la boucle.
-    if (r() < 0.7 && !/^V/i.test(second[3]) ) second[3] = style.id === 'indie' || style.id === 'jazz' || mode === 'major' ? 'V' : 'V7';
-    romans = [...four, ...second];
+    const others = tpls.filter((t) => t !== first);
+    romans = [...first, ...(others.length && r() < 0.6 ? pick(r, others) : first)];
   }
   if (keep) romans = romans.map((x, i) => keep[i] ?? x);
   return makeProgression(romans, tonic, mode);
@@ -255,47 +416,64 @@ export function generateProgression(style: Style, tonic: number, mode: ModeId, b
 // ---------- Substitutions ----------
 export interface Substitution { roman: string; why: string }
 
+/** Propositions de remplacement pour un accord, dans la convention « degrés de la gamme majeure ». */
 export function substitutions(roman: string, ctx: { tonic: number; mode: ModeId }): Substitution[] {
-  const p = parseRoman(roman);
-  const minorish = ctx.mode === 'minor' || ctx.mode === 'dorian';
-  const seventh = ['dom7', 'min7', 'maj7', 'm7b5', 'dim7'].includes(p.quality);
+  const p = parseRoman(roman.split('/')[0]);
+  const minorish = ctx.mode === 'minor' || ctx.mode === 'dorian' || ctx.mode === 'phrygian';
+  const seventhLike = !['maj', 'min', 'dim', 'power', 'sus2', 'sus4'].includes(p.quality);
   const cands: Substitution[] = [];
   const add = (r: string, why: string) => cands.push({ roman: r, why });
-  const lc = (s: string) => s.toLowerCase();
   const num = NUMERALS[p.degree];
-  const bare = (p.acc < 0 ? '♭' : '') + (p.upper ? num.toUpperCase() : num);
+  const acc = p.acc < 0 ? '♭' : p.acc > 0 ? '♯' : '';
+  const bare = acc + (p.upper ? num.toUpperCase() : num);
+  const key = `${acc}${p.degree}`;
 
-  if (p.acc === 0) {
-    if (p.degree === 0) {
-      if (p.upper) { add('vi', 'Relatif mineur : mêmes notes à deux près, même fonction tonique, mais plus tendre.'); add('iii', 'Autre accord de couleur tonique, plus suspendu et rêveur.'); }
-      else { add('III', 'Relatif majeur : plus lumineux, tu gardes la même tonalité.'); add('VI', 'Partage deux notes avec le i et ouvre l’harmonie vers le haut.'); }
-    } else if (p.degree === 3) {
-      if (p.upper) { add('ii', 'Même fonction sous-dominante, un peu plus doux et jazzy.'); add('iv', 'Emprunt au mode mineur : la touche mélancolique qui fait fondre.'); }
-      else { add('IV', 'Le IV majeur du dorien : plus ouvert, très groovy.'); add('VI', 'Partage deux notes avec iv et monte d’un cran en émotion.'); add('♭II', 'Accord napolitain : classique dramatique, parfait pour l’épique.'); }
-    } else if (p.degree === 4) {
+  switch (key) {
+    case '0':
+      if (p.upper) { add('vi', 'Relatif mineur : même fonction tonique, plus tendre.'); add('iii', 'Autre couleur tonique, plus suspendue et rêveuse.'); }
+      else { add('♭III', 'Relatif majeur : plus lumineux, même tonalité.'); add('♭VI', 'Partage deux notes avec le i et ouvre l’harmonie.'); }
+      break;
+    case '3':
+      if (p.upper) { add('ii', 'Même fonction sous-dominante, plus doux et jazzy.'); add('iv', 'Emprunt au mineur : la touche mélancolique qui fait fondre.'); }
+      else { add('IV', 'Le IV majeur du dorien : plus ouvert, très groovy.'); add('♭VI', 'Partage deux notes avec iv et monte d’un cran en émotion.'); add('♭II', 'Accord napolitain : dramatique, parfait pour l’épique.'); }
+      break;
+    case '4':
       add('vii°', 'Même fonction dominante, tension plus instable qui tire vers la tonique.');
-      if (!p.upper) add('V', 'V majeur (comme en mineur harmonique) : une vraie résolution vers i.');
-      if (p.upper) add('♭II7', 'Substitution tritonique : même tension, basse qui descend d’un demi-ton.');
-    } else if (p.degree === 5) {
-      if (!p.upper) { add('I', 'Relatif majeur : même couleur, version éclaircie.'); add('IV', 'Partage deux notes avec vi, fonction sous-dominante : la boucle respire.'); }
+      if (!p.upper) add('V', 'V majeur (mineur harmonique) : une vraie résolution vers i.');
+      else { add('♭II7', 'Substitution tritonique : même tension, basse qui descend d’un demi-ton.'); add('v', 'Dominante mineure : plus douce, plus modale.'); }
+      break;
+    case '5':
+      if (!p.upper) { add('I', 'Relatif majeur : même couleur, version éclaircie.'); add('IV', 'Fonction sous-dominante : la boucle respire.'); }
       else { add('♭VI', 'Emprunt modal : couleur « film » épique.'); add('iv', 'Plus sombre, tout en gardant la descente.'); }
-    } else if (p.degree === 1) {
+      break;
+    case '1':
       add('IV', 'Même fonction sous-dominante, plus franc.');
-    }
-    if (!minorish && p.degree === 3 && p.upper) add('♭VII', 'Emprunt mixolydien : un côté rock/pop qui ouvre la porte.');
-  } else if (p.acc < 0 && p.degree === 6) {
-    add('IV', 'Même fonction sous-dominante, plus stable.');
-    add('v', 'Dominante mineure : tension plus douce.');
-  } else if (p.acc < 0 && p.degree === 5) {
-    add('IV', 'Même fonction sous-dominante, sans l’emprunt.');
-    add('iv', 'Emprunt voisin : plus sombre, plus intime.');
+      if (!p.upper) add('♭II', 'Napolitain : couleur sombre et dramatique.');
+      break;
+    case '♭5':
+      add('iv', 'Même fonction sous-dominante, plus intime.');
+      add('IV', 'Version majeure, sans l’emprunt.');
+      if (!minorish) add('vi', 'Le relatif mineur, plus attendu.');
+      break;
+    case '♭6':
+      add('IV', 'Même fonction sous-dominante, plus stable.');
+      add('v', 'Dominante mineure : tension plus douce.');
+      add('♭VI', 'Glisse d’un ton vers le bas : effet épique.');
+      break;
+    case '♭2':
+      add('i', 'Retour à la tonique mineure.');
+      add('♭VI', 'Toujours sombre, mais plus apaisé.');
+      add('♭VII', 'Couleur rock/pop qui ouvre la porte.');
+      break;
   }
+  if (!minorish && key === '3' && p.upper) add('♭VII', 'Emprunt mixolydien : un côté rock/pop qui ouvre la porte.');
 
-  if (!seventh && p.quality !== 'dim') add(`${bare}7`, p.upper ? 'Ajoute la septième de dominante : plus de tension, envie d’avancer.' : 'Ajoute la septième : couleur plus chaude et plus riche.');
-  if (!seventh && p.upper && p.quality !== 'dim') add(`${bare}maj7`, 'Septième majeure : velouté, planant, très cinéma.');
-  if (seventh && p.quality !== 'dim7') add(bare, 'Retire la septième : retour à un accord plus simple et plus franc.');
+  if (!seventhLike && p.quality !== 'dim') add(`${bare}7`, p.upper ? 'Ajoute la septième de dominante : plus de tension, envie d’avancer.' : 'Ajoute la septième : couleur plus chaude et plus riche.');
+  if (!seventhLike && p.upper && p.quality !== 'dim') add(`${bare}maj7`, 'Septième majeure : velouté, planant, très cinéma.');
+  if (!seventhLike && p.quality !== 'dim') add(`${bare}add9`, 'Ajoute la neuvième : plus d’air et de lumière, très pop moderne.');
+  if (seventhLike && p.quality !== 'dim7') add(bare, 'Version simple : retour à un accord plus franc.');
   if (p.quality === 'maj' || p.quality === 'min' || p.quality === 'dom7' || p.quality === 'min7') {
-    add(`${num.toUpperCase()}sus4`.replace(/^/, p.acc < 0 ? '♭' : ''), 'Suspendu : la tierce disparaît, l’accord attend une résolution.');
+    add(`${acc}${num.toUpperCase()}sus4`, 'Suspendu : la tierce disparaît, l’accord attend une résolution.');
   }
   const seen = new Set([roman]);
   const out: Substitution[] = [];
@@ -305,7 +483,6 @@ export function substitutions(roman: string, ctx: { tonic: number; mode: ModeId 
     seen.add(c.roman);
     out.push(c);
   }
-  void lc;
   return out.slice(0, 5);
 }
 
@@ -459,6 +636,6 @@ export function toMidiFile(events: NoteEvent[], bpm: number): Uint8Array {
 
 /** Texte à copier : « Cm | A♭ | E♭ | B♭ ». */
 export function chordsToText(prog: Progression, styleName: string, bpm: number): string {
-  const key = `${LETTERS[prog.tonic]} ${MODES.find((m) => m.id === prog.mode)?.name.toLowerCase() ?? ''}`;
+  const key = `${spellPc(prog.tonic, prog.tonic, prog.mode)} ${MODES.find((m) => m.id === prog.mode)?.name.toLowerCase() ?? ''}`;
   return `${styleName} · ${key} · ${bpm} bpm\n${prog.chords.map((c) => c.name).join(' | ')}\n${prog.romans.join(' | ')}`;
 }

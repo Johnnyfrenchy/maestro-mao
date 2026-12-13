@@ -14,9 +14,11 @@ export interface PianoProps {
   labels?: 'none' | 'c' | 'all' | 'targets';
   /** Couleur des cibles : 'hint' (contour) ou 'solid'. */
   targetStyle?: 'hint' | 'solid';
+  /** Nommer les touches noires en bémols (selon la tonalité). */
+  flats?: boolean;
 }
 
-export function PianoKeyboard({ low = 48, high = 72, targets = [], targetPcs = false, labels = 'c', targetStyle = 'solid' }: PianoProps) {
+export function PianoKeyboard({ low = 48, high = 72, targets = [], targetPcs = false, labels = 'c', targetStyle = 'solid', flats = false }: PianoProps) {
   const held = new Set(useHeldNotes());
   const lang = getState().settings.noteNames;
   const targetSet = new Set(targets);
@@ -38,7 +40,7 @@ export function PianoKeyboard({ low = 48, high = 72, targets = [], targetPcs = f
     if (labels === 'none') return null;
     if (labels === 'c' && pitchClass(n) !== 0) return null;
     if (labels === 'targets' && !isTarget(n)) return null;
-    return <span class="key-label">{midiToName(n, lang)}</span>;
+    return <span class="key-label">{midiToName(n, lang, flats)}</span>;
   };
 
   const cls = (n: number) =>

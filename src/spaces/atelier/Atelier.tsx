@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { AudioWaveform, Clipboard, Dices, Drum, FileMusic, FolderOpen, Lock, LockOpen, Music, Play, Square, Trash2 } from 'lucide-preact';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { playNotes } from '../../core/audio';
-import { NOTE_NAMES_FR, SCALES, scaleById, scaleNotes } from '../../core/theory';
-import { MODES, STYLES, TONIC_NAMES, chordsToText, generateMelody, generateProgression, makeProgression, renderEvents, styleById, substitutions, toMidiFile } from '../../core/compose';
+import { scaleById } from '../../core/theory';
+import { MODES, STYLES, TONIC_NAMES, usesFlats, chordsToText, generateMelody, generateProgression, makeProgression, renderEvents, styleById, substitutions, toMidiFile } from '../../core/compose';
 import type { Fn, ModeId, NoteEvent, TrackId } from '../../core/compose';
 import { live, notesToMessages } from '../../core/live';
 import { useLiveLink } from '../../core/hooks';
 import { saveFile, openSavedFolder } from '../../core/files';
 import { startPreview, stopPreview, updatePreview, setLive } from './preview';
 import './atelier.css';
+import { Sandbox } from './Sandbox';
 
 import { ICONS, takePreselectedStyle } from './styleMeta';
 const FN_LABEL: Record<Fn, string> = { T: 'Tonique', S: 'Sous-dominante', D: 'Dominante' };
@@ -60,9 +61,10 @@ export function Composer() {
     setRomans([]); setLocks([]); setSelected(null); setMelodySeed(null); stop();
   };
 
-  const generate = (n = bars) => {
-    const keep = romans.map((r, i) => (locks[i] ? r : null));
-    const p = generateProgression(style, tonic, mode, n, newSeed(), keep);
+  const generate = (n = bars, m = mode, keepLocks = true) => {
+    const keep = keepLocks ? romans.map((r, i) => (locks[i] ? r : null)) : undefined;
+    const p = generateProgression(style, tonic, m, n, newSeed(), keep);
+    if (!keepLocks) setLocks(p.romans.map(() => false));
     setRomans(p.romans);
     setLocks((l) => p.romans.map((_, i) => !!l[i]));
     setSelected(null);
@@ -99,10 +101,6 @@ export function Composer() {
   const scalePcs = scale.intervals.map((i) => 48 + tonic + i);
   const sel = prog && selected !== null ? { i: selected, chord: prog.chords[selected], subs: substitutions(romans[selected], { tonic, mode }) } : null;
 
-  // Bac à sable
-  const [sbTonic, setSbTonic] = useState(0);
-  const [sbScale, setSbScale] = useState('minor');
-  const sbTargets = scaleNotes(48 + sbTonic, sbScale, false);
 
   return (
     <div class="atelier">
@@ -129,8 +127,12 @@ export function Composer() {
             </select>
           </label>
           <label class="small muted">Mode
-            <select value={mode} onChange={(e) => setMode((e.currentTarget as HTMLSelectElement).value as ModeId)}>
-              {MODES.map((m) => <option key={m.id} value={m.id}>{m.name}{style.modes.includes(m.id) ? ' ★' : ''}</option>)}
+            <select value={mode} onChange={(e) => {
+              const m = (e.currentTarget as HTMLSelectElement).value as ModeId;
+              setMode(m);
+              if (romans.length) generate(romans.length as 4 | 8, m, false);
+            }}>
+              {MODES.filter((m) => style.modes.includes(m.id)).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
           </label>
           <label class="small muted tempo">Tempo : <strong>{bpm} bpm</strong>
@@ -143,7 +145,7 @@ export function Composer() {
           </div>
           <button class="btn btn-atelier btn-lg gen" onClick={() => generate()}><Dices size={22} /> {romans.length ? 'Générer à nouveau' : 'Générer'}</button>
         </div>
-        <p class="muted small" style={{ margin: '10px 0 0' }}>★ = modes conseillés pour ce style. {scale.name} : {scale.mood}.</p>
+        <p class="muted small" style={{ margin: '10px 0 0' }}>Modes proposés pour ce style. {scale.name} : {scale.mood}.</p>
       </section>
 
       <section class="card">
@@ -217,7 +219,7 @@ export function Composer() {
                   ? <>Accord affiché : <strong>{activeChord.name}</strong> (les points marquent ses notes)</>
                   : <>Gamme de {TONIC_NAMES[tonic]} {scale.name.toLowerCase()} : les points marquent les notes à utiliser</>}
               </div>
-              <PianoKeyboard low={48} high={84} targets={activeChord ? activeChord.notes : scalePcs} targetPcs={!activeChord} labels="targets" />
+              <PianoKeyboard low={48} high={84} targets={activeChord ? activeChord.notes : scalePcs} targetPcs={!activeChord} labels="targets" flats={usesFlats(tonic, mode)} />
             </div>
           </>
         )}
@@ -248,24 +250,7 @@ export function Composer() {
         </section>
       )}
 
-      <section class="card">
-        <h2 class="at-h"><Dices size={22} color="var(--atelier)" /> Bac à sable : improviser sans fausse note</h2>
-        <div class="row atelier-controls">
-          <label class="small muted">Tonique
-            <select value={sbTonic} onChange={(e) => setSbTonic(+(e.currentTarget as HTMLSelectElement).value)}>
-              {NOTE_NAMES_FR.map((n, i) => <option key={i} value={i}>{n}</option>)}
-            </select>
-          </label>
-          <label class="small muted">Gamme
-            <select value={sbScale} onChange={(e) => setSbScale((e.currentTarget as HTMLSelectElement).value)}>
-              {SCALES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </label>
-          <span class="chip gold">{scaleById(sbScale).mood}</span>
-        </div>
-        <p class="muted small">Les touches colorées sont dans la gamme : joue-les dans l'ordre que tu veux, tout sonnera juste.</p>
-        <PianoKeyboard low={48} high={84} targets={sbTargets} targetPcs labels="targets" />
-      </section>
+      <Sandbox />
     </div>
   );
 }
