@@ -19,20 +19,50 @@ function sampleUrls(): Record<string, string> {
 }
 
 /** À appeler après un geste utilisateur (contrainte des navigateurs pour l'audio). */
+/** Coupe le silence du début d'un échantillon (10 à 30 ms sur ces MP3) : la note sonne dès l'appui. */
+function trimLeadingSilence(buf: AudioBuffer): AudioBuffer {
+  const ch0 = buf.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < ch0.length; i++) peak = Math.max(peak, Math.abs(ch0[i]));
+  const th = peak * 0.01;
+  let start = 0;
+  while (start < ch0.length && Math.abs(ch0[start]) < th) start++;
+  start = Math.max(0, start - Math.round(buf.sampleRate * 0.001)); // garde 1 ms avant l'attaque
+  if (start === 0) return buf;
+  const raw = Tone.getContext().rawContext as BaseAudioContext;
+  const out = raw.createBuffer(buf.numberOfChannels, buf.length - start, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(start), c);
+  return out;
+}
+
+/** À appeler après un geste utilisateur (contrainte des navigateurs pour l'audio). */
 export async function ensureAudio(): Promise<void> {
   if (Tone.getContext().state !== 'running') await Tone.start();
   if (!loading) {
     loading = new Promise<void>((resolve) => {
-      const reverb = new Tone.Reverb({ decay: 2.2, wet: 0.18 }).toDestination();
-      sampler = new Tone.Sampler({
-        urls: sampleUrls(),
-        baseUrl: './samples/piano/',
-        release: 1.2,
-        onload: () => resolve(),
-      }).connect(reverb);
+      const urls = sampleUrls();
+      const buffers = new Tone.ToneAudioBuffers({
+        urls, baseUrl: './samples/piano/',
+        onload: () => {
+          const trimmed: Record<string, AudioBuffer> = {};
+          for (const note of Object.keys(urls)) {
+            const b = buffers.get(note).get();
+            if (b) trimmed[note] = trimLeadingSilence(b);
+          }
+          const reverb = new Tone.Reverb({ decay: 2.2, wet: 0.18 }).toDestination();
+          sampler = new Tone.Sampler({ urls: trimmed, release: 1.2, onload: () => resolve() }).connect(reverb);
+          if (sampler.loaded) resolve();
+        },
+      });
     });
   }
   return loading;
+}
+
+/** Latence de l'audio telle que mesurée par le système (ms), pour les Réglages. */
+export function audioLatencyMs(): { base: number; output: number } {
+  const raw = Tone.getContext().rawContext as AudioContext;
+  return { base: Math.round((raw.baseLatency || 0) * 1000), output: Math.round((raw.outputLatency || 0) * 1000) };
 }
 
 export function isAudioReady(): boolean {

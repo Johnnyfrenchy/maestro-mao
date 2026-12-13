@@ -20,7 +20,7 @@ const sounding = new Map<number, number[]>();
 export function setNoteMap(f: NoteMap | null) { noteMap = f; }
 
 export function startBridge() {
-  midi.events.on((e) => {
+  midi.soundHook = (e) => {
     if (!soundOn) return;
     if (e.type === 'noteon') {
       const out = noteMap ? noteMap(e.note) : [e.note];
@@ -32,7 +32,7 @@ export function startBridge() {
       (sounding.get(e.note) ?? [e.note]).forEach(noteOff);
       sounding.delete(e.note);
     }
-  });
+  };
   // Débloque l'audio au premier clic ou à la première touche (contrainte WebView).
   const unlock = () => ensureAudio();
   addEventListener('pointerdown', unlock, { once: true });

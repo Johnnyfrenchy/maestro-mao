@@ -3,6 +3,7 @@ import { Download, Settings as Cog, Trash2, Upload, Volume2, Database, RefreshCw
 import { exportState, importState, resetState, updateState } from '../../core/storage';
 import { useAppState } from '../../core/hooks';
 import { isSoundOn, setSoundOn } from '../../core/bridge';
+import { AudioLatency } from '../../components/AudioLatency';
 import { LivePanel, LiveVisionPanel } from '../../components/LivePanel';
 import { UpdateSettings } from '../../components/UpdateBanner';
 import { AudioWaveform } from 'lucide-preact';
@@ -31,6 +32,7 @@ export function Settings() {
       <div class="card grid">
         <h3 class="row"><Volume2 size={20} color="var(--keys-dark)" /> Son et notes</h3>
         <label class="row"><input type="checkbox" checked={sound} onChange={(e) => { const v = (e.currentTarget as HTMLInputElement).checked; setSound(v); setSoundOn(v); }} /> Le Launchkey joue le piano de Maestro (décoche si Live joue déjà le son)</label>
+        <AudioLatency />
         <label class="row">Noms des notes :
           <select value={s.settings.noteNames} onChange={(e) => updateState((st) => { st.settings.noteNames = (e.currentTarget as HTMLSelectElement).value as 'fr' | 'en'; })}>
             <option value="fr">Do Ré Mi</option>

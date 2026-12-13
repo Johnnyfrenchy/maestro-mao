@@ -59,7 +59,11 @@ class MidiService {
     return [...this.held.keys()].sort((a, b) => a - b);
   }
 
+  /** Appelé avant tout le reste : le son part avant que l'interface ne réagisse. */
+  soundHook: ((ev: MidiEvent) => void) | null = null;
+
   private handle(ev: MidiEvent) {
+    this.soundHook?.(ev);
     if (ev.type === 'noteon') this.held.set(ev.note, ev.velocity);
     if (ev.type === 'noteoff') this.held.delete(ev.note);
     this.events.emit(ev);
