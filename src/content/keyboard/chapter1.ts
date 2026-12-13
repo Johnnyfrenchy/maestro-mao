@@ -157,8 +157,8 @@ const lesson3: Lesson = {
     },
     {
       kind: 'groove',
-      instruction: 'Maintenant les **croches** : deux notes par temps, bien égales. Respire, ça va vite mais ça reste régulier.',
-      groove: GROOVES[2],
+      instruction: 'Maintenant les **croches**, toujours sur le **Do central** : deux notes par temps, bien égales. Compte « 1 et 2 et… ». Seul le rythme compte ici.',
+      groove: GROOVES.find((g) => g.id === 'gv-eighths-c')!,
     },
   ],
 };
@@ -475,7 +475,7 @@ const lesson8: Lesson = {
     {
       kind: 'groove',
       instruction: 'Joue le **stab** : les notes tombent sur les contretemps. Garde la main légère.',
-      groove: GROOVES[3],
+      groove: GROOVES.find((g) => g.id === 'gv-house-stab')!,
     },
   ],
 };

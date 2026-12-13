@@ -60,6 +60,9 @@ export function buildSession(minutes: number, now: Date = new Date(), src: Sessi
     for (const q of queues) {
       const next = q.lessons[0];
       if (!next) continue;
+      // Prérequis dans un autre espace pas encore faits (ni prévus plus tôt dans cette séance) : cet espace attend.
+      const planned = new Set(items.flatMap((x) => (x.kind === 'lesson' ? [x.lessonId] : [])));
+      if (next.requires?.some((r) => !src.completed[r] && !planned.has(r))) continue;
       const fits = next.minutes <= budget;
       const forced = lessonCount === 0 && picked.length === 0;
       if (fits || forced) {

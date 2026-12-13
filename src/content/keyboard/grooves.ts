@@ -23,6 +23,14 @@ export const GROOVES: Groove[] = [
     notes: [C, D, E, F, G, F, E, D].map((p, i) => n(i, p, 0.8)),
   },
   {
+    id: 'gv-eighths-c',
+    title: 'Les croches sur Do : rythme pur',
+    bpm: 70,
+    bars: 2,
+    pass: 0.8,
+    notes: Array.from({ length: 16 }, (_, i) => n(i * 0.5, C, 0.4)),
+  },
+  {
     id: 'gv-eighths',
     title: 'Les croches : deux fois plus vite',
     bpm: 80,

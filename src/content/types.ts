@@ -52,6 +52,8 @@ export interface Lesson {
   steps: Step[];
   /** Cartes de révision espacée débloquées par cette leçon (ids de flashcards). */
   unlocksCards?: string[];
+  /** Leçons d'autres espaces à faire avant (la séance du jour attend qu'elles soient faites). */
+  requires?: string[];
 }
 
 export interface Chapter {

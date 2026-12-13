@@ -64,3 +64,15 @@ describe('streakWithJoker', () => {
     expect(streakWithJoker({}, now).days).toBe(0);
   });
 });
+
+describe('buildSession : prérequis entre espaces', () => {
+  const ch: Chapter[] = [
+    { id: 'k', space: 'clavier', title: '', subtitle: '', lessons: [lesson('k1', 5), lesson('k2', 5)] },
+    { id: 'a', space: 'ableton', title: '', subtitle: '', lessons: [{ ...lesson('a1', 5), requires: ['k2'] }] },
+  ];
+  it('attend que la leçon de clavier requise soit faite ou prévue avant', () => {
+    expect(buildSession(10, now, base({ chapters: ch })).map((i) => (i.kind === 'lesson' ? i.lessonId : ''))).toEqual(['k1', 'k2']);
+    expect(buildSession(45, now, base({ chapters: ch })).map((i) => (i.kind === 'lesson' ? i.lessonId : ''))).toEqual(['k1', 'k2', 'a1']);
+    expect(buildSession(45, now, base({ chapters: ch, completed: { k1: 'x', k2: 'x' } })).map((i) => (i.kind === 'lesson' ? i.lessonId : ''))).toEqual(['a1']);
+  });
+});

@@ -18,7 +18,7 @@ const l1: Lesson = {
 };
 
 const l2: Lesson = {
-  id: 'ab-2-02', title: 'Le piano roll en profondeur', summary: 'Sélection, durée, Fold, gamme et transposition.',
+  id: 'ab-2-02', requires: ['kb-1-06'], title: 'Le piano roll en profondeur', summary: 'Sélection, durée, Fold, gamme et transposition.',
   minutes: 11, xp: 45,
   steps: [
     { kind: 'text', title: 'Aller plus vite dans l\'éditeur', body: 'Tu connais déjà le dessin et le déplacement. Ici, on gagne du temps : **sélectionner malin**, **régler la durée** des notes, **rester dans la gamme** et **transposer** en un geste.' },
@@ -82,7 +82,7 @@ const l5: Lesson = {
 };
 
 const l6: Lesson = {
-  id: 'ab-2-06', title: 'Les effets MIDI', summary: 'Arpeggiator, Chord, Scale, Random et MIDI Tools de Live 12.',
+  id: 'ab-2-06', requires: ['kb-1-07'], title: 'Les effets MIDI', summary: 'Arpeggiator, Chord, Scale, Random et MIDI Tools de Live 12.',
   minutes: 12, xp: 55,
   steps: [
     { kind: 'text', title: 'Transformer des notes avant le son', body: 'Un **effet MIDI** se place avant l\'instrument. Il reçoit tes notes et en renvoie d\'autres. Dans le Browser, catégorie **MIDI Effects** : Arpeggiator, Chord, Scale, Random, Velocity, Note Length, Pitch, CC Control.\n\nPour l\'électro orchestral, c\'est précieux : un simple accord devient un arpège scintillant.' },
@@ -133,7 +133,7 @@ const l8: Lesson = {
 };
 
 const l9: Lesson = {
-  id: 'ab-2-09', title: 'Mini-projet : arpège électro orchestral', summary: 'Arpège en La mineur avec Arpeggiator et filtre automatisé au potard, en Session.',
+  id: 'ab-2-09', requires: ['kb-1-07'], title: 'Mini-projet : arpège électro orchestral', summary: 'Arpège en La mineur avec Arpeggiator et filtre automatisé au potard, en Session.',
   minutes: 14, xp: 60,
   steps: [
     { kind: 'text', title: 'Le plan', body: 'On mélange ton goût pour l\'épique et l\'électro : un **arpège en La mineur** qui scintille, un **filtre** qui s\'ouvre sous ton potard, le tout enregistré en vue **Session**.\n\nIdée de départ : Am, F, C, G. Un accord par mesure, joué avec un son de pad ou de cordes synthétiques.' },

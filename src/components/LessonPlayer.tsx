@@ -11,6 +11,9 @@ import { useHeldNotes, useMidiEvents } from '../core/hooks';
 import { playNotes, playSequence } from '../core/audio';
 import { samePitchClasses, midiToName } from '../core/theory';
 import { complete, isDone, logPractice } from '../core/progress';
+import { advanceAfter, sessionContext } from '../core/sessionFlow';
+import { findLesson } from '../content';
+import { navigate } from '../router';
 import { review, Rating } from '../core/srs';
 import { getState } from '../core/storage';
 import './lesson.css';
@@ -277,6 +280,7 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
   }, [finished]);
 
   if (finished) {
+    const flow = sessionContext(lesson.id);
     return (
       <div class="lesson-finish">
         <div class="finish-medal pop"><PartyPopper size={54} strokeWidth={2.2} /></div>
@@ -290,7 +294,24 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
           <span>{already ? 'Révision faite' : <>+<CountUp to={lesson.xp} /> XP</>}</span>
         </div>
         {lesson.unlocksCards?.length ? <p class="muted">{lesson.unlocksCards.length} carte(s) ajoutée(s) à tes révisions.</p> : null}
-        <button class="btn btn-ok btn-lg" onClick={onExit} autofocus>Continuer <ArrowRight size={20} /></button>
+        {flow ? (
+          <div class="grid" style={{ justifyItems: 'center', gap: 10 }}>
+            <div class="small muted">Séance du jour : étape {flow.step} sur {flow.total}</div>
+            <div class="session-dots" style={{ display: 'flex', gap: 6 }}>
+              {Array.from({ length: flow.total }, (_, k) => (
+                <span key={k} style={{ width: 28, height: 8, borderRadius: 4, background: k < flow.step ? 'var(--ok)' : 'var(--border)' }} />
+              ))}
+            </div>
+            <button class="btn btn-ok btn-lg" autofocus onClick={() => navigate(advanceAfter(lesson.id))}>
+              {flow.next
+                ? <>Suivant : {flow.next.kind === 'review' ? 'tes révisions' : findLesson(flow.next.lessonId)?.lesson.title ?? 'leçon suivante'} <ArrowRight size={20} /></>
+                : <>Séance terminée, retour à l'accueil <ArrowRight size={20} /></>}
+            </button>
+            <button class="btn btn-ghost" onClick={onExit}>Rester dans cet espace</button>
+          </div>
+        ) : (
+          <button class="btn btn-ok btn-lg" onClick={onExit} autofocus>Continuer <ArrowRight size={20} /></button>
+        )}
       </div>
     );
   }

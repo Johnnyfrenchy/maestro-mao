@@ -8,33 +8,9 @@ import { totalDue } from '../../core/srs';
 import { updateState } from '../../core/storage';
 import { CHAPTERS, findLesson } from '../../content';
 import { navigate } from '../../router';
-import type { SpaceId } from '../../content/types';
 import { AdventureMap } from './AdventureMap';
+import { lessonPath, loadStored, saveStored, skipDone, takeReviewFlag, todayKey, type Stored } from '../../core/sessionFlow';
 import './home.css';
-
-const SS_KEY = 'maestro.session.v1';
-interface Stored { date: string; items: SessionItem[]; index: number }
-const todayKey = () => new Date().toISOString().slice(0, 10);
-
-function loadStored(): Stored | null {
-  try {
-    const s = JSON.parse(sessionStorage.getItem(SS_KEY) ?? 'null') as Stored | null;
-    return s && s.date === todayKey() ? s : null;
-  } catch { return null; }
-}
-const saveStored = (s: Stored | null) => (s ? sessionStorage.setItem(SS_KEY, JSON.stringify(s)) : sessionStorage.removeItem(SS_KEY));
-
-/** Avance au premier élément pas encore fait. */
-function skipDone(s: Stored): Stored {
-  let i = s.index;
-  while (i < s.items.length) {
-    const it = s.items[i];
-    if (it.kind === 'lesson' && isDone(it.lessonId)) i++; else break;
-  }
-  return { ...s, index: i };
-}
-
-const lessonPath = (space: SpaceId, id: string) => `#/${space}/lecon/${id}`;
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -47,7 +23,7 @@ function greeting(): string {
 export function Home() {
   const state = useAppState();
   const [stored, setStored] = useState<Stored | null>(() => { const s = loadStored(); return s ? skipDone(s) : null; });
-  const [reviewing, setReviewing] = useState(false);
+  const [reviewing, setReviewing] = useState(() => takeReviewFlag());
 
   const minutes = state.settings.sessionMinutes;
   const rank = rankFor(state.xp);
