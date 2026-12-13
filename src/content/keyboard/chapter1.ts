@@ -68,10 +68,10 @@ const lesson1: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Quel est le groupe de noires qui se trouve juste à gauche du **Fa** ?',
-      choices: ['Le groupe de 2', 'Le groupe de 3', 'Aucun, Fa n\'a pas de noire à gauche'],
+      question: 'Le **Fa** est la touche blanche située juste à gauche de quel groupe de noires ?',
+      choices: ['Le groupe de 2', 'Le groupe de 3', 'Aucun, le Fa est entre deux noires'],
       answer: 1,
-      explain: 'Mi et Fa sont deux blanches collées, sans noire entre elles. Fa démarre juste après le groupe de 2 : c\'est le début du groupe de 3 (Fa, Sol, La).',
+      explain: 'Comme le Do se cale à gauche du groupe de 2, le Fa se cale à gauche du groupe de 3. Juste à sa gauche, il n\'y a pas de noire : c\'est le Mi, une blanche collée au Fa.',
     },
   ],
 };

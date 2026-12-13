@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
-import { Download, Settings as Cog, Trash2, Upload, Volume2, Database } from 'lucide-preact';
+import { Download, Settings as Cog, Trash2, Upload, Volume2, Database, RefreshCw } from 'lucide-preact';
 import { exportState, importState, resetState, updateState } from '../../core/storage';
 import { useAppState } from '../../core/hooks';
 import { isSoundOn, setSoundOn } from '../../core/bridge';
 import { LivePanel, LiveVisionPanel } from '../../components/LivePanel';
+import { UpdateSettings } from '../../components/UpdateBanner';
 import { AudioWaveform } from 'lucide-preact';
 
 export function Settings() {
@@ -45,6 +46,10 @@ export function Settings() {
         <h4 style={{ margin: '12px 0 0' }}>Niveau 2 : Maestro voit ce que tu fais dans Live</h4>
         <p class="small muted">Optionnel. Avec ça, certains exercices du parcours Ableton se valident tout seuls quand tu les fais dans Live.</p>
         <LiveVisionPanel />
+      </div>
+      <div class="card grid">
+        <h3 class="row"><RefreshCw size={20} color="var(--accent)" /> Mises à jour</h3>
+        <UpdateSettings />
       </div>
       <div class="card grid">
         <h3 class="row"><Database size={20} color="var(--accent)" /> Sauvegarde</h3>

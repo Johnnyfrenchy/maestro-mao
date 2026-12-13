@@ -2,6 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { AudioWaveform, Flame, Gem, Home as HomeIcon, Piano, Settings as SettingsIcon, Sparkles, Music2 } from 'lucide-preact';
 import { useRoute } from './router';
 import { MidiStatus } from './components/MidiStatus';
+import { UpdateBanner } from './components/UpdateBanner';
 import { Home } from './spaces/home/Home';
 import { AbletonSpace } from './spaces/ableton/AbletonSpace';
 import { KeyboardSpace } from './spaces/keyboard/KeyboardSpace';
@@ -67,7 +68,7 @@ export function App() {
           </a>
         </div>
       </nav>
-      <main class="main">{page}</main>
+      <main class="main"><UpdateBanner />{page}</main>
     </div>
   );
 }

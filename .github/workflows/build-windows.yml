@@ -32,7 +32,7 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: 'Maestro v__VERSION__'
-          releaseBody: "Télécharge le fichier « Maestro_…_x64-setup.exe » ci-dessous et lance-le. Ta progression est conservée."
+          releaseBody: "Télécharge le fichier « Maestro_…_x64-setup.exe » ci-dessous et lance-le (à partir de la 0.6.0, Maestro te propose lui-même les nouvelles versions). Ta progression est conservée."
           releaseDraft: false
           prerelease: false
       - name: Construire (pull request)

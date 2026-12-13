@@ -1,6 +1,7 @@
 mod live;
 mod midi;
 mod osc;
+mod update;
 
 use live::LiveState;
 use midi::{MidiOutState, MidiState};
@@ -30,6 +31,8 @@ pub fn run() {
             osc::osc_query,
             osc::ableton_osc_installed,
             osc::ableton_osc_install,
+            update::update_check,
+            update::update_install,
             save_to_documents,
             open_documents_folder
         ])
