@@ -2,11 +2,12 @@
 import { useState } from 'preact/hooks';
 import { chaptersOf, findLesson } from '../../content';
 import { GROOVES } from '../../content/keyboard/grooves';
-import { Check, Compass, Drum, Piano, Play, Route } from 'lucide-preact';
+import { Check, Compass, Drum, Ear, Piano, Play, Route } from 'lucide-preact';
 import { Hero } from '../../components/Hero';
 import { LessonPath } from '../../components/LessonPath';
 import { LessonPlayer } from '../../components/LessonPlayer';
 import { GrooveTrainer } from '../../components/GrooveTrainer';
+import { EarTrainer } from '../../components/EarTrainer';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { navigate } from '../../router';
 import { complete, isDone } from '../../core/progress';
@@ -21,6 +22,7 @@ const TABS = [
   { key: '', label: 'Parcours', path: '/clavier', icon: <Route size={16} /> },
   { key: 'explorer', label: 'Explorateur', path: '/clavier/explorer', icon: <Compass size={16} /> },
   { key: 'rythme', label: 'Rythme', path: '/clavier/rythme', icon: <Drum size={16} /> },
+  { key: 'oreille', label: 'Oreille', path: '/clavier/oreille', icon: <Ear size={16} /> },
 ];
 
 function Tabs({ active }: { active: string }) {
@@ -208,11 +210,11 @@ export function KeyboardSpace({ route }: { route: string[] }) {
     const found = findLesson(id);
     if (found) return <LessonPlayer key={id} lesson={found.lesson} onExit={() => navigate('/clavier')} />;
   }
-  const active = sub === 'explorer' || sub === 'rythme' ? sub : '';
+  const active = sub === 'explorer' || sub === 'rythme' || sub === 'oreille' ? sub : '';
   return (
     <div class="kb-space">
       <Header active={active} />
-      {active === 'explorer' ? <Explorer /> : active === 'rythme' ? <Rhythm /> : <Path />}
+      {active === 'explorer' ? <Explorer /> : active === 'rythme' ? <Rhythm /> : active === 'oreille' ? <EarTrainer /> : <Path />}
     </div>
   );
 }

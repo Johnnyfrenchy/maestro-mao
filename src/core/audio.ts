@@ -65,3 +65,8 @@ export async function playSequence(chords: number[][], beat = 1.0) {
   const t0 = Tone.now() + 0.05;
   chords.forEach((notes, i) => notes.forEach((m) => sampler!.triggerAttackRelease(midiToName(m), beat * 0.95, t0 + i * beat, vel(80))));
 }
+
+/** Accès au piano échantillonné pour les moteurs qui programment leurs propres notes (Atelier). */
+export function getPiano(): Tone.Sampler | null {
+  return sampler;
+}

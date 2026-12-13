@@ -1,8 +1,45 @@
 .atelier { display: flex; flex-direction: column; gap: 18px; }
-.atelier-intro { display: flex; gap: 16px; align-items: center; border: 2px dashed #d9c3ff; background: var(--atelier-soft); box-shadow: none; }
-.atelier-intro p { margin: 0 0 .3em; }
-.atelier-intro-ico { color: var(--atelier-dark); flex: none; }
-.atelier-controls { margin-bottom: 8px; gap: 16px; }
+.at-h { display: flex; align-items: center; gap: 8px; }
+.at-sub { font-family: var(--font-display); }
+.atelier-controls { margin: 18px 0 0; gap: 18px; align-items: flex-end; }
 .atelier-controls label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.atelier-prog { margin-top: 18px; }
-.atelier-chords { display: inline-flex; gap: 6px; }
+.atelier-controls .tempo { min-width: 200px; }
+.atelier-controls input[type=range] { accent-color: var(--atelier); width: 100%; }
+.gen { margin-left: auto; }
+
+.style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.style-card { --c: var(--atelier); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 14px 16px; border-radius: 18px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 4px 0 var(--border); transition: transform .15s var(--ease), border-color .15s, background .15s; }
+.style-card strong { font-family: var(--font-display); font-size: 1.05rem; }
+.style-card:hover { border-color: var(--c); transform: translateY(-2px); }
+.style-card.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: 0 4px 0 var(--c); }
+.style-ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: var(--c); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.style-desc { font-size: .84rem; color: var(--text-2); line-height: 1.35; }
+.style-meta { margin-top: auto; font-size: .78rem; font-weight: 700; color: var(--c); font-family: var(--font-display); }
+
+.empty { display: flex; gap: 16px; align-items: center; padding: 18px; border: 2px dashed #d9c3ff; border-radius: 16px; background: var(--atelier-soft); }
+.empty p { margin: 0; }
+.fn-legend { display: flex; gap: 16px; margin-bottom: 10px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; background: var(--fc); }
+.fn-T { --fc: #1db57a; } .fn-S { --fc: #e0a010; } .fn-D { --fc: #e5484d; }
+.chord-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.chord-card { position: relative; border-radius: 18px; border: 2px solid var(--fc); background: color-mix(in srgb, var(--fc) 12%, #fff); box-shadow: 0 4px 0 var(--fc); transition: transform .12s var(--ease), box-shadow .12s; }
+.chord-card.sel { outline: 3px solid var(--atelier); outline-offset: 2px; }
+.chord-card.live { transform: translateY(-3px) scale(1.03); background: var(--fc); }
+.chord-card.live .chord-sym, .chord-card.live .chord-rom, .chord-card.live .chord-bar { color: #fff; }
+.chord-main { all: unset; box-sizing: border-box; width: 100%; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; border-radius: 16px; }
+.chord-bar { position: absolute; left: 10px; top: 8px; font-size: .75rem; font-weight: 800; color: var(--text-2); font-family: var(--font-display); }
+.chord-sym { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
+.chord-rom { font-family: var(--font-display); font-weight: 600; color: var(--text-2); font-size: .95rem; }
+.lock { position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; border: 0; background: transparent; color: var(--text-2); cursor: pointer; opacity: .6; }
+.lock:hover { background: rgba(255, 255, 255, .7); opacity: 1; }
+.lock.on { opacity: 1; color: #fff; background: var(--atelier); }
+.subs { margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--atelier-soft); }
+.sub-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.sub { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 2px solid #e2d2ff; background: #fff; font: inherit; color: var(--text); cursor: pointer; }
+.sub:hover { border-color: var(--atelier); }
+.sub-head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-display); font-size: 1.1rem; }
+.melody-row { margin-top: 18px; gap: 12px; }
+.transport { margin-top: 14px; gap: 14px; }
+.kb-wrap { margin-top: 16px; }
+.kb-cap { margin-bottom: 6px; }
+@media (max-width: 900px) { .style-grid { grid-template-columns: repeat(2, 1fr); } .chord-grid { grid-template-columns: repeat(2, 1fr); } }
