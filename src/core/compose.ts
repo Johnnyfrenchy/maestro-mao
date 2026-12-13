@@ -295,7 +295,7 @@ export function substitutions(roman: string, ctx: { tonic: number; mode: ModeId 
   if (!seventh && p.upper && p.quality !== 'dim') add(`${bare}maj7`, 'Septième majeure : velouté, planant, très cinéma.');
   if (seventh && p.quality !== 'dim7') add(bare, 'Retire la septième : retour à un accord plus simple et plus franc.');
   if (p.quality === 'maj' || p.quality === 'min' || p.quality === 'dom7' || p.quality === 'min7') {
-    add(`${p.upper ? num.toUpperCase() : num}sus4`.replace(/^/, p.acc < 0 ? '♭' : ''), 'Suspendu : la tierce disparaît, l’accord attend une résolution.');
+    add(`${num.toUpperCase()}sus4`.replace(/^/, p.acc < 0 ? '♭' : ''), 'Suspendu : la tierce disparaît, l’accord attend une résolution.');
   }
   const seen = new Set([roman]);
   const out: Substitution[] = [];
