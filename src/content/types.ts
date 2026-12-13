@@ -27,7 +27,14 @@ export type Step =
    */
   | { kind: 'groove'; instruction: Md; groove: Groove }
   /** Lien vers une vidéo ou une page externe sélectionnée, avec ce qu'il faut y regarder. */
-  | { kind: 'link'; title: string; url: string; note: Md };
+  | { kind: 'link'; title: string; url: string; note: Md }
+  /**
+   * Manipuler une commande du contrôleur (potard, pad, bouton), détectée en direct.
+   * - cc : un message Control Change (potard/bouton). `controller` optionnel (sinon n'importe lequel), `minTravel` = amplitude à parcourir (défaut 40).
+   * - pad : une note jouée sur un canal donné (les pads du Launchkey en mode Drum envoient sur le canal 10).
+   * - any : n'importe quelle action MIDI (note ou CC).
+   */
+  | { kind: 'midi'; instruction: Md; expect: { type: 'cc' | 'pad' | 'any'; controller?: number; channel?: number; minTravel?: number; count?: number }; hint?: Md };
 
 export interface Lesson {
   id: string;            // unique et stable, ex. 'ab-1-03'

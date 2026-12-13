@@ -6,6 +6,7 @@ const lesson = (id: string, minutes: number) => ({ id, title: id, summary: '', m
 const chapters: Chapter[] = [
   { id: 'k', space: 'clavier', title: '', subtitle: '', lessons: [lesson('k1', 5), lesson('k2', 5), lesson('k3', 10)] },
   { id: 'a', space: 'ableton', title: '', subtitle: '', lessons: [lesson('a1', 8), lesson('a2', 8)] },
+  { id: 's', space: 'atelier', title: '', subtitle: '', lessons: [lesson('s1', 5)] },
 ];
 const now = new Date('2026-03-10T10:00:00Z');
 const card = (due: string) => ({ due } as never);
@@ -33,6 +34,17 @@ describe('buildSession', () => {
     const many = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`c${i}`, card('2026-03-01T00:00:00Z')]));
     const r = buildSession(5, now, base({ srs: many, cardIds: Object.keys(many) }));
     expect((r[0] as { cardIds: string[] }).cardIds).toHaveLength(12);
+  });
+});
+
+describe('buildSession : Atelier', () => {
+  it('exclut les leçons de l\'atelier tant que kb-2-04 n\'est pas faite', () => {
+    const s = buildSession(45, now, base());
+    expect(s.some((i) => i.kind === 'lesson' && i.space === 'atelier')).toBe(false);
+  });
+  it('les inclut une fois kb-2-04 faite', () => {
+    const s = buildSession(45, now, base({ completed: { 'kb-2-04': '2026-03-01T00:00:00Z' } }));
+    expect(s.some((i) => i.kind === 'lesson' && i.lessonId === 's1')).toBe(true);
   });
 });
 

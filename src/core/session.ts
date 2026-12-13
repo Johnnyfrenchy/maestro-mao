@@ -19,6 +19,8 @@ export interface SessionSource {
 
 export const SECONDS_PER_CARD = 10;
 export const REVIEW_SHARE = 0.4;
+/** Leçon qui débloque les Terres de styles. */
+export const ATELIER_GATE = 'kb-2-04';
 const SPACE_ORDER: SpaceId[] = ['clavier', 'ableton', 'atelier'];
 
 export function currentSource(): SessionSource {
@@ -43,7 +45,9 @@ export function buildSession(minutes: number, now: Date = new Date(), src: Sessi
   }
 
   // 2) Prochaine leçon non faite de chaque espace, en alternant les espaces.
-  const queues = SPACE_ORDER.map((space) => ({
+  // L'espace Atelier (terres de styles) n'entre dans la séance qu'après la leçon 4 d'Harmonie.
+  const atelierOpen = !!src.completed[ATELIER_GATE];
+  const queues = SPACE_ORDER.filter((space) => space !== 'atelier' || atelierOpen).map((space) => ({
     space,
     lessons: src.chapters.filter((c) => c.space === space).flatMap((c) => c.lessons).filter((l) => !src.completed[l.id]),
   })).filter((q) => q.lessons.length);

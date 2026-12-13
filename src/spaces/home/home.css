@@ -54,3 +54,4 @@
 @keyframes map-pulse { 0% { transform: scale(.9); opacity: .7; } 100% { transform: scale(1.5); opacity: 0; } }
 .map-far { filter: grayscale(.75); opacity: .85; }
 @media (max-width: 1000px) { .home-hero { flex-direction: column; align-items: stretch; } .home-hero-side { flex-direction: row; justify-content: center; } .home-stats { grid-template-columns: 1fr; } }
+.map-card { transition: transform .15s var(--ease); } .map-card:hover { transform: translateY(-2px); } .map-card:focus-visible rect:first-of-type { stroke: var(--accent); }

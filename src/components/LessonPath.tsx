@@ -9,8 +9,10 @@ import './path.css';
 
 const OFFSETS = [0, 52, 84, 52, 0, -52, -84, -52];
 
-export function LessonPath({ space, route, chapters, unlocked, currentIds }: {
-  space: 'ableton' | 'clavier';
+export function LessonPath({ space, route, chapters, unlocked, currentIds, color }: {
+  space: 'ableton' | 'clavier' | 'atelier';
+  /** Couleur propre (ex. une région de style) ; sinon celle de l'espace. */
+  color?: string;
   route: string;
   chapters: Chapter[];
   unlocked: (lessonId: string) => boolean;
@@ -30,7 +32,7 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds }: {
   const go = (l: Lesson) => navigate(`/${route}/lecon/${l.id}`);
 
   return (
-    <div class={`lp lp-${space}`}>
+    <div class={`lp lp-${space}`} style={color ? ({ '--c': color, '--c-dark': `color-mix(in srgb, ${color} 72%, #000)`, '--c-soft': `color-mix(in srgb, ${color} 12%, #fff)` } as never) : undefined}>
       {chapters.map((ch, ci) => {
         const doneCount = ch.lessons.filter((l) => isDone(l.id)).length;
         return (
@@ -79,7 +81,7 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds }: {
                             {done && <span class="ok"><Star size={15} fill="currentColor" /> Terminée</span>}
                           </div>
                           {isOpen ? (
-                            <button class={`btn ${space === 'ableton' ? 'btn-ableton' : 'btn-keys'}`} style={{ width: '100%' }} autofocus onClick={() => go(l)}>
+                            <button class={`btn ${space === 'ableton' ? 'btn-ableton' : space === 'atelier' ? 'btn-atelier' : 'btn-keys'}`} style={{ width: '100%' }} autofocus onClick={() => go(l)}>
                               {done ? 'Revoir' : 'C’est parti'}
                             </button>
                           ) : (

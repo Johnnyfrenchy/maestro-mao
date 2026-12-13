@@ -5,7 +5,7 @@ import { MidiStatus } from './components/MidiStatus';
 import { Home } from './spaces/home/Home';
 import { AbletonSpace } from './spaces/ableton/AbletonSpace';
 import { KeyboardSpace } from './spaces/keyboard/KeyboardSpace';
-import { Atelier } from './spaces/atelier/Atelier';
+import { AtelierSpace } from './spaces/atelier/AtelierSpace';
 import { Settings } from './spaces/home/Settings';
 import { useAppState } from './core/hooks';
 import { rankFor } from './core/progress';
@@ -32,7 +32,7 @@ export function App() {
   let page;
   if (section === 'ableton') page = <AbletonSpace route={route.slice(1)} />;
   else if (section === 'clavier') page = <KeyboardSpace route={route.slice(1)} />;
-  else if (section === 'atelier') page = <Atelier />;
+  else if (section === 'atelier') page = <AtelierSpace route={route.slice(1)} />;
   else if (section === 'reglages') page = <Settings />;
   else page = <Home />;
 

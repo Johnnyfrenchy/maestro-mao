@@ -1,6 +1,7 @@
 // Carte de l'aventure en SVG façon carte de jeu : territoires colorés, chemins pointillés,
 // rangs en médailles, terres lointaines grisées et cadenassées.
-import { CHAPTERS } from '../../content';
+import { CHAPTERS, MISSIONS, STYLE_REGIONS } from '../../content';
+import { regionLook } from '../atelier/styleMeta';
 import type { Rank } from '../../core/progress';
 import { rankFor } from '../../core/progress';
 import type { SpaceId } from '../../content/types';
@@ -13,7 +14,6 @@ const TERRITORIES: { space: SpaceId; name: string; color: string; dark: string; 
   { space: 'clavier', name: 'Clavier & théorie', color: 'var(--keys)', dark: 'var(--keys-dark)', soft: 'var(--keys-soft)', ink: 'var(--keys-ink)', route: 'clavier' },
   { space: 'atelier', name: 'Atelier', color: 'var(--atelier)', dark: 'var(--atelier-dark)', soft: 'var(--atelier-soft)', ink: 'var(--atelier-ink)', route: 'atelier' },
 ];
-const STYLES = ['Cinématique et trailer', 'Électro orchestrale', 'Électro et house', 'Glitch-hop', 'Jazz fusion', 'Indie pop'];
 
 function Lock({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
   return (
@@ -39,6 +39,44 @@ export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: 
   const blocks: preact.JSX.Element[] = [];
 
   for (const t of TERRITORIES) {
+    if (t.space === 'atelier') {
+      const missionsDone = MISSIONS.filter((m) => completed[m.id]).length;
+      const top = y;
+      const h = 150;
+      const links = [
+        { href: '#/atelier', title: "L'Atelier de composition", sub: 'Accords, basse et mélodie en un clic' },
+        { href: '#/atelier/missions', title: 'Les missions', sub: `${missionsDone} / ${MISSIONS.length} missions accomplies` },
+      ];
+      blocks.push(
+        <g key="atelier">
+          <defs>
+            <linearGradient id="g-atelier" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style={{ stopColor: t.soft }} />
+              <stop offset="1" style={{ stopColor: 'var(--surface)' }} />
+            </linearGradient>
+          </defs>
+          <rect x={10} y={top + 5} width={W - 20} height={h} rx={26} fill={t.color} fill-opacity=".35" />
+          <rect x={10} y={top} width={W - 20} height={h} rx={26} fill="url(#g-atelier)" stroke={t.color} stroke-opacity=".55" stroke-width="2" />
+          <circle cx={W - 60} cy={top + 40} r={60} fill={t.color} fill-opacity=".08" />
+          <text x={36} y={top + 34} class="map-territory" fill={t.ink}>{t.name}</text>
+          {links.map((l, i) => {
+            const x = 36 + i * 470;
+            return (
+              <a key={l.href} href={l.href} class="map-node map-card">
+                <rect x={x} y={top + 56} width={450} height={74} rx={20} fill="#fff" stroke={t.color} stroke-width="3" />
+                <rect x={x} y={top + 56} width={450} height={74} rx={20} fill={t.color} fill-opacity=".06" />
+                <circle cx={x + 40} cy={top + 93} r={22} fill={t.color} />
+                <text x={x + 40} y={top + 100} text-anchor="middle" class="map-num" fill="#fff" style={{ fontSize: '20px' }}>{i === 0 ? '♪' : '★'}</text>
+                <text x={x + 76} y={top + 90} class="map-style" fill={t.ink} style={{ fill: t.ink, fontSize: '17px' }}>{l.title}</text>
+                <text x={x + 76} y={top + 112} class="map-sub">{l.sub}</text>
+              </a>
+            );
+          })}
+        </g>,
+      );
+      y = top + h + 34;
+      continue;
+    }
     const chapters = CHAPTERS.filter((c) => c.space === t.space);
     const top = y;
     let cy = y + 62;
@@ -48,7 +86,7 @@ export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: 
       nodes.push(
         <g key="empty">
           <circle cx={52} cy={cy + 10} r={16} fill="#e3e4ef" stroke="#c6c8dc" stroke-width="3" stroke-dasharray="4 4" />
-          <text x={80} y={cy + 15} class="map-sub">{t.space === 'atelier' ? 'Arrive en V2 : composition libre assistée' : 'Les premières leçons arrivent'}</text>
+          <text x={80} y={cy + 15} class="map-sub">Les premières leçons arrivent</text>
         </g>,
       );
       cy += 40;
@@ -152,21 +190,34 @@ export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: 
   );
   y = rTop + 205;
 
-  // Terres lointaines (V4) : désaturées, cadenassées
+  // Terres de styles : six régions, cadenassées tant que la leçon 4 d'Harmonie n'est pas faite
+  const open = !!completed['kb-2-04'];
   blocks.push(
-    <g key="styles" class="map-far">
-      <text x={20} y={y + 6} class="map-territory" fill="var(--text-2)">Terres lointaines (V4)</text>
-      {STYLES.map((s, i) => {
+    <g key="styles">
+      <text x={20} y={y + 6} class="map-territory" fill="var(--text)">Terres de styles</text>
+      {!open && <text x={330} y={y + 5} class="map-sub">Débloquées après la leçon 4 d'Harmonie</text>}
+      {STYLE_REGIONS.map((ch, i) => {
         const x = 10 + (i % 3) * 332;
         const py = y + 22 + Math.floor(i / 3) * 84;
+        const done = ch.lessons.filter((l) => completed[l.id]).length;
+        const { color } = regionLook(ch.id);
         return (
-          <g key={s}>
-            <rect x={x} y={py} width={316} height={70} rx={22} fill="#eceef6" stroke="#cfd1e4" stroke-width="2" stroke-dasharray="7 7" />
-            <circle cx={x + 38} cy={py + 35} r={20} fill="#dcdeee" />
-            <Lock x={x + 38} y={py + 35} />
-            <text x={x + 70} y={py + 33} class="map-style">{s}</text>
-            <text x={x + 70} y={py + 52} class="map-sub">bientôt</text>
-          </g>
+          <a key={ch.id} href={`#/atelier/style/${ch.id}`} class="map-node map-card" aria-label={`${ch.title}, ${done} sur ${ch.lessons.length}${open ? '' : ', verrouillée'}`}>
+            <title>{`${ch.title} · ${done}/${ch.lessons.length}`}</title>
+            <g class={open ? '' : 'map-far'}>
+              <rect x={x} y={py + 4} width={316} height={70} rx={22} fill={open ? color : '#cfd1e4'} fill-opacity={open ? 0.9 : 1} />
+              <rect x={x} y={py} width={316} height={70} rx={22} fill={open ? '#fff' : '#eceef6'} stroke={open ? color : '#cfd1e4'} stroke-width="3" stroke-dasharray={open ? undefined : '7 7'} />
+              <circle cx={x + 38} cy={py + 35} r={20} fill={open ? color : '#dcdeee'} />
+              {open ? <text x={x + 38} y={py + 41} text-anchor="middle" class="map-num" fill="#fff" style={{ fontSize: '16px' }}>{done}/{ch.lessons.length}</text> : <Lock x={x + 38} y={py + 35} />}
+              <text x={x + 70} y={py + 33} class="map-style" style={{ fill: open ? 'var(--text)' : undefined }}>{ch.title.length > 24 ? ch.title.slice(0, 23) + '…' : ch.title}</text>
+              {open ? (
+                <>
+                  <rect x={x + 70} y={py + 44} width={220} height={9} rx={4.5} fill={color} fill-opacity=".18" />
+                  <rect x={x + 70} y={py + 44} width={Math.max(done ? 9 : 0, (220 * done) / ch.lessons.length)} height={9} rx={4.5} fill={color} />
+                </>
+              ) : <text x={x + 70} y={py + 52} class="map-sub">{done}/{ch.lessons.length} · verrouillée</text>}
+            </g>
+          </a>
         );
       })}
     </g>,

@@ -34,7 +34,7 @@ function skipDone(s: Stored): Stored {
   return { ...s, index: i };
 }
 
-const lessonPath = (space: SpaceId, id: string) => `#/${space === 'ableton' ? 'ableton' : 'clavier'}/lecon/${id}`;
+const lessonPath = (space: SpaceId, id: string) => `#/${space}/lecon/${id}`;
 
 function greeting(): string {
   const h = new Date().getHours();

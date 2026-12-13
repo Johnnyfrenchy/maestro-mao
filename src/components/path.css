@@ -1,5 +1,6 @@
 .lp { --c: var(--keys); --c-dark: #148a5b; --c-soft: var(--keys-soft); display: grid; gap: 28px; }
 .lp-ableton { --c: var(--ableton); --c-dark: var(--ableton-dark); --c-soft: var(--ableton-soft); }
+.lp-atelier { --c: var(--atelier); --c-dark: var(--atelier-dark); --c-soft: var(--atelier-soft); }
 .lp-chapter { max-width: 640px; width: 100%; margin: 0 auto; }
 .lp-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: 20px; color: #fff; background: linear-gradient(120deg, var(--c), color-mix(in srgb, var(--c) 70%, #000 30%)); box-shadow: 0 5px 0 var(--c-dark); position: relative; overflow: hidden; }
 .lp-banner::after { content: ''; position: absolute; right: -30px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255, 255, 255, .12); }
@@ -43,3 +44,4 @@
 .lp-pop-meta .gold { color: #a86900; }
 .lp-pop-meta .ok { color: var(--keys-ink); }
 .lp-pop-lock { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--text-2); background: var(--surface-2); padding: 8px 10px; border-radius: 12px; }
+.lp[style] .btn-atelier { background: var(--c); box-shadow: 0 4px 0 var(--c-dark); }

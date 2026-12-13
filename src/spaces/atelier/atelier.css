@@ -43,3 +43,47 @@
 .kb-wrap { margin-top: 16px; }
 .kb-cap { margin-bottom: 6px; }
 @media (max-width: 900px) { .style-grid { grid-template-columns: repeat(2, 1fr); } .chord-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* Terres de styles */
+.region-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.region-card { --c: var(--atelier); display: flex; flex-direction: column; border-radius: 22px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 8%, #fff); box-shadow: 0 5px 0 var(--c); transition: transform .15s var(--ease); }
+.region-card:hover:not(.locked) { transform: translateY(-3px); }
+.region-card.locked { --c: #b9bbd0; background: #f1f2f8; filter: grayscale(.6); }
+.region-main { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; flex: 1; border-radius: 20px; color: var(--text); }
+.region-main:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+.region-main:disabled, .region-card.locked .region-main { cursor: default; }
+.region-main strong { font-family: var(--font-display); font-size: 1.2rem; }
+.region-ico { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.region-sub { font-size: .9rem; color: var(--text-2); line-height: 1.4; }
+.region-prog { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: auto; padding-top: 6px; font-family: var(--font-display); color: var(--c); }
+.region-card.locked .region-prog { color: var(--text-2); }
+.region-bar { flex: 1; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, #fff); overflow: hidden; }
+.region-bar i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
+.region-lock { padding: 0 20px 16px; color: var(--text-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-weight: 600; }
+.region-explore { flex-basis: 100%; font-weight: 600; font-size: .82rem; color: var(--atelier-ink); text-decoration: underline; opacity: .85; }
+
+/* Missions */
+.mission-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.mission-card { --c: var(--atelier); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; padding: 16px 18px; border-radius: 20px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 4px 0 var(--border); transition: transform .15s var(--ease), border-color .15s; }
+.mission-card:hover { border-color: var(--c); transform: translateY(-2px); box-shadow: 0 4px 0 var(--c); }
+.mission-card strong { font-family: var(--font-display); font-size: 1.05rem; }
+.mission-card.done { background: color-mix(in srgb, var(--c) 7%, #fff); }
+.mission-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mission-meta { display: flex; gap: 14px; margin-top: auto; font-weight: 700; color: var(--text-2); }
+.mission-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.mission-meta .gold { color: var(--gold-dark, #c98a00); }
+.mission-card .mission-meta { margin-top: auto; }
+.ok-chip { background: #dff6ec; border-color: #1db57a; color: #0f7b52; }
+.rec-chip { background: var(--atelier-soft); border-color: var(--atelier); color: var(--atelier-ink); }
+.mission-detail .style-ico { flex: none; }
+.check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.check-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--border); cursor: pointer; line-height: 1.4; }
+.check-item:hover { border-color: var(--c); }
+.check-item.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, #fff); color: var(--text-2); }
+.check-item input { position: absolute; opacity: 0; pointer-events: none; }
+.check-item input:focus-visible + .check-box { outline: 3px solid var(--c); outline-offset: 2px; }
+.check-box { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 8px; border: 2px solid var(--border); display: grid; place-items: center; color: #fff; background: #fff; }
+.check-item.on .check-box { background: var(--c); border-color: var(--c); }
+.mission-notes { width: 100%; box-sizing: border-box; font: inherit; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border); resize: vertical; background: var(--surface); color: var(--text); }
+.mission-notes:focus { outline: none; border-color: var(--c); }
+@media (max-width: 1000px) { .region-grid { grid-template-columns: repeat(2, 1fr); } .mission-grid { grid-template-columns: 1fr; } }

@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { AudioWaveform, Clipboard, Dices, Drum, FileMusic, FolderOpen, Flame, Lock, LockOpen, Music, Orbit, Play, Disc3, Sparkles, Square, Sun, Trash2, Wine, Zap } from 'lucide-preact';
-import type { LucideIcon } from 'lucide-preact';
-import { Hero } from '../../components/Hero';
+import { AudioWaveform, Clipboard, Dices, Drum, FileMusic, FolderOpen, Lock, LockOpen, Music, Play, Square, Trash2 } from 'lucide-preact';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { playNotes } from '../../core/audio';
 import { NOTE_NAMES_FR, SCALES, scaleById, scaleNotes } from '../../core/theory';
@@ -13,18 +11,23 @@ import { saveFile, openSavedFolder } from '../../core/files';
 import { startPreview, stopPreview, updatePreview, setLive } from './preview';
 import './atelier.css';
 
-const ICONS: Record<string, LucideIcon> = { epic: Flame, electro: Orbit, house: Disc3, glitch: Zap, jazz: Wine, indie: Sun };
+import { ICONS, takePreselectedStyle } from './styleMeta';
 const FN_LABEL: Record<Fn, string> = { T: 'Tonique', S: 'Sous-dominante', D: 'Dominante' };
 const TRACKS: { id: TrackId; label: string }[] = [{ id: 'chords', label: 'Accords' }, { id: 'bass', label: 'Basse' }, { id: 'melody', label: 'Mélodie' }];
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
-export function Atelier() {
-  const [styleId, setStyleId] = useState('epic');
+export function Composer() {
+  // Style présélectionné depuis une mission (sessionStorage, lu une seule fois).
+  const [initial] = useState(() => {
+    const pre = takePreselectedStyle();
+    return pre ? styleById(pre) : null;
+  });
+  const [styleId, setStyleId] = useState(initial?.id ?? 'epic');
   const style = styleById(styleId);
   const [tonic, setTonic] = useState(0);
-  const [mode, setMode] = useState<ModeId>('minor');
-  const [bpm, setBpm] = useState(90);
+  const [mode, setMode] = useState<ModeId>(initial?.defaultMode ?? 'minor');
+  const [bpm, setBpm] = useState(initial ? Math.round((initial.bpm[0] + initial.bpm[1]) / 2) : 90);
   const [bars, setBars] = useState<4 | 8>(4);
   const [romans, setRomans] = useState<string[]>([]);
   const [locks, setLocks] = useState<boolean[]>([]);
@@ -103,10 +106,6 @@ export function Atelier() {
 
   return (
     <div class="atelier">
-      <Hero kind="atelier" Icon={Sparkles} title="Atelier de composition">
-        Choisis une ambiance, lance le dé : l'Atelier te propose des accords, une basse et une idée de mélodie. Rien n'est noté, tout est à toi.
-      </Hero>
-
       <section class="card">
         <h2 class="at-h"><Music size={22} color="var(--atelier)" /> Ton ambiance</h2>
         <div class="style-grid">

@@ -72,6 +72,47 @@ function PlayStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'pl
   );
 }
 
+/** Étape « touche ton contrôleur » : écoute les potards (CC) et les pads, et valide dès que le geste est fait. */
+function MidiStep({ step, onSolved }: { step: Extract<Step, { kind: 'midi' }>; onSolved: () => void }) {
+  const [seen, setSeen] = useState<string[]>([]);
+  const [travel, setTravel] = useState<Record<string, [number, number]>>({});
+  const [hits, setHits] = useState(0);
+  const [solved, setSolved] = useState(false);
+  const ex = step.expect;
+  const need = ex.count ?? 1;
+  useMidiEvents((e) => {
+    if (solved) return;
+    if (ex.channel && e.channel !== ex.channel) return;
+    if (e.type === 'cc') {
+      setSeen((s) => [`Potard/bouton CC ${e.controller} → ${e.value} (canal ${e.channel})`, ...s].slice(0, 4));
+      if (ex.type === 'pad' || (ex.controller !== undefined && e.controller !== ex.controller)) return;
+      const key = `${e.channel}-${e.controller}`;
+      const [lo, hi] = travel[key] ?? [e.value, e.value];
+      const next: [number, number] = [Math.min(lo, e.value), Math.max(hi, e.value)];
+      setTravel((t) => ({ ...t, [key]: next }));
+      if (ex.type === 'any' || next[1] - next[0] >= (ex.minTravel ?? 40)) { setSolved(true); onSolved(); }
+    } else if (e.type === 'noteon') {
+      setSeen((s) => [`Note ${e.note} vélocité ${e.velocity} (canal ${e.channel})`, ...s].slice(0, 4));
+      if (ex.type === 'cc') return;
+      const h = hits + 1;
+      setHits(h);
+      if (h >= need) { setSolved(true); onSolved(); }
+    }
+  }, [solved, travel, hits]);
+  return (
+    <div class="grid">
+      <div class="action-badge" style={{ background: 'var(--keys-soft, #e6f8f0)', color: 'var(--keys-dark, #18a06a)' }}>Sur ton Launchkey</div>
+      <Markdown text={step.instruction} />
+      {step.hint && <details><summary>Un indice ?</summary><Markdown text={step.hint} /></details>}
+      <div class="card" style={{ background: 'var(--surface-2)', boxShadow: 'none' }}>
+        <div class="small muted">Ce que Maestro reçoit :</div>
+        {seen.length ? seen.map((l, i) => <div key={i} class="small" style={{ fontFamily: 'monospace', opacity: 1 - i * 0.2 }}>{l}</div>) : <div class="small muted">rien pour l'instant… vérifie que le Launchkey est branché.</div>}
+      </div>
+      {solved && <span class="feedback ok">Parfait, c'est capté !</span>}
+    </div>
+  );
+}
+
 function QuizStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'quiz' }>; onSolved: () => void; onWrong: (m: string | null) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === step.answer;
@@ -123,6 +164,8 @@ function StepView({ step, onSolved, onWrong }: { step: Step; onSolved: () => voi
       );
     case 'groove':
       return <div class="grid"><Markdown text={step.instruction} /><GrooveTrainer groove={step.groove} onPass={onSolved} /></div>;
+    case 'midi':
+      return <MidiStep step={step} onSolved={onSolved} />;
     case 'link':
       return (
         <div class="grid">
@@ -134,7 +177,7 @@ function StepView({ step, onSolved, onWrong }: { step: Step; onSolved: () => voi
   }
 }
 
-const BLOCKING: Step['kind'][] = ['action', 'quiz', 'play', 'groove'];
+const BLOCKING: Step['kind'][] = ['action', 'quiz', 'play', 'groove', 'midi'];
 
 function CountUp({ to }: { to: number }) {
   const [n, setN] = useState(0);
