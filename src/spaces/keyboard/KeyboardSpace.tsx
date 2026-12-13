@@ -2,6 +2,9 @@
 import { useState } from 'preact/hooks';
 import { chaptersOf, findLesson } from '../../content';
 import { GROOVES } from '../../content/keyboard/grooves';
+import { Check, Compass, Drum, Piano, Play, Route } from 'lucide-preact';
+import { Hero } from '../../components/Hero';
+import { LessonPath } from '../../components/LessonPath';
 import { LessonPlayer } from '../../components/LessonPlayer';
 import { GrooveTrainer } from '../../components/GrooveTrainer';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
@@ -15,17 +18,17 @@ import {
 import './keyboard.css';
 
 const TABS = [
-  { key: '', label: 'Parcours', path: '/clavier' },
-  { key: 'explorer', label: 'Explorateur', path: '/clavier/explorer' },
-  { key: 'rythme', label: 'Rythme', path: '/clavier/rythme' },
+  { key: '', label: 'Parcours', path: '/clavier', icon: <Route size={16} /> },
+  { key: 'explorer', label: 'Explorateur', path: '/clavier/explorer', icon: <Compass size={16} /> },
+  { key: 'rythme', label: 'Rythme', path: '/clavier/rythme', icon: <Drum size={16} /> },
 ];
 
 function Tabs({ active }: { active: string }) {
   return (
-    <div class="kb-tabs" role="tablist">
+    <div class="kb-tabs chips-keys" role="tablist">
       {TABS.map((t) => (
-        <a key={t.key} href={`#${t.path}`} role="tab" aria-selected={active === t.key} class={`kb-tab ${active === t.key ? 'active' : ''}`}>
-          {t.label}
+        <a key={t.key} href={`#${t.path}`} role="tab" aria-selected={active === t.key} class={`chip kb-tab ${active === t.key ? 'selected' : ''}`}>
+          {t.icon} {t.label}
         </a>
       ))}
     </div>
@@ -34,11 +37,10 @@ function Tabs({ active }: { active: string }) {
 
 function Header({ active }: { active: string }) {
   return (
-    <header class="kb-header">
-      <h1>Clavier & théorie</h1>
-      <p class="muted">Apprends à penser en notes, en degrés et en accords, directement sur tes touches.</p>
+    <>
+      <Hero kind="keys" Icon={Piano} title="Clavier & théorie">Apprends à penser en notes, en degrés et en accords, directement sur tes touches.</Hero>
       <Tabs active={active} />
-    </header>
+    </>
   );
 }
 
@@ -52,51 +54,7 @@ function Path() {
     return i <= 0 || isDone(all[i - 1].id);
   };
   const firstTodo = all.find((l) => !isDone(l.id))?.id;
-  return (
-    <div class="grid">
-      {chapters.map((ch) => {
-        const done = ch.lessons.filter((l) => isDone(l.id)).length;
-        return (
-          <section key={ch.id} class="card kb-chapter">
-            <div class="row" style={{ justifyContent: 'space-between' }}>
-              <div>
-                <h2>{ch.title}</h2>
-                <p class="muted">{ch.subtitle}</p>
-              </div>
-              <span class="chip">{done}/{ch.lessons.length} leçons</span>
-            </div>
-            <div class="progress"><div style={{ width: `${(done / Math.max(1, ch.lessons.length)) * 100}%`, background: 'var(--keys)' }} /></div>
-            <ol class="kb-path">
-              {ch.lessons.map((l, i) => {
-                const fait = isDone(l.id);
-                const ouverte = unlocked(l.id);
-                const state = fait ? 'done' : ouverte ? 'open' : 'locked';
-                return (
-                  <li key={l.id} class={`kb-step ${state}`}>
-                    <span class="kb-bullet" aria-hidden="true">{fait ? '✓' : i + 1}</span>
-                    <div class="kb-step-body">
-                      <strong>{l.title}</strong>
-                      <span class="muted small">{l.summary}</span>
-                      <span class="row small muted">
-                        <span>{l.minutes} min</span><span>·</span><span>{l.xp} XP</span>
-                      </span>
-                    </div>
-                    <button
-                      class={`btn ${l.id === firstTodo ? 'btn-primary' : ''}`}
-                      disabled={!ouverte}
-                      onClick={() => navigate(`/clavier/lecon/${l.id}`)}
-                    >
-                      {fait ? 'Rejouer' : ouverte ? (l.id === firstTodo ? 'Commencer' : 'Ouvrir') : 'Verrouillée'}
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        );
-      })}
-    </div>
-  );
+  return <LessonPath space="clavier" route="clavier" chapters={chapters} unlocked={unlocked} currentIds={new Set(firstTodo ? [firstTodo] : [])} />;
 }
 
 // ---- Explorateur ----
@@ -163,7 +121,7 @@ function Explorer() {
 
   return (
     <div class="grid">
-      <section class="card grid">
+      <section class="card grid chips-keys">
         <div class="row">
           <strong>Tonique</strong>
           {Array.from({ length: 12 }, (_, pc) => (
@@ -189,7 +147,7 @@ function Explorer() {
               </label>
             </>
           )}
-          <button class="btn btn-primary" onClick={listen}>▶ Écouter</button>
+          <button class="btn btn-keys" onClick={listen}><Play size={16} fill="currentColor" /> Écouter</button>
         </div>
         <PianoKeyboard low={60} high={84} targets={shown} labels="targets" />
         <div class="small">
@@ -213,7 +171,7 @@ function Explorer() {
               </button>
             ))}
           </div>
-          <p class="muted small">Clique un accord pour l'écouter et le voir sur le clavier. {diaDeg !== null && <button class="btn" onClick={() => setDiaDeg(null)}>Revoir la gamme</button>}</p>
+          <p class="muted small">Clique un accord pour l'écouter et le voir sur le clavier. {diaDeg !== null && <button class="btn" style={{ marginLeft: 8 }} onClick={() => setDiaDeg(null)}>Revoir la gamme</button>}</p>
         </section>
       )}
 
@@ -229,12 +187,12 @@ function Explorer() {
 function Rhythm() {
   return (
     <div class="grid">
-      <p class="muted">Des exercices pour sentir la pulsation. Chaque réussite te rapporte 15 XP, une seule fois.</p>
+      <p class="muted" style={{ margin: 0 }}>Des exercices pour sentir la pulsation. Chaque réussite te rapporte 15 XP, une seule fois.</p>
       {GROOVES.map((g) => (
-        <section key={g.id} class="card grid">
+        <section key={g.id} class="kb-groove-card grid">
           <div class="row" style={{ justifyContent: 'space-between' }}>
             <h3>{g.title}</h3>
-            {isDone(`groove-${g.id}`) && <span class="chip badge-ok">Réussi</span>}
+            {isDone(`groove-${g.id}`) && <span class="chip badge-ok"><Check size={14} strokeWidth={3} /> Réussi</span>}
           </div>
           <GrooveTrainer groove={g} onPass={() => complete(`groove-${g.id}`, 15)} />
         </section>

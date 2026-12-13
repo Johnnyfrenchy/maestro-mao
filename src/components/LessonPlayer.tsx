@@ -1,6 +1,8 @@
 // Moteur de leçon : enchaîne les étapes, valide automatiquement celles qui se jouent au clavier,
 // et donne l'XP à la fin. Une étape bloquante (quiz, jeu, action) doit être réussie pour avancer.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import confetti from 'canvas-confetti';
+import { ArrowRight, Check, CircleAlert, ExternalLink, Gem, Headphones, PartyPopper, Play, Star, Volume2, X } from 'lucide-preact';
 import type { Lesson, Step } from '../content/types';
 import { Markdown } from './Markdown';
 import { PianoKeyboard } from './PianoKeyboard';
@@ -21,7 +23,7 @@ function pianoRange(notes: number[]): [number, number] {
   return [low, high];
 }
 
-function PlayStep({ step, onSolved }: { step: Extract<Step, { kind: 'play' }>; onSolved: () => void }) {
+function PlayStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'play' }>; onSolved: () => void; onWrong: (m: string | null) => void }) {
   const held = useHeldNotes();
   const [progress, setProgress] = useState(0);
   const [solved, setSolved] = useState(false);
@@ -42,80 +44,81 @@ function PlayStep({ step, onSolved }: { step: Extract<Step, { kind: 'play' }>; o
     const match = step.anyOctave ? (e.note - expected) % 12 === 0 : e.note === expected;
     if (match) {
       setError(null);
+      onWrong(null);
       const p = progress + 1;
       setProgress(p);
       if (p === step.notes.length) { setSolved(true); onSolved(); }
     } else {
-      setError(`Tu as joué ${midiToName(e.note, lang)}, on attendait ${midiToName(expected, lang)}. On reprend depuis cette note.`);
+      const msg = `Tu as joué ${midiToName(e.note, lang)}, on attendait ${midiToName(expected, lang)}. On reprend depuis cette note.`;
+      setError(msg);
+      onWrong(msg);
     }
   }, [progress, solved]);
 
   const [low, high] = pianoRange(step.notes);
   const targets = step.showTarget === false ? [] : step.mode === 'sequence' && !solved ? [step.notes[progress]] : step.notes;
   return (
-    <div class="grid">
+    <div class="grid lesson-play">
       <Markdown text={step.instruction} />
       {step.mode === 'sequence' && (
-        <div class="progress"><div style={{ width: `${(progress / step.notes.length) * 100}%` }} /></div>
+        <div class="progress sm"><div style={{ width: `${(progress / step.notes.length) * 100}%` }} /></div>
       )}
       <PianoKeyboard low={low} high={high} targets={targets} targetPcs={step.anyOctave} labels="targets" />
       <div class="row">
-        <button class="btn" onClick={() => (step.mode === 'together' ? playNotes(step.notes) : playNotes(step.notes, { spread: 0.45, duration: 0.6 }))}>Écouter le modèle</button>
-        {solved && <span class="feedback ok">Bravo, c'est ça !</span>}
-        {!solved && error && <span class="feedback err">{error}</span>}
+        <button class="btn" onClick={() => (step.mode === 'together' ? playNotes(step.notes) : playNotes(step.notes, { spread: 0.45, duration: 0.6 }))}><Volume2 size={18} /> Écouter le modèle</button>
+        {!solved && !error && <span class="muted small">Joue sur ton Launchkey, ou sur le clavier ci-dessous.</span>}
       </div>
     </div>
   );
 }
 
-function QuizStep({ step, onSolved }: { step: Extract<Step, { kind: 'quiz' }>; onSolved: () => void }) {
+function QuizStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'quiz' }>; onSolved: () => void; onWrong: (m: string | null) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === step.answer;
   return (
     <div class="grid">
-      <Markdown text={step.question} />
+      <div class="quiz-question"><Markdown text={step.question} /></div>
       <div class="quiz-choices">
         {step.choices.map((c, i) => (
           <button
             key={i}
-            class={`btn quiz-choice ${picked === i ? (right ? 'ok' : 'err') : ''}`}
+            class={`quiz-choice ${picked === i ? (right ? 'ok pop' : 'err shake') : ''}`}
             disabled={right}
-            onClick={() => { setPicked(i); if (i === step.answer) onSolved(); }}
-          >{c}</button>
+            onClick={() => { setPicked(i); if (i === step.answer) { onWrong(null); onSolved(); } else onWrong('Pas tout à fait, réessaie !'); }}
+          >
+            <span class="quiz-letter">{picked === i ? (right ? <Check size={18} strokeWidth={3.5} /> : <X size={18} strokeWidth={3.5} />) : String.fromCharCode(65 + i)}</span>
+            <span>{c}</span>
+          </button>
         ))}
       </div>
-      {picked !== null && (
-        <div class={`feedback ${right ? 'ok' : 'err'}`}>
-          {right ? <Markdown text={step.explain} /> : 'Pas tout à fait, réessaie !'}
-        </div>
-      )}
+      {right && <div class="feedback ok rise"><Markdown text={step.explain} /></div>}
     </div>
   );
 }
 
-function StepView({ step, onSolved }: { step: Step; onSolved: () => void }) {
+function StepView({ step, onSolved, onWrong }: { step: Step; onSolved: () => void; onWrong: (m: string | null) => void }) {
   switch (step.kind) {
     case 'text':
       return <div>{step.title && <h3>{step.title}</h3>}<Markdown text={step.body} /></div>;
     case 'action':
       return (
         <div class="grid">
-          <div class="action-badge">À faire dans Ableton Live</div>
+          <div class="action-badge"><Play size={14} fill="currentColor" /> À faire dans Ableton Live</div>
           <Markdown text={step.instruction} />
           {step.shortcut && <p>Raccourci : <kbd>{step.shortcut}</kbd></p>}
           {step.hint && <details><summary>Un indice ?</summary><Markdown text={step.hint} /></details>}
-          <label class="row"><input type="checkbox" onChange={(e) => (e.currentTarget as HTMLInputElement).checked && onSolved()} /> C'est fait</label>
+          <label class="action-check"><input type="checkbox" onChange={(e) => (e.currentTarget as HTMLInputElement).checked && onSolved()} /> <span>C'est fait</span></label>
         </div>
       );
     case 'quiz':
-      return <QuizStep step={step} onSolved={onSolved} />;
+      return <QuizStep step={step} onSolved={onSolved} onWrong={onWrong} />;
     case 'play':
-      return <PlayStep step={step} onSolved={onSolved} />;
+      return <PlayStep step={step} onSolved={onSolved} onWrong={onWrong} />;
     case 'listen':
       return (
         <div class="grid">
           <Markdown text={step.instruction} />
-          <div><button class="btn btn-primary" onClick={() => (step.arpeggio ? playNotes(step.chords.flat(), { spread: 0.3, duration: 0.5 }) : playSequence(step.chords, step.beat ?? 1))}>▶ Écouter</button></div>
+          <div><button class="btn btn-keys btn-lg" onClick={() => (step.arpeggio ? playNotes(step.chords.flat(), { spread: 0.3, duration: 0.5 }) : playSequence(step.chords, step.beat ?? 1))}><Headphones size={20} /> Écouter</button></div>
         </div>
       );
     case 'groove':
@@ -125,7 +128,7 @@ function StepView({ step, onSolved }: { step: Step; onSolved: () => void }) {
         <div class="grid">
           <h3>{step.title}</h3>
           <Markdown text={step.note} />
-          <div><a class="btn" href={step.url} target="_blank" rel="noreferrer">Ouvrir ↗</a></div>
+          <div><a class="btn" href={step.url} target="_blank" rel="noreferrer">Ouvrir <ExternalLink size={16} /></a></div>
         </div>
       );
   }
@@ -133,14 +136,36 @@ function StepView({ step, onSolved }: { step: Step; onSolved: () => void }) {
 
 const BLOCKING: Step['kind'][] = ['action', 'quiz', 'play', 'groove'];
 
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || to <= 0) { setN(to); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1100);
+      setN(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{n}</>;
+}
+
 export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () => void }) {
   const [i, setI] = useState(0);
   const [solved, setSolved] = useState<Record<number, boolean>>({});
+  const [wrong, setWrong] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const started = useRef(Date.now());
   const step = lesson.steps[i];
-  const canNext = !BLOCKING.includes(step.kind) || solved[i];
+  const blocking = BLOCKING.includes(step.kind);
+  const canNext = !blocking || solved[i];
   const already = isDone(lesson.id);
+  const last = i === lesson.steps.length - 1;
+
+  const go = (n: number) => { setWrong(null); setI(n); };
 
   const finish = () => {
     complete(lesson.id, lesson.xp);
@@ -150,38 +175,70 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
     setFinished(true);
   };
 
+  useEffect(() => {
+    if (!finished || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#5b5bf0', '#ff7a2f', '#22c483', '#9b5cff', '#ffb020', '#ff5a4e'];
+    confetti({ particleCount: 110, spread: 80, origin: { y: 0.55 }, colors });
+    const t = setTimeout(() => {
+      confetti({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors });
+      confetti({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors });
+    }, 350);
+    return () => { clearTimeout(t); confetti.reset(); };
+  }, [finished]);
+
   if (finished) {
     return (
-      <div class="card lesson-done">
-        <div class="done-emoji">🎉</div>
-        <h2>Leçon terminée : {lesson.title}</h2>
-        <p class="muted">{already ? 'Révision faite, bien joué !' : `+${lesson.xp} XP pour ton aventure.`}</p>
-        {lesson.unlocksCards?.length ? <p>{lesson.unlocksCards.length} carte(s) ajoutée(s) à tes révisions.</p> : null}
-        <button class="btn btn-primary" onClick={onExit}>Continuer</button>
+      <div class="lesson-finish">
+        <div class="finish-medal pop"><PartyPopper size={54} strokeWidth={2.2} /></div>
+        <h1>Leçon terminée !</h1>
+        <p class="finish-title">{lesson.title}</p>
+        <div class="finish-stars" aria-label="3 étoiles sur 3">
+          {[0, 1, 2].map((k) => <Star key={k} size={46} fill="#ffb020" color="#d98c00" class="finish-star" style={{ animationDelay: `${0.25 + k * 0.18}s` }} />)}
+        </div>
+        <div class="finish-xp">
+          <Gem size={28} fill="currentColor" />
+          <span>{already ? 'Révision faite' : <>+<CountUp to={lesson.xp} /> XP</>}</span>
+        </div>
+        {lesson.unlocksCards?.length ? <p class="muted">{lesson.unlocksCards.length} carte(s) ajoutée(s) à tes révisions.</p> : null}
+        <button class="btn btn-ok btn-lg" onClick={onExit} autofocus>Continuer <ArrowRight size={20} /></button>
       </div>
     );
   }
 
+  const state = wrong ? 'wrong' : blocking && solved[i] ? 'right' : 'idle';
+  const nextLabel = last ? 'Terminer la leçon' : 'Suivant';
+  const onNext = () => (last ? finish() : go(i + 1));
+
   return (
     <div class="lesson">
-      <div class="row lesson-head">
-        <button class="btn" onClick={onExit}>← Retour</button>
-        <div style={{ flex: 1 }}>
-          <div class="small muted">{lesson.title} · étape {i + 1}/{lesson.steps.length}</div>
-          <div class="progress"><div style={{ width: `${((i + (canNext ? 1 : 0)) / lesson.steps.length) * 100}%` }} /></div>
+      <div class="lesson-head">
+        <button class="lesson-close" onClick={onExit} aria-label="Quitter la leçon" title="Quitter la leçon"><X size={26} strokeWidth={3} /></button>
+        <div class="lesson-bar">
+          <div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={lesson.steps.length} aria-valuenow={i + (canNext ? 1 : 0)} aria-label="Progression de la leçon"><div style={{ width: `${((i + (canNext ? 1 : 0)) / lesson.steps.length) * 100}%` }} /></div>
+          <div class="small muted lesson-sub">{lesson.title} · étape {i + 1}/{lesson.steps.length}</div>
         </div>
       </div>
-      <div class="card lesson-step" key={i}>
-        <StepView step={step} onSolved={() => setSolved((s) => ({ ...s, [i]: true }))} />
+      <div class="lesson-step" key={i}>
+        <StepView step={step} onSolved={() => { setWrong(null); setSolved((s) => ({ ...s, [i]: true })); }} onWrong={setWrong} />
       </div>
-      <div class="row lesson-nav">
-        <button class="btn" disabled={i === 0} onClick={() => setI(i - 1)}>Précédent</button>
-        <div style={{ flex: 1 }} />
-        {i < lesson.steps.length - 1 ? (
-          <button class="btn btn-primary" disabled={!canNext} onClick={() => setI(i + 1)}>Suivant</button>
-        ) : (
-          <button class="btn btn-primary" disabled={!canNext} onClick={finish}>Terminer la leçon</button>
-        )}
+      <div class={`lesson-footer ${state}`} role="status" aria-live="polite">
+        <div class="lesson-footer-in">
+          {state === 'idle' && (
+            <button class="btn btn-ghost" disabled={i === 0} onClick={() => go(i - 1)}>Précédent</button>
+          )}
+          {state === 'right' && (
+            <div class="lf-msg pop"><span class="lf-ico"><Check size={30} strokeWidth={4} /></span><strong>Bravo !</strong></div>
+          )}
+          {state === 'wrong' && (
+            <div class="lf-msg shake"><span class="lf-ico"><CircleAlert size={30} strokeWidth={3} /></span><span class="lf-text">{wrong}</span></div>
+          )}
+          <div style={{ flex: 1 }} />
+          {state !== 'wrong' && (
+            <button class={`btn btn-lg ${state === 'right' ? 'btn-white' : 'btn-primary'}`} disabled={!canNext} onClick={onNext}>
+              {nextLabel} <ArrowRight size={20} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

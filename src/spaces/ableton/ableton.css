@@ -1,18 +1,8 @@
-.ab-header { border-left: 6px solid var(--ableton); padding-left: 16px; }
-.ab-header h1 { color: var(--ableton); margin-bottom: .2em; }
-.ab-header p { margin: 0; color: var(--text-2); }
-.ab-path { display: grid; gap: 12px; }
-.ab-lesson { display: flex; align-items: center; gap: 16px; }
-.ab-lesson.locked { opacity: .55; }
-.ab-lesson.open { border-color: var(--ableton); }
-.ab-num { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 700; flex: none; }
-.ab-lesson.open .ab-num { background: var(--ableton); color: #fff; }
-.ab-lesson.done .ab-num { background: var(--ok); color: #fff; }
-.ab-body { flex: 1; }
-.ab-body h3 { margin-bottom: .1em; }
-.ab-body p { margin: 0 0 .3em; }
-.ab-search { margin-left: auto; min-width: 260px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; }
-.ab-table { width: 100%; border-collapse: collapse; }
-.ab-table td { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: top; }
+.ab-searchbox { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text-2); }
+.ab-searchbox:focus-within { border-color: var(--ableton); }
+.ab-search { min-width: 250px; border: 0 !important; padding: 8px 0 !important; outline: none; background: transparent !important; }
+.ab-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ab-table td { padding: 10px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+.ab-table tr:hover td { background: var(--ableton-soft); }
 .ab-table p { margin: 0; }
 .ab-key { white-space: nowrap; }

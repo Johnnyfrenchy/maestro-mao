@@ -1,15 +1,26 @@
-.piano { position: relative; height: 170px; user-select: none; touch-action: none; border-radius: 0 0 10px 10px; }
-.key { position: absolute; top: 0; display: flex; align-items: flex-end; justify-content: center; transition: background .06s; }
-.key.white { height: 100%; background: #fff; border: 1px solid #cfd3df; border-radius: 0 0 8px 8px; z-index: 1; }
-.key.black { height: 62%; background: #23263a; border-radius: 0 0 6px 6px; z-index: 2; box-shadow: 0 2px 3px rgba(0,0,0,.25); }
-.key.white:hover { background: #f4f5fa; }
-.key.target.solid.white { background: #dcdcff; }
-.key.target.solid.black { background: #6b6bf5; }
+.piano { position: relative; height: 170px; user-select: none; touch-action: none; border-radius: 0 0 14px 14px; padding-bottom: 6px; background: linear-gradient(180deg, #2b2d4d, #1d1f3d); box-shadow: 0 6px 0 #14152b, 0 12px 24px rgba(30, 30, 80, .18); border-top: 0; margin-top: 4px; }
+.piano::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 8px; border-radius: 8px 8px 0 0; background: #2b2d4d; }
+.key { position: absolute; top: 0; display: flex; align-items: flex-end; justify-content: center; transition: background .09s, box-shadow .09s, transform .09s; }
+.key.white { height: calc(100% - 6px); background: linear-gradient(180deg, #ededf6 0%, #fff 22%, #fff 100%); border: 1px solid #c9ccdf; border-top: 0; border-radius: 0 0 10px 10px; z-index: 1; box-shadow: inset 0 -5px 0 #dfe1ee, inset 0 0 6px rgba(80, 80, 140, .08); }
+.key.black { height: 60%; background: linear-gradient(180deg, #1a1b33 0%, #2c2e4d 100%); border-radius: 0 0 8px 8px; z-index: 2; box-shadow: inset 0 -6px 0 #0f1020, inset 2px 0 0 rgba(255, 255, 255, .06), 0 3px 4px rgba(0, 0, 0, .35); }
+.key.white:hover { background: linear-gradient(180deg, #e6e7f4 0%, #f7f7fd 22%, #f7f7fd 100%); }
+.key.target::after { content: ''; position: absolute; left: 50%; top: 18px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--tgt, var(--accent)); box-shadow: 0 0 0 4px rgba(255, 255, 255, .6); }
+.key.black.target::after { top: 16px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
+.key.target.solid.white { background: linear-gradient(180deg, color-mix(in srgb, var(--tgt, var(--accent)) 28%, #fff) 0%, color-mix(in srgb, var(--tgt, var(--accent)) 14%, #fff) 100%); box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--tgt, var(--accent)) 45%, #fff); }
+.key.target.solid.black { background: linear-gradient(180deg, color-mix(in srgb, var(--tgt, var(--accent)) 80%, #000) 0%, var(--tgt, var(--accent)) 100%); box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--tgt, var(--accent)) 60%, #000), 0 3px 4px rgba(0, 0, 0, .35); }
 .key.target.hint.white { box-shadow: inset 0 -6px 0 var(--accent); }
 .key.target.hint.black { box-shadow: inset 0 -5px 0 #a5a5ff; }
-.key.held.white { background: #ffd8b8; }
-.key.held.black { background: #ff8a4c; }
-.key.hit.white { background: #bdeed6; }
-.key.hit.black { background: #22a06b; }
-.key-label { font-size: .72rem; color: var(--text-2); padding-bottom: 6px; pointer-events: none; }
-.key.black .key-label { color: #fff; font-size: .62rem; }
+/* Touche enfoncée : orange vif, légèrement plus basse */
+.key.held.white { background: linear-gradient(180deg, #ffb27a 0%, #ffcfa8 100%); box-shadow: inset 0 -2px 0 #f2863c; transform: translateY(2px); }
+.key.held.black { background: linear-gradient(180deg, #ff7a2f 0%, #ff9a5c 100%); box-shadow: inset 0 -3px 0 #d95f16, 0 1px 2px rgba(0, 0, 0, .3); transform: translateY(2px); }
+.key.held::after { background: #fff; }
+/* Réussite : vert */
+.key.hit.white { background: linear-gradient(180deg, #5fe0a6 0%, #a8f0cd 100%); box-shadow: inset 0 -2px 0 #1fb877; }
+.key.hit.black { background: linear-gradient(180deg, #14a468 0%, #22c483 100%); box-shadow: inset 0 -3px 0 #0f7b52, 0 1px 2px rgba(0, 0, 0, .3); }
+.key-label { font-family: var(--font-display); font-size: .78rem; font-weight: 700; color: var(--text-2); padding-bottom: 10px; pointer-events: none; }
+.key.black .key-label { color: #fff; font-size: .66rem; padding-bottom: 8px; }
+.key.target.white .key-label { color: color-mix(in srgb, var(--tgt, var(--accent)) 55%, #000); }
+@media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+/* Couleur de cible selon l'espace */
+.kb-space .piano { --tgt: var(--keys); }
+.atelier .piano { --tgt: var(--atelier); }

@@ -3,6 +3,9 @@ import { chaptersOf, findLesson, CARDS } from '../../content/index';
 import { isDone } from '../../core/progress';
 import { navigate } from '../../router';
 import { LessonPlayer } from '../../components/LessonPlayer';
+import { LessonPath } from '../../components/LessonPath';
+import { Hero } from '../../components/Hero';
+import { AudioWaveform, Keyboard as KeyboardIcon, Route, Search } from 'lucide-preact';
 import { Flashcards } from '../../components/Flashcards';
 import { Markdown } from '../../components/Markdown';
 import { useAppState } from '../../core/hooks';
@@ -12,41 +15,19 @@ const DECK_LABEL: Record<string, string> = { raccourcis: 'Raccourcis', launchkey
 
 function Path() {
   const chapters = chaptersOf('ableton');
-  return (
-    <div class="grid">
-      {chapters.map((ch) => (
-        <section key={ch.id} class="grid">
-          <div>
-            <h2>{ch.title}</h2>
-            <p class="muted">{ch.subtitle}</p>
-          </div>
-          <div class="ab-path">
-            {ch.lessons.map((l, i) => {
-              const done = isDone(l.id);
-              const unlocked = i === 0 || isDone(ch.lessons[i - 1].id);
-              const state = done ? 'done' : unlocked ? 'open' : 'locked';
-              return (
-                <div key={l.id} class={`card ab-lesson ${state}`}>
-                  <div class="ab-num">{done ? '✓' : i + 1}</div>
-                  <div class="ab-body">
-                    <h3>{l.title}</h3>
-                    <p class="muted small">{l.summary}</p>
-                    <div class="row small muted">
-                      <span>{l.minutes} min</span><span>{l.xp} XP</span>
-                      <span>{done ? 'Terminée' : unlocked ? 'À faire' : 'Verrouillée'}</span>
-                    </div>
-                  </div>
-                  <button class={`btn ${unlocked && !done ? 'btn-primary' : ''}`} disabled={!unlocked} onClick={() => navigate(`/ableton/lecon/${l.id}`)}>
-                    {done ? 'Revoir' : 'Ouvrir'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
+  // Une leçon est ouverte si c'est la première du chapitre ou si la précédente est faite.
+  const unlockedIds = new Set<string>();
+  const currentIds = new Set<string>();
+  for (const ch of chapters) {
+    let found = false;
+    ch.lessons.forEach((l, i) => {
+      if (i === 0 || isDone(ch.lessons[i - 1].id)) {
+        unlockedIds.add(l.id);
+        if (!isDone(l.id) && !found) { currentIds.add(l.id); found = true; }
+      }
+    });
+  }
+  return <LessonPath space="ableton" route="ableton" chapters={chapters} unlocked={(id) => unlockedIds.has(id)} currentIds={currentIds} />;
 }
 
 function Shortcuts() {
@@ -61,7 +42,7 @@ function Shortcuts() {
       <div class="card grid">
         <div class="row">
           <h2 style={{ margin: 0 }}>Tous les raccourcis</h2>
-          <input class="ab-search" type="search" placeholder="Rechercher (ex. dupliquer, Tab, piste)" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} />
+          <label class="ab-searchbox"><Search size={16} /><input class="ab-search" type="search" placeholder="Rechercher (ex. dupliquer, Tab, piste)" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} /></label>
         </div>
         {shown.length === 0 && <p class="muted">Aucun résultat.</p>}
         <table class="ab-table">
@@ -89,13 +70,10 @@ export function AbletonSpace({ route }: { route: string[] }) {
   const tab = route[0] === 'raccourcis' ? 'raccourcis' : 'parcours';
   return (
     <div class="grid">
-      <header class="ab-header">
-        <h1>Ableton & Live</h1>
-        <p>Apprivoise Live 12 pas à pas. Pas de panique, on y va tranquille.</p>
-      </header>
-      <div class="row">
-        <button class={`chip ${tab === 'parcours' ? 'selected' : ''}`} onClick={() => navigate('/ableton')}>Parcours</button>
-        <button class={`chip ${tab === 'raccourcis' ? 'selected' : ''}`} onClick={() => navigate('/ableton/raccourcis')}>Raccourcis</button>
+      <Hero kind="ableton" Icon={AudioWaveform} title="Ableton & Live">Apprivoise Live pas à pas. Pas de panique, on y va tranquille.</Hero>
+      <div class="row chips-ableton" role="tablist">
+        <button role="tab" aria-selected={tab === 'parcours'} class={`chip ${tab === 'parcours' ? 'selected' : ''}`} onClick={() => navigate('/ableton')}><Route size={16} /> Parcours</button>
+        <button role="tab" aria-selected={tab === 'raccourcis'} class={`chip ${tab === 'raccourcis' ? 'selected' : ''}`} onClick={() => navigate('/ableton/raccourcis')}><KeyboardIcon size={16} /> Raccourcis</button>
       </div>
       {tab === 'parcours' ? <Path /> : <Shortcuts />}
     </div>

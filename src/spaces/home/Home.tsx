@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { ArrowLeft, AudioWaveform, BookCheck, Check, Clock, Flame, Gem, Layers, Play, Piano, RotateCcw, Sparkles, Timer } from 'lucide-preact';
 import { Flashcards } from '../../components/Flashcards';
 import { useAppState } from '../../core/hooks';
 import { RANKS, isDone, nextRank, rankFor } from '../../core/progress';
@@ -81,7 +82,7 @@ export function Home() {
   if (reviewing && current?.kind === 'review') {
     return (
       <div class="home">
-        <button class="btn" onClick={() => setReviewing(false)}>← Retour à l'accueil</button>
+        <button class="btn" onClick={() => setReviewing(false)}><ArrowLeft size={16} /> Retour à l'accueil</button>
         <Flashcards cardIds={current.cardIds} allowNew={0} title="Révisions du jour" onDone={onReviewDone} />
       </div>
     );
@@ -92,29 +93,59 @@ export function Home() {
     : findLesson(it.lessonId)?.lesson.title ?? it.lessonId;
   const shown = activeStored ? activeStored.items : planned;
 
+  const todayMin = state.practice[todayKey()] ?? 0;
+  const goalPct = Math.min(1, todayMin / Math.max(1, minutes));
+  const R = 62, CIRC = 2 * Math.PI * R;
+  const goalDone = todayMin >= minutes;
+  const heroBtn = activeStored ? (
+    <button class="btn btn-white btn-lg" onClick={() => run(activeStored)}><Play size={20} fill="currentColor" /> Reprendre la séance</button>
+  ) : (
+    <button class="btn btn-white btn-lg" disabled={!planned.length} onClick={start}><Play size={20} fill="currentColor" /> Commencer la séance</button>
+  );
+  const spaceIcon = (it: SessionItem) => it.kind === 'review' ? <Layers size={20} /> : it.space === 'ableton' ? <AudioWaveform size={20} /> : it.space === 'clavier' ? <Piano size={20} /> : <Sparkles size={20} />;
+  const spaceColor = (it: SessionItem) => it.kind === 'review' ? 'accent' : it.space === 'ableton' ? 'ableton' : it.space === 'clavier' ? 'keys' : 'atelier';
+
   return (
     <div class="home">
-      <header class="home-hero card">
+      <header class="home-hero">
+        <svg class="home-hero-deco" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="90" cy="230" r="120" fill="#fff" fill-opacity=".07" />
+          <circle cx="560" cy="30" r="110" fill="#fff" fill-opacity=".08" />
+          <path d="M0 200 q 60 -50 120 0 t 120 0 t 120 0 t 120 0 t 120 0" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="8" stroke-linecap="round" />
+        </svg>
         <div class="home-hero-main">
           <h1>{greeting()} Loïc !</h1>
-          <div class="home-rank">
-            <span class="home-rank-name">{rank.name}</span>
-            <span class="muted"> · {rank.motto}</span>
+          <span class="home-rank-badge"><Sparkles size={16} /> {rank.name}</span>
+          <p class="home-motto">{rank.motto}</p>
+          <div class="home-xpbar" role="progressbar" aria-label="Progression vers le rang suivant" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${pct}%` }} /></div>
+          <div class="home-xpline"><Gem size={15} fill="currentColor" /> {next ? `${state.xp} / ${next.minXp} XP vers ${next.name}` : `${state.xp} XP · rang maximal, bravo Maestro`}</div>
+          <div class="home-hero-cta">
+            {heroBtn}
+            {shown.length > 0 && <span class="home-cta-hint"><Clock size={15} /> ≈ {sessionTotalMinutes(shown)} min</span>}
           </div>
-          <div class="progress home-xp" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${pct}%` }} /></div>
-          <div class="small muted">{next ? `${state.xp} / ${next.minXp} XP vers ${next.name}` : `${state.xp} XP · rang maximal, bravo Maestro`}</div>
         </div>
-        <div class="home-streak" title="Un jour manqué par semaine ne casse pas ta série (joker).">
-          <div class="home-streak-n">{days}</div>
-          <div class="small muted">jour{days > 1 ? 's' : ''} de suite</div>
-          <div class="small">{jokerUsed ? 'Joker utilisé cette semaine' : 'Joker dispo'}</div>
+        <div class="home-hero-side">
+          <div class="home-ring" role="img" aria-label={`Objectif du jour : ${todayMin} minutes sur ${minutes}`}>
+            <svg viewBox="0 0 150 150" width="150" height="150">
+              <circle cx="75" cy="75" r={R} fill="none" stroke="rgba(255,255,255,.25)" stroke-width="14" />
+              <circle cx="75" cy="75" r={R} fill="none" stroke={goalDone ? '#7dffc4' : '#ffd36b'} stroke-width="14" stroke-linecap="round" stroke-dasharray={CIRC} stroke-dashoffset={CIRC * (1 - goalPct)} transform="rotate(-90 75 75)" style={{ transition: 'stroke-dashoffset .8s var(--ease)' }} />
+            </svg>
+            <div class="home-ring-label">
+              {goalDone ? <Check size={30} strokeWidth={3.5} /> : <strong>{todayMin}</strong>}
+              <span>{goalDone ? 'Objectif atteint' : `/ ${minutes} min`}</span>
+            </div>
+          </div>
+          <div class="home-streak" title="Un jour manqué par semaine ne casse pas ta série (joker).">
+            <Flame size={30} fill="#ffb020" color="#ff5a4e" />
+            <div><strong>{days}</strong> jour{days > 1 ? 's' : ''}<small>{jokerUsed ? 'Joker utilisé' : 'Joker dispo'}</small></div>
+          </div>
         </div>
       </header>
 
       <section class="card home-session">
         <div class="row home-session-head">
           <h2>Séance du jour</h2>
-          <div class="row" role="group" aria-label="Durée de la séance">
+          <div class="row chips-keys" role="group" aria-label="Durée de la séance">
             {([5, 15, 45] as const).map((m) => (
               <button key={m} class={`chip ${minutes === m ? 'selected' : ''}`} onClick={() => setMinutes(m)}>{m} min</button>
             ))}
@@ -129,38 +160,33 @@ export function Home() {
           <ol class="home-items">
             {shown.map((it, i) => {
               const done = activeStored ? i < activeStored.index || (it.kind === 'lesson' && isDone(it.lessonId)) : false;
+              const c = spaceColor(it);
               return (
-                <li key={i} class={`${it.kind} ${done ? 'done' : ''}`}>
-                  <span class="home-item-dot" style={{ background: it.kind === 'review' ? 'var(--accent)' : it.space === 'ableton' ? 'var(--ableton)' : 'var(--keys)' }} />
+                <li key={i} class={`${done ? 'done' : ''}`} style={{ '--c': `var(--${c})`, '--c-soft': `var(--${c}-soft)`, '--c-dark': `var(--${c}-dark)` } as never}>
+                  <span class="home-item-ico">{done ? <Check size={20} strokeWidth={3.5} /> : spaceIcon(it)}</span>
                   <span class="home-item-title">{label(it)}</span>
-                  <span class="muted small">{it.minutes} min</span>
+                  <span class="chip soft small">{it.minutes} min</span>
                 </li>
               );
             })}
           </ol>
         )}
-        <div class="row">
-          {activeStored ? (
-            <>
-              <button class="btn btn-primary" onClick={() => run(activeStored)}>Reprendre la séance</button>
-              <button class="btn" onClick={() => { saveStored(null); setStored(null); }}>Recommencer à zéro</button>
-            </>
-          ) : (
-            <button class="btn btn-primary" disabled={!planned.length} onClick={start}>Commencer</button>
-          )}
-          {shown.length > 0 && <span class="small muted">≈ {sessionTotalMinutes(shown)} min</span>}
-        </div>
+        {activeStored && (
+          <div class="row">
+            <button class="btn" onClick={() => { saveStored(null); setStored(null); }}><RotateCcw size={16} /> Recommencer à zéro</button>
+          </div>
+        )}
       </section>
 
       <section class="home-stats">
-        <div class="card home-stat"><strong>{doneCount} / {allLessons.length}</strong><span class="muted small">leçons faites</span></div>
-        <div class="card home-stat"><strong>{totalDue()}</strong><span class="muted small">cartes à réviser</span></div>
-        <div class="card home-stat"><strong>{weekMinutes}</strong><span class="muted small">min cette semaine</span></div>
+        <div class="home-stat" style={{ '--c': 'var(--keys)', '--c-soft': 'var(--keys-soft)', '--c-ink': 'var(--keys-ink)' } as never}><span class="home-stat-ico"><BookCheck size={24} /></span><div><strong>{doneCount} / {allLessons.length}</strong><span class="muted small">leçons faites</span></div></div>
+        <div class="home-stat" style={{ '--c': 'var(--accent)', '--c-soft': 'var(--accent-soft)', '--c-ink': 'var(--accent-dark)' } as never}><span class="home-stat-ico"><Layers size={24} /></span><div><strong>{totalDue()}</strong><span class="muted small">cartes à réviser</span></div></div>
+        <div class="home-stat" style={{ '--c': 'var(--gold)', '--c-soft': 'var(--gold-soft)', '--c-ink': '#a86900' } as never}><span class="home-stat-ico"><Timer size={24} /></span><div><strong>{weekMinutes}</strong><span class="muted small">min cette semaine</span></div></div>
       </section>
 
       <section class="card">
         <h2>La carte de l'aventure</h2>
-        <p class="muted small">Chaque point est une leçon. Plein : fait. Contour : à portée de main. Grisé : plus loin sur la route.</p>
+        <p class="muted small">Chaque pastille est une leçon. Pleine : faite. Contour : à portée de main. Grisée : plus loin sur la route.</p>
         <AdventureMap xp={state.xp} completed={state.completed} ranks={RANKS} />
       </section>
     </div>

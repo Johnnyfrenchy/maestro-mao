@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { cardById } from '../content/index';
 import { dueIds, newIds, review, Rating } from '../core/srs';
 import { addXp } from '../core/progress';
+import { Check, Eye, PartyPopper } from 'lucide-preact';
 import { Markdown } from './Markdown';
 import './flashcards.css';
 
@@ -68,12 +69,13 @@ export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: 
     return (
       <div class="card fc-card fc-done">
         {title && <h2>{title}</h2>}
+        <PartyPopper size={44} color="var(--gold-dark)" class="pop" />
         <h3>Révision terminée</h3>
         <p>{total} carte{total > 1 ? 's' : ''} revue{total > 1 ? 's' : ''}, {good} bien retenue{good > 1 ? 's' : ''}. +{total * 2} XP.</p>
         <div class="row fc-stats">
           {GRADES.map((g) => <span key={g.cls} class={`chip fc-${g.cls}`}>{g.label} : {counts[g.rating] ?? 0}</span>)}
         </div>
-        {onDone && <button class="btn btn-primary" onClick={onDone}>Terminer</button>}
+        {onDone && <button class="btn btn-ok btn-lg" onClick={onDone}><Check size={18} strokeWidth={3} /> Terminer</button>}
       </div>
     );
   }
@@ -86,21 +88,32 @@ export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: 
         <span class="muted small" style={{ marginLeft: 'auto' }}>{i + 1} / {total}</span>
       </div>
       <div class="progress"><div style={{ width: `${(i / total) * 100}%` }} /></div>
-      <div class="fc-face">
-        <div class="fc-front"><Markdown text={card.front} /></div>
-        {shown && (
-          <div class="fc-back">
+      <div class="fc-scene">
+        <div
+          key={i}
+          class={`fc-flip ${shown ? 'shown' : ''}`}
+          role="button"
+          tabIndex={0}
+          aria-label={shown ? 'Réponse affichée' : 'Retourner la carte pour voir la réponse'}
+          onClick={() => setShown(true)}
+          onKeyDown={(e) => { if (e.key === 'Enter') setShown(true); }}
+        >
+          <div class="fc-side fc-front">
+            <Markdown text={card.front} />
+            <span class="fc-hint">Clique ou appuie sur Espace pour retourner</span>
+          </div>
+          <div class="fc-side fc-back" aria-hidden={!shown}>
             <Markdown text={card.back} />
             {card.note && <div class="muted small"><Markdown text={card.note} /></div>}
           </div>
-        )}
+        </div>
       </div>
       {!shown ? (
-        <button class="btn btn-primary" onClick={() => setShown(true)}>Voir la réponse <span class="small">(Espace)</span></button>
+        <button class="btn btn-primary btn-lg" onClick={() => setShown(true)}><Eye size={20} /> Voir la réponse <span class="small">(Espace)</span></button>
       ) : (
-        <div class="fc-grades">
+        <div class="fc-grades rise">
           {GRADES.map((g, n) => (
-            <button key={g.cls} class={`btn fc-grade fc-${g.cls}`} onClick={() => answer(g.rating)}>{g.label}<span class="small"> ({n + 1})</span></button>
+            <button key={g.cls} class={`btn fc-grade fc-${g.cls}`} onClick={() => answer(g.rating)}>{g.label}<span class="small">touche {n + 1}</span></button>
           ))}
         </div>
       )}

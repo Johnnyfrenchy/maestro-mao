@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Download, Settings as Cog, Trash2, Upload, Volume2, Database } from 'lucide-preact';
 import { exportState, importState, resetState, updateState } from '../../core/storage';
 import { useAppState } from '../../core/hooks';
 import { isSoundOn, setSoundOn } from '../../core/bridge';
@@ -23,9 +24,9 @@ export function Settings() {
 
   return (
     <div class="grid" style={{ maxWidth: 720 }}>
-      <h1>Réglages et sauvegarde</h1>
+      <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Cog size={30} color="var(--accent)" /> Réglages et sauvegarde</h1>
       <div class="card grid">
-        <h3>Son et notes</h3>
+        <h3 class="row"><Volume2 size={20} color="var(--keys-dark)" /> Son et notes</h3>
         <label class="row"><input type="checkbox" checked={sound} onChange={(e) => { const v = (e.currentTarget as HTMLInputElement).checked; setSound(v); setSoundOn(v); }} /> Le Launchkey joue le piano de Maestro (décoche si Live joue déjà le son)</label>
         <label class="row">Noms des notes :
           <select value={s.settings.noteNames} onChange={(e) => updateState((st) => { st.settings.noteNames = (e.currentTarget as HTMLSelectElement).value as 'fr' | 'en'; })}>
@@ -36,12 +37,12 @@ export function Settings() {
         <p class="small muted">Clavier d'ordinateur : Q S D F G H J K L M pour les touches blanches, Z E T Y U O P pour les noires, W et X pour changer d'octave.</p>
       </div>
       <div class="card grid">
-        <h3>Sauvegarde</h3>
+        <h3 class="row"><Database size={20} color="var(--accent)" /> Sauvegarde</h3>
         <p class="muted">Ta progression est enregistrée sur ce PC. Exporte-la de temps en temps pour la garder au chaud.</p>
         <div class="row">
-          <button class="btn" onClick={download}>Exporter ma progression</button>
-          <label class="btn">Importer… <input type="file" accept="application/json" hidden onChange={upload} /></label>
-          <button class="btn" onClick={() => { if (confirm('Tout effacer ?')) resetState(); }}>Tout réinitialiser</button>
+          <button class="btn btn-primary" onClick={download}><Download size={16} /> Exporter ma progression</button>
+          <label class="btn"><Upload size={16} /> Importer… <input type="file" accept="application/json" hidden onChange={upload} /></label>
+          <button class="btn" onClick={() => { if (confirm('Tout effacer ?')) resetState(); }}><Trash2 size={16} color="var(--err)" /> Tout réinitialiser</button>
         </div>
         {msg && <div class="feedback info">{msg}</div>}
       </div>

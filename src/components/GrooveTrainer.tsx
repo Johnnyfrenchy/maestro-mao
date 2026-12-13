@@ -1,6 +1,7 @@
 // Entraîneur de rythme : des notes défilent vers une ligne de jeu, on les joue au bon moment.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import * as Tone from 'tone';
+import { Check, Flame, Play, Square, Star } from 'lucide-preact';
 import type { Groove } from '../content/types';
 import { ensureAudio } from '../core/audio';
 import { midi } from '../core/midi';
@@ -53,7 +54,18 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
   const [metro, setMetro] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [latency, setLatency] = useState(readLatency());
-  const [fb, setFb] = useState<LastFb | null>(null);
+  const [fb, setFbRaw] = useState<LastFb | null>(null);
+  const [fbSeq, setFbSeq] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [bestCombo, setBestCombo] = useState(0);
+  // Retour affiché + compteur de combo (perfect/good : +1 ; raté ou faux : retour à 0 ; en retard/en avance : inchangé).
+  const setFb = (v: LastFb | null) => {
+    setFbRaw(v);
+    setFbSeq((n) => n + 1);
+    if (!v) { setCombo(0); return; }
+    if (v.j === 'perfect' || v.j === 'good') setCombo((c) => { const n = c + 1; setBestCombo((b) => Math.max(b, n)); return n; });
+    else if (v.j === 'miss' || v.j === 'wrong') setCombo(0);
+  };
   const [result, setResult] = useState<PassResult | null>(null);
   const [target, setTarget] = useState<number[]>([]);
 
@@ -104,6 +116,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
     };
     setResult(null);
     setFb(null);
+    setBestCombo(0);
     setPlaying(true);
   };
 
@@ -194,7 +207,9 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       accent: col('--accent', '#5b5bf0'), ok: col('--ok', '#22a06b'), err: col('--err', '#e5484d'), warn: col('--warn', '#e5a50a'),
       surface: col('--surface', '#fff'), border: col('--border', '#e3e6ef'), text: col('--text', '#1c2033'), text2: col('--text-2', '#5b6178'),
     };
-    const jColor: Record<string, string> = { perfect: C.ok, good: C.ok, early: C.warn, late: C.warn, miss: C.err, wrong: C.err };
+    const jColor: Record<string, string> = { perfect: '#3df5a8', good: '#5fe0a6', early: '#ffd166', late: '#ffd166', miss: '#ff6b6b', wrong: '#ff6b6b' };
+    const NEON = ['#ff4d8d', '#ffb020', '#2de2a6', '#4cc9ff', '#a96dff', '#ff7a2f'];
+    const FONT = '"Outfit Variable", "Inter Variable", system-ui, sans-serif';
 
     const frame = () => {
       raf = requestAnimationFrame(frame);
@@ -275,14 +290,15 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       // --- Dessin ---
       const rowY = (note: number) => top + lv.pitches.indexOf(note) * rowH;
       const lang = getState().settings.noteNames;
-      g.font = '600 13px system-ui, sans-serif';
+      g.font = `700 14px ${FONT}`;
       g.textBaseline = 'middle';
       lv.pitches.forEach((p, i) => {
         const y = top + i * rowH;
-        g.fillStyle = i % 2 ? 'rgba(0,0,0,0.025)' : 'rgba(0,0,0,0.05)';
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.055)';
         g.fillRect(gutter, y, cssW - gutter, rowH);
-        g.fillStyle = C.text2; g.textAlign = 'left';
-        g.fillText(midiToName(p, lang), 10, y + rowH / 2);
+        g.fillStyle = NEON[i % NEON.length]; g.beginPath(); g.arc(18, y + rowH / 2, 4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#c4c8ee'; g.textAlign = 'left';
+        g.fillText(midiToName(p, lang), 30, y + rowH / 2);
       });
       // Lignes de temps
       const firstBeat = Math.floor(pos);
@@ -290,7 +306,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         const x = hitX + (b - pos) * ppb;
         if (x < gutter || x > cssW) continue;
         const inLoop = ((b % lv.L) + lv.L) % lv.L;
-        g.strokeStyle = inLoop % lv.bpb === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(0,0,0,0.08)';
+        g.strokeStyle = inLoop % lv.bpb === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.09)';
         g.lineWidth = inLoop % lv.bpb === 0 ? 1.5 : 1;
         g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + rows * rowH); g.stroke();
       }
@@ -307,40 +323,49 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
           if (x + w < gutter || x > cssW) return;
           const y = rowY(n.note) + 5, h = rowH - 10;
           const age = s?.done ? now - s.at : 99;
-          let fill = C.accent, alpha = 1;
+          const rowI = lv.pitches.indexOf(n.note);
+          let fill = NEON[rowI % NEON.length], alpha = 1;
           if (s?.done && s.judgement) {
-            fill = jColor[s.judgement] ?? C.accent;
+            fill = jColor[s.judgement] ?? fill;
             alpha = s.judgement === 'miss' || s.judgement === 'wrong' ? 0.45 : Math.max(0, 1 - age / 1.2);
           }
           if (alpha <= 0.02) return;
           g.save();
           g.beginPath(); g.rect(gutter, 0, cssW - gutter, cssH); g.clip();
           g.globalAlpha = alpha;
-          g.fillStyle = fill;
-          g.beginPath(); g.roundRect(x, y, w, h, 8); g.fill();
+          const grad = g.createLinearGradient(x, y, x, y + h);
+          grad.addColorStop(0, '#ffffffb0'); grad.addColorStop(0.18, fill); grad.addColorStop(1, fill);
+          g.shadowColor = fill; g.shadowBlur = s?.done ? 6 : 14;
+          g.fillStyle = grad;
+          g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill();
+          g.shadowBlur = 0;
           if (n.velocity) {
-            g.fillStyle = '#fff'; g.font = '700 11px system-ui'; g.textAlign = 'left';
+            g.fillStyle = '#1a1b33'; g.font = `800 11px ${FONT}`; g.textAlign = 'left';
             g.fillText(n.velocity === 'hard' ? 'fort' : n.velocity === 'soft' ? 'doux' : 'moyen', x + 7, y + h / 2);
           }
           g.restore();
           if (s?.done && s.judgement && age < FB_SECONDS) {
             g.save();
             g.globalAlpha = 1 - age / FB_SECONDS;
-            g.fillStyle = jColor[s.judgement]; g.font = '700 13px system-ui'; g.textAlign = 'center';
+            g.fillStyle = jColor[s.judgement]; g.font = `800 15px ${FONT}`; g.textAlign = 'center';
             g.fillText(JUDGEMENT_LABEL[s.judgement], hitX + 30, y - 6 - age * 18);
             g.restore();
           }
         });
       }
       // Ligne de jeu
-      g.strokeStyle = C.accent; g.lineWidth = 3;
+      g.save();
+      g.shadowColor = '#7df9ff'; g.shadowBlur = 16;
+      g.strokeStyle = '#e9fdff'; g.lineWidth = 4; g.lineCap = 'round';
       g.beginPath(); g.moveTo(hitX, top - 6); g.lineTo(hitX, top + rows * rowH + 4); g.stroke();
+      g.restore();
       // Décompte
       if (r && count > 0) {
-        g.fillStyle = C.accent; g.font = '800 44px system-ui'; g.textAlign = 'center';
+        g.fillStyle = '#fff'; g.font = `800 52px ${FONT}`; g.textAlign = 'center';
+        g.shadowColor = '#7df9ff'; g.shadowBlur = 18;
         g.fillText(String(count), (cssW + hitX) / 2, top + (rows * rowH) / 2);
       } else if (!r) {
-        g.fillStyle = C.text2; g.font = '600 14px system-ui'; g.textAlign = 'center';
+        g.fillStyle = '#aab0d8'; g.font = `600 14px ${FONT}`; g.textAlign = 'center';
         g.fillText('Appuie sur Lecture pour commencer', (cssW + hitX) / 2, 13);
       }
     };
@@ -365,7 +390,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
   return (
     <div class="groove card">
       <div class="groove-controls">
-        <button class="btn btn-primary" onClick={() => (playing ? stop() : start())}>{playing ? '■ Stop' : '▶ Lecture'}</button>
+        <button class={`btn ${playing ? 'btn-err' : 'btn-keys'}`} onClick={() => (playing ? stop() : start())}>{playing ? <><Square size={15} fill="currentColor" /> Stop</> : <><Play size={16} fill="currentColor" /> Lecture</>}</button>
         <button class={`chip ${mode === 'wait' ? 'selected' : ''}`} disabled={playing} onClick={() => setMode('wait')} title="Le défilement attend la bonne note">Attente</button>
         <button class={`chip ${mode === 'tempo' ? 'selected' : ''}`} disabled={playing} onClick={() => setMode('tempo')} title="Ça défile au tempo, chaque note est jugée">Tempo</button>
         <button class={`chip ${loop ? 'selected' : ''}`} onClick={() => setLoop(!loop)}>Boucle</button>
@@ -384,7 +409,11 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         </label>
       </div>
 
-      <div class="groove-stage"><canvas ref={canvasRef} aria-label="Autoroute des notes" /></div>
+      <div class="groove-stage">
+        <canvas ref={canvasRef} aria-label="Autoroute des notes" />
+        {playing && combo >= 2 && <div class="groove-combo" key={combo}><Flame size={18} fill="currentColor" /> Combo <strong>×{combo}</strong></div>}
+        {playing && fb && fb.j !== 'info' && <div class={`groove-pop ${fb.j}`} key={fbSeq}>{fb.text}</div>}
+      </div>
 
       <div class="groove-status">
         {fb ? <div class={`feedback ${fb.j === 'info' ? 'info' : fb.j}`}>{fb.text}</div>
@@ -393,9 +422,10 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
           <>
             <span class="groove-score">{Math.round(result.acc * 100)} %</span>
             <span class="groove-stars" aria-label={`${stars} étoiles sur 3`}>
-              {[1, 2, 3].map((i) => <span key={i} class={i <= stars ? '' : 'off'}>★</span>)}
+              {[1, 2, 3].map((i) => <Star key={i} size={30} class={i <= stars ? 'on pop' : 'off'} fill={i <= stars ? '#ffb020' : 'none'} style={{ animationDelay: `${i * 0.12}s` }} />)}
             </span>
-            {result.passed && <span class="chip selected">Exercice validé</span>}
+            {bestCombo >= 2 && <span class="chip gold"><Flame size={14} fill="currentColor" /> Meilleur combo ×{bestCombo}</span>}
+            {result.passed && <span class="chip selected chips-ok"><Check size={14} strokeWidth={3.5} /> Exercice validé</span>}
           </>
         )}
       </div>
