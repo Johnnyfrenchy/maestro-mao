@@ -65,6 +65,8 @@ pub fn midi_connect(app: AppHandle, state: State<MidiState>, names: Vec<String>)
                         Some(0x80) | Some(0x90) | Some(0xB0) => {}
                         _ => return,
                     }
+                    // Le son d'abord, directement depuis ce thread.
+                    crate::piano::handle_midi(bytes);
                     let _ = handle.emit("midi-message", MidiMessage { device: device.clone(), bytes: bytes.to_vec() });
                 },
                 (),

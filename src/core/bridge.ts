@@ -1,13 +1,24 @@
 // Relie le MIDI au son (le Launchkey joue le piano de l'app) et le clavier d'ordinateur au MIDI.
 import { midi } from './midi';
-import { ensureAudio, noteOff, noteOn } from './audio';
+import { ensureAudio, noteOff as toneOff, noteOn as toneOn } from './audio';
+import { nativeActive, nativePlay, onNativeChange, setDirect, startNative } from './nativePiano';
 
 let soundOn = localStorage.getItem('maestro.sound') !== 'off';
 export const isSoundOn = () => soundOn;
 export function setSoundOn(v: boolean) {
   soundOn = v;
   localStorage.setItem('maestro.sound', v ? 'on' : 'off');
+  syncDirect();
 }
+
+/** Le thread MIDI natif joue-t-il lui-même le Launchkey ? Oui, sauf si l'interface doit transformer les notes. */
+let directOn = false;
+function syncDirect() {
+  directOn = nativeActive() && soundOn && !noteMap;
+  setDirect(directOn);
+}
+const noteOn = (n: number, v: number) => (nativeActive() ? nativePlay([[0x90, n, Math.max(1, v)]]) : toneOn(n, v));
+const noteOff = (n: number) => (nativeActive() ? nativePlay([[0x80, n, 0]]) : toneOff(n));
 
 /** Rangée AZERTY : Q S D F G H J K L M = touches blanches, Z E T Y U O P = noires (à partir de Do4). */
 const AZERTY: Record<string, number> = { q: 0, z: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, m: 16 };
@@ -17,11 +28,15 @@ let octaveBase = 60;
 export type NoteMap = (note: number) => number[];
 let noteMap: NoteMap | null = null;
 const sounding = new Map<number, number[]>();
-export function setNoteMap(f: NoteMap | null) { noteMap = f; }
+export function setNoteMap(f: NoteMap | null) { noteMap = f; syncDirect(); }
 
 export function startBridge() {
+  onNativeChange(syncDirect);
+  startNative();
   midi.soundHook = (e) => {
     if (!soundOn) return;
+    // Notes du Launchkey déjà jouées par le moteur natif, directement depuis le thread MIDI.
+    if (directOn && e.device !== 'écran') return;
     if (e.type === 'noteon') {
       const out = noteMap ? noteMap(e.note) : [e.note];
       sounding.get(e.note)?.forEach(noteOff);

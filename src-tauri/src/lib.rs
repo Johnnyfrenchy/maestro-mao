@@ -1,6 +1,7 @@
 mod live;
 mod midi;
 mod osc;
+mod piano;
 mod update;
 
 use live::LiveState;
@@ -16,6 +17,7 @@ pub fn run() {
         .setup(|app| {
             midi::spawn_device_watcher(app.handle().clone());
             live::spawn_live_watcher(app.handle().clone());
+            piano::init(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -32,6 +34,9 @@ pub fn run() {
             osc::ableton_osc_installed,
             osc::ableton_osc_install,
             update::update_check,
+            piano::piano_status,
+            piano::piano_set_direct,
+            piano::piano_play,
             update::update_install,
             save_to_documents,
             open_documents_folder
