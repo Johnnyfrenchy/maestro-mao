@@ -68,6 +68,16 @@ export function Home() {
     ? `Révisions : ${it.cardIds.length} carte${it.cardIds.length > 1 ? 's' : ''}`
     : findLesson(it.lessonId)?.lesson.title ?? it.lessonId;
   const shown = activeStored ? activeStored.items : planned;
+  /** Pourquoi cet élément maintenant (une phrase). */
+  const why = (it: SessionItem, list: SessionItem[]): string => {
+    if (it.kind === 'review') return 'Tes cartes arrivent à échéance : on consolide avant d’apprendre du neuf.';
+    const found = findLesson(it.lessonId);
+    const req = found?.lesson.requires?.map((r) => findLesson(r)?.lesson).filter(Boolean) ?? [];
+    const justBefore = req.find((l) => list.some((x) => x.kind === 'lesson' && x.lessonId === l!.id));
+    if (justBefore) return `Tu mets en pratique dans Live ce que tu viens de voir : « ${justBefore.title} ».`;
+    if (req.length) return `Tu as vu « ${req[req.length - 1]!.title} » : on l’applique maintenant.`;
+    return found?.lesson.summary ?? '';
+  };
 
   const todayMin = state.practice[todayKey()] ?? 0;
   const goalPct = Math.min(1, todayMin / Math.max(1, minutes));
@@ -140,7 +150,7 @@ export function Home() {
               return (
                 <li key={i} class={`${done ? 'done' : ''}`} style={{ '--c': `var(--${c})`, '--c-soft': `var(--${c}-soft)`, '--c-dark': `var(--${c}-dark)` } as never}>
                   <span class="home-item-ico">{done ? <Check size={20} strokeWidth={3.5} /> : spaceIcon(it)}</span>
-                  <span class="home-item-title">{label(it)}</span>
+                  <span class="home-item-title">{label(it)}<small class="home-item-why">{why(it, shown)}</small></span>
                   <span class="chip soft small">{it.minutes} min</span>
                 </li>
               );

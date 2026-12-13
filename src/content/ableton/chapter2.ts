@@ -133,7 +133,7 @@ const l8: Lesson = {
 };
 
 const l9: Lesson = {
-  id: 'ab-2-09', requires: ['kb-1-07'], title: 'Mini-projet : arpège électro orchestral', summary: 'Arpège en La mineur avec Arpeggiator et filtre automatisé au potard, en Session.',
+  id: 'ab-2-09', requires: ['kb-1-08'], title: 'Mini-projet : arpège électro orchestral', summary: 'Arpège en La mineur avec Arpeggiator et filtre automatisé au potard, en Session.',
   minutes: 14, xp: 60,
   steps: [
     { kind: 'text', title: 'Le plan', body: 'On mélange ton goût pour l\'épique et l\'électro : un **arpège en La mineur** qui scintille, un **filtre** qui s\'ouvre sous ton potard, le tout enregistré en vue **Session**.\n\nIdée de départ : Am, F, C, G. Un accord par mesure, joué avec un son de pad ou de cordes synthétiques.' },

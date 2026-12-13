@@ -39,7 +39,7 @@ const lesson1: Lesson = {
     },
     {
       kind: 'play',
-      instruction: 'Appuie en même temps sur les **2 touches noires** d\'un groupe de deux (Do# et Ré#, n\'importe où sur le clavier).',
+      instruction: 'Appuie en même temps sur les **2 touches noires** d\'un groupe de deux (n\'importe où sur le clavier).',
       notes: [61, 63],
       mode: 'together',
       anyOctave: true,
@@ -50,6 +50,12 @@ const lesson1: Lesson = {
       notes: [66, 68, 70],
       mode: 'together',
       anyOctave: true,
+    },
+    {
+      kind: 'text',
+      title: 'Où est le Do ?',
+      body:
+        "Les touches blanches portent des noms. Le plus important : le **Do** est la blanche **juste à gauche d'un groupe de 2 noires**. Juste après viennent Ré, puis Mi.\n\nLe **Fa**, lui, est la blanche **juste à gauche d'un groupe de 3 noires**. Ensuite : Sol, La, Si, et on retombe sur Do.\n\nLes noires ont aussi un nom. On leur ajoute **#** (dièse : un demi-ton plus haut que la blanche à gauche) ou **♭** (bémol : un demi-ton plus bas que la blanche à droite). Pas besoin de les retenir maintenant.",
     },
     {
       kind: 'quiz',
@@ -220,7 +226,7 @@ const lesson5: Lesson = {
       kind: 'text',
       title: 'Le demi-ton et le ton',
       body:
-        "Le plus petit écart du clavier est le **demi-ton** : deux touches voisines, noires ou blanches comprises. **Do → Do#** = 1 demi-ton.\n\nUn **ton** = 2 demi-tons. **Do → Ré** est un ton (on saute la noire entre les deux).\n\nÀ part deux endroits : **Mi → Fa** et **Si → Do** n'ont pas de noire entre elles. Ce sont des demi-tons.",
+        "Le plus petit écart du clavier est le **demi-ton** : deux touches voisines, noires ou blanches comprises. **Do → Do#** = 1 demi-ton (le **dièse** « # » monte d'un demi-ton).\n\nUn **ton** = 2 demi-tons. **Do → Ré** est un ton (on saute la noire entre les deux).\n\nÀ part deux endroits : **Mi → Fa** et **Si → Do** n'ont pas de noire entre elles. Ce sont des demi-tons.",
     },
     {
       kind: 'play',
@@ -249,7 +255,7 @@ const lesson5: Lesson = {
     },
     {
       kind: 'play',
-      instruction: 'Construis **Sol majeur** : Sol La Si Do Ré Mi **Fa#** Sol. La formule oblige à jouer la **noire** avant le Sol final (Fa#).',
+      instruction: 'Construis **Sol majeur** : Sol La Si Do Ré Mi **Fa#** Sol. La formule oblige à jouer la **touche noire** entre Fa et Sol : le Fa# (le Fa monté d\'un demi-ton), joué juste avant le Sol final.',
       notes: gMajor,
       mode: 'sequence',
     },
@@ -470,7 +476,7 @@ const lesson8: Lesson = {
       kind: 'text',
       title: 'Bonus : le stab house',
       body:
-        "Dernier défi : un **stab** syncopé façon house. Tu frappes sur les « et » du temps, jamais sur le 1 de chaque temps. Pour commencer, joue **Do** seulement ; plus tard, remplace-le par un accord entier.",
+        "Dernier défi : un **stab** syncopé façon house. Tu frappes sur les « et » du temps, jamais sur le 1 de chaque temps. Ici, tu joues surtout **Do**, avec un **Mi** à la toute fin. Plus tard, tu remplaceras ces notes par des accords entiers.",
     },
     {
       kind: 'groove',

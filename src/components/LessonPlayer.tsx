@@ -320,13 +320,14 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
   const nextLabel = last ? 'Terminer la leçon' : 'Suivant';
   const onNext = () => (last ? finish() : go(i + 1));
 
+  const inSession = sessionContext(lesson.id);
   return (
     <div class="lesson">
       <div class="lesson-head">
         <button class="lesson-close" onClick={onExit} aria-label="Quitter la leçon" title="Quitter la leçon"><X size={26} strokeWidth={3} /></button>
         <div class="lesson-bar">
           <div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={lesson.steps.length} aria-valuenow={i + (canNext ? 1 : 0)} aria-label="Progression de la leçon"><div style={{ width: `${((i + (canNext ? 1 : 0)) / lesson.steps.length) * 100}%` }} /></div>
-          <div class="small muted lesson-sub">{lesson.title} · étape {i + 1}/{lesson.steps.length}</div>
+          <div class="small muted lesson-sub">{lesson.title} · étape {i + 1}/{lesson.steps.length}{inSession && <> · <strong>séance du jour {inSession.step}/{inSession.total}</strong></>}</div>
         </div>
       </div>
       <div class="lesson-step" key={i}>

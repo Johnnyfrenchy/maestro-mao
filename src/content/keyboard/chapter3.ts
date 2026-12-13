@@ -88,7 +88,7 @@ const lesson2: Lesson = {
       kind: 'text',
       title: 'Remplacer la tierce',
       body:
-        "La tierce décide si un accord est majeur ou mineur. Retire-la, mets autre chose : l'accord devient **ouvert**, flottant.\n\n- **sus2** : 0 – 2 – 7 (Do Ré Sol)\n- **sus4** : 0 – 5 – 7 (Do Fa Sol). Il veut se résoudre sur le majeur.\n- **add9** : un majeur avec la 9e en plus (Do Mi Sol Ré). Brillant, cinématographique.",
+        "La tierce décide si un accord est majeur ou mineur. Retire-la, mets autre chose : l'accord devient **ouvert**, flottant.\n\n- **sus2** : 0 – 2 – 7 (Do Ré Sol)\n- **sus4** : 0 – 5 – 7 (Do Fa Sol : la **quarte**, le Fa, prend la place de la tierce). Il veut se résoudre sur le majeur.\n- **add9** : un majeur avec la 9e en plus, c'est-à-dire le Ré une octave plus haut (Do Mi Sol Ré). Brillant, cinématographique.",
     },
     {
       kind: 'listen',
@@ -146,7 +146,7 @@ const lesson3: Lesson = {
       kind: 'text',
       title: 'Même touches blanches, autre centre',
       body:
-        "Un **mode**, c'est une gamme avec une couleur propre. Astuce : prends les touches blanches, mais commence sur une autre note.\n\n- Sur **Ré** : dorien\n- Sur **Sol** : mixolydien\n- Sur **Fa** : lydien\n- Sur **Mi** : phrygien\n\nOn ne cherche pas la gamme, on cherche l'**ambiance**.",
+        "Un **mode**, c'est une gamme avec une couleur propre. Astuce : prends les touches blanches, mais commence sur une autre note.\n\n- Sur **Ré** : dorien\n- Sur **Sol** : mixolydien\n- Sur **Fa** : lydien\n- Sur **Mi** : phrygien\n\nOn ne cherche pas la gamme, on cherche l'**ambiance**.\n\nDans la suite, « 2de, 4te, 6te » veulent dire 2e, 4e, 6e note de la gamme. Un **♯** monte d'un demi-ton, un **♭** descend d'un demi-ton.",
     },
     {
       kind: 'text',
@@ -244,7 +244,7 @@ const lesson4: Lesson = {
     },
     {
       kind: 'groove',
-      instruction: 'Joue l\'**ostinato** : 8 croches par mesure, sur **i – VI – III – VII**. Régulier, sans à-coups.',
+      instruction: 'Joue l\'**ostinato** : 8 croches par mesure, sur **i – VI – III – VII**. Régulier, sans à-coups. Baisse le tempo si c\'est trop rapide.',
       groove: stringOstinato,
     },
     {
@@ -287,9 +287,9 @@ const lesson5: Lesson = {
     },
     {
       kind: 'text',
-      title: 'Voice-leading en douceur',
+      title: 'Conduite des voix en douceur',
       body:
-        "Même avec un grand saut, les notes de chaque voix peuvent bouger d'un cran. Boucle **Do – Mi – La♭ – Do** : chaque note glisse presque par demi-ton.",
+        "Même avec un grand saut, les notes de chaque voix peuvent bouger d'un cran. C'est la conduite des voix, vue avec les renversements. Boucle **Do – Mi – La♭ – Do** : chaque note glisse presque par demi-ton.",
     },
     play('**Do majeur** : Do Mi Sol.', [60, 64, 67]),
     play('**Mi majeur** en 2e renversement : Si Mi Sol♯. Le Mi reste en place.', [59, 64, 68]),
@@ -357,7 +357,7 @@ const lesson6: Lesson = {
     {
       kind: 'text',
       title: 'Partie B : la basse bouge',
-      body: "Maintenant la basse suit les fondamentales : **Fa, Sol, Mi, La**. Le Mi majeur utilise le **Sol♯** : la dominante qui précède le retour au Lam.",
+      body: "Maintenant la basse suit les fondamentales : **Fa, Sol, Mi, La**. Le Mi majeur utilise le **Sol♯**, à un demi-ton sous le La : il « tire » vers lui, comme le Si vers le Do. C'est la dominante qui précède le retour au Lam.",
     },
     play('Mesure 5 : **Fa** (basse Fa, accord Do Fa La).', [41, 60, 65, 69]),
     play('Mesure 6 : **Sol** (basse Sol, accord Si Ré Sol).', [43, 59, 62, 67]),

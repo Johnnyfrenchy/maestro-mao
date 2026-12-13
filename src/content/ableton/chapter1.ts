@@ -78,7 +78,7 @@ const l5: Lesson = {
 };
 
 const l6: Lesson = {
-  id: 'ab-1-06', title: 'Enregistrer un clip MIDI', summary: 'Armer, métronome, compte à rebours, jouer, enregistrer.',
+  id: 'ab-1-06', requires: ['kb-1-03'], title: 'Enregistrer un clip MIDI', summary: 'Armer, métronome, compte à rebours, jouer, enregistrer.',
   minutes: 9, xp: 35,
   steps: [
     { kind: 'text', title: 'Ton jeu devient un clip', body: 'Enregistrer en MIDI, ce n\'est pas enregistrer du son : ce sont tes **notes** (quelle touche, quand, à quelle force). Tu pourras les corriger après, sans jamais rejouer.\n\nIl faut trois choses : une piste **armée**, un **instrument**, et le bouton d\'enregistrement.' },
@@ -94,7 +94,7 @@ const l6: Lesson = {
 };
 
 const l7: Lesson = {
-  id: 'ab-1-07', title: 'Le piano roll : bases', summary: 'Dessiner, déplacer, supprimer des notes.',
+  id: 'ab-1-07', requires: ['kb-1-04'], title: 'Le piano roll : bases', summary: 'Dessiner, déplacer, supprimer des notes.',
   minutes: 9, xp: 35,
   steps: [
     { kind: 'text', title: 'Le piano roll', body: 'Double-clique sur un clip MIDI : en bas s\'ouvre le **MIDI Note Editor**, le fameux piano roll. L\'axe vertical = la hauteur de note. L\'axe horizontal = le temps. Chaque rectangle est une note.' },
@@ -110,7 +110,7 @@ const l7: Lesson = {
 };
 
 const l8: Lesson = {
-  id: 'ab-1-08', title: 'Tempo, métronome, boucle, quantize', summary: 'Régler la vitesse, boucler, remettre les notes en place.',
+  id: 'ab-1-08', requires: ['kb-1-03'], title: 'Tempo, métronome, boucle, quantize', summary: 'Régler la vitesse, boucler, remettre les notes en place.',
   minutes: 8, xp: 30,
   steps: [
     { kind: 'text', title: 'Le temps, c\'est la base', body: 'Le **tempo** (BPM) se règle dans la Control Bar. Électro épique : 100-128 BPM. Ambiances de film : 70-90. Le **métronome** t\'aide à rester dans le temps, et la **boucle** fait tourner une zone en continu pour travailler dessus.' },
@@ -139,7 +139,7 @@ const l9: Lesson = {
 };
 
 const l10: Lesson = {
-  id: 'ab-1-10', title: 'Mini-projet : ta première boucle', summary: '4 mesures de batterie et d\'accords, en Session puis en Arrangement.',
+  id: 'ab-1-10', requires: ['kb-1-08'], title: 'Mini-projet : ta première boucle', summary: '4 mesures de batterie et d\'accords, en Session puis en Arrangement.',
   minutes: 12, xp: 50,
   steps: [
     { kind: 'text', title: 'À toi de jouer', body: 'On assemble tout. Objectif : une boucle de **4 mesures** avec une batterie (Drum Rack) et des accords. Style libre : électro à la Justice (kick ferme, accords saturés) ou épique (accords amples, pas lents).' },

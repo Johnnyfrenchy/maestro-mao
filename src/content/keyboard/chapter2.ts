@@ -42,7 +42,7 @@ const lesson1: Lesson = {
       kind: 'text',
       title: 'La distance entre deux notes',
       body:
-        "Un **intervalle**, c'est la distance entre deux notes. On la compte en **demi-tons** : une touche voisine, noire ou blanche, vaut 1 demi-ton.\n\nQuatre intervalles suffisent pour comprendre presque tous les accords que tu vas jouer.",
+        "Un **intervalle**, c'est la distance entre deux notes. On la compte en **demi-tons** : une touche voisine, noire ou blanche, vaut 1 demi-ton.\n\nRappel : **♭** (bémol) baisse une note d'un demi-ton. **Mi♭** est la touche noire juste avant Mi.\n\nQuatre intervalles suffisent pour comprendre presque tous les accords que tu vas jouer.",
     },
     {
       kind: 'listen',
@@ -91,7 +91,7 @@ const lesson2: Lesson = {
       kind: 'text',
       title: 'Une note sur deux',
       body:
-        "Pars de chaque note de la gamme de Do. Empile une tierce, puis une autre : **une note sur deux**. Tu obtiens 7 accords, un par degré.\n\nEn Do majeur : **I** Do, **ii** Rém, **iii** Mim, **IV** Fa, **V** Sol, **vi** Lam, **vii°** Si°.",
+        "Pars de chaque note de la gamme de Do. Empile une tierce, puis une autre : **une note sur deux**. Tu obtiens 7 accords, un par degré.\n\nNote : « m » veut dire mineur (**Rém** = Ré mineur) et « ° » veut dire diminué (on l'explique juste après).\n\nEn Do majeur : **I** Do, **ii** Rém, **iii** Mim, **IV** Fa, **V** Sol, **vi** Lam, **vii°** Si°.",
     },
     {
       kind: 'text',
@@ -178,7 +178,7 @@ const lesson3: Lesson = {
     },
     {
       kind: 'groove',
-      instruction: 'Rythme de tension-détente : des **Sol** qui martèlent (V), puis un **Do** tenu qui relâche (I).',
+      instruction: 'Rythme de tension-détente : des **Sol** qui martèlent (V), puis un **Do** tenu qui relâche (I). Ce sont des notes graves, une octave sous le Do central : suis les touches indiquées.',
       groove: cadence,
     },
     {
@@ -237,6 +237,12 @@ const lesson4: Lesson = {
       choices: ['I – V – vi – IV', 'vi – IV – I – V', 'I – IV – V – I'],
       answer: 1,
       explain: 'vi – IV – I – V commence sur Lam, l\'accord mineur. C\'est ce qui lui donne ce côté mélancolique.',
+    },
+    {
+      kind: 'text',
+      title: 'La basse',
+      body:
+        "La **basse**, c'est la note grave qui porte chaque accord : la **fondamentale** (la note qui donne son nom à l'accord : Do pour Do, La pour Lam). On la joue une octave sous le Do central, avec la main gauche.\n\nIci, une note par accord, répétée sur un rythme syncopé (des notes sur les « et » du temps, comme dans le stab house).",
     },
     {
       kind: 'groove',
@@ -385,7 +391,7 @@ const lesson7: Lesson = {
       kind: 'text',
       title: 'Même accord, autre note en bas',
       body:
-        "Un accord peut changer de forme sans changer de nom. On **renverse** : la note la plus grave passe en haut.\n\n- **Position fondamentale** : Do Mi Sol\n- **1er renversement** : Mi Sol Do\n- **2e renversement** : Sol Do Mi\n\nLes trois sont du **Do majeur**. Seule la couleur change un peu.",
+        "Un accord peut changer de forme sans changer de nom. On **renverse** : la note la plus grave passe en haut.\n\n- **Position fondamentale** : Do Mi Sol\n- **1er renversement** : Mi Sol Do\n- **2e renversement** : Sol Do Mi\n\nLes trois sont du **Do majeur**. Seule la couleur change un peu.\n\nOn note parfois **Fa/Do** : l'accord de Fa avec **Do** comme note la plus grave. Après la barre, c'est la note de basse.",
     },
     play('Do majeur, **position fondamentale** : Do Mi Sol.', chordNotes(60, 'maj')),
     play('**1er renversement** : Mi Sol Do (le Do passe en haut).', chordNotes(60, 'maj', 1)),
@@ -455,7 +461,7 @@ const lesson8: Lesson = {
       kind: 'text',
       title: 'I – V – vi – IV à deux mains',
       body:
-        "La basse suit les **fondamentales** : Do, Sol, La, Fa, une à deux octaves sous le Do central. La main droite garde les voicings doux du dernier cours. Joue les deux mains **ensemble**, d'un seul geste.",
+        "La basse suit les **fondamentales** : Do, Sol, La, Fa, une à deux octaves sous le Do central. La main droite garde les positions douces (les renversements) du dernier cours. Joue les deux mains **ensemble**, d'un seul geste.",
     },
     play('**I** : basse Do grave, accord Do Mi Sol.', [48, 60, 64, 67]),
     play('**V** : basse Sol grave, accord Si Ré Sol.', [43, 59, 62, 67]),
