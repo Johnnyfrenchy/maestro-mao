@@ -1,5 +1,6 @@
 mod live;
 mod midi;
+mod osc;
 
 use live::LiveState;
 use midi::{MidiOutState, MidiState};
@@ -10,6 +11,7 @@ pub fn run() {
         .manage(MidiState::default())
         .manage(MidiOutState::default())
         .manage(LiveState::default())
+        .manage(osc::OscState::default())
         .setup(|app| {
             midi::spawn_device_watcher(app.handle().clone());
             live::spawn_live_watcher(app.handle().clone());
@@ -25,6 +27,9 @@ pub fn run() {
             midi::midi_play,
             midi::midi_stop,
             live::live_status,
+            osc::osc_query,
+            osc::ableton_osc_installed,
+            osc::ableton_osc_install,
             save_to_documents,
             open_documents_folder
         ])

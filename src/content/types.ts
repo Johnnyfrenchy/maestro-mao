@@ -1,6 +1,8 @@
 // Modèle de contenu pédagogique. Toutes les leçons (Ableton, clavier…) suivent ce format,
 // et sont jouées par le composant générique LessonPlayer.
 
+import type { LiveCheck } from '../core/liveApi';
+
 export type SpaceId = 'ableton' | 'clavier' | 'atelier';
 
 /** Texte en mini-markdown : **gras**, *italique*, `Ctrl+T` (touche), listes « - », paragraphes séparés par une ligne vide. */
@@ -34,6 +36,11 @@ export type Step =
    * - pad : une note jouée sur un canal donné (les pads du Launchkey en mode Drum envoient sur le canal 10).
    * - any : n'importe quelle action MIDI (note ou CC).
    */
+  /**
+   * Action à faire dans Live, VÉRIFIÉE automatiquement si Maestro voit Live (niveau 2, AbletonOSC).
+   * Sinon, l'élève valide à la main comme une étape « action ».
+   */
+  | { kind: 'liveCheck'; instruction: Md; check: LiveCheck; hint?: Md; shortcut?: string }
   | { kind: 'midi'; instruction: Md; expect: { type: 'cc' | 'pad' | 'any'; controller?: number; channel?: number; minTravel?: number; count?: number }; hint?: Md };
 
 export interface Lesson {

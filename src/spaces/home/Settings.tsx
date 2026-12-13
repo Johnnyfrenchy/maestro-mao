@@ -3,7 +3,7 @@ import { Download, Settings as Cog, Trash2, Upload, Volume2, Database } from 'lu
 import { exportState, importState, resetState, updateState } from '../../core/storage';
 import { useAppState } from '../../core/hooks';
 import { isSoundOn, setSoundOn } from '../../core/bridge';
-import { LivePanel } from '../../components/LivePanel';
+import { LivePanel, LiveVisionPanel } from '../../components/LivePanel';
 import { AudioWaveform } from 'lucide-preact';
 
 export function Settings() {
@@ -40,7 +40,11 @@ export function Settings() {
       </div>
       <div class="card grid" id="live">
         <h3 class="row"><AudioWaveform size={20} color="var(--ableton)" /> Connexion à Ableton Live</h3>
+        <h4 style={{ margin: '4px 0 0' }}>Niveau 1 : Maestro joue dans Live</h4>
         <LivePanel />
+        <h4 style={{ margin: '12px 0 0' }}>Niveau 2 : Maestro voit ce que tu fais dans Live</h4>
+        <p class="small muted">Optionnel. Avec ça, certains exercices du parcours Ableton se valident tout seuls quand tu les fais dans Live.</p>
+        <LiveVisionPanel />
       </div>
       <div class="card grid">
         <h3 class="row"><Database size={20} color="var(--accent)" /> Sauvegarde</h3>

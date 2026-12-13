@@ -1,6 +1,7 @@
 // Réglage du lien Maestro → Ableton Live (port virtuel loopMIDI), avec guide pas à pas et test.
-import { useState } from 'preact/hooks';
-import { AudioWaveform, CheckCircle2, Circle, RefreshCw, Send } from 'lucide-preact';
+import { useEffect, useState } from 'preact/hooks';
+import { AudioWaveform, CheckCircle2, Circle, Download, Eye, RefreshCw, Send } from 'lucide-preact';
+import * as liveApi from '../core/liveApi';
 import { live } from '../core/live';
 import { useLiveLink, useLiveStatus } from '../core/hooks';
 import { Markdown } from './Markdown';
@@ -72,5 +73,69 @@ export function SendToLiveButton({ chords, bpm = 100, beatsPerChord = 4, label =
     >
       <AudioWaveform size={16} /> {state === 'sent' ? 'Envoyé !' : state === 'err' ? 'Échec, vérifie les réglages' : label}
     </button>
+  );
+}
+
+const OSC_STEPS = [
+  "Clique sur **Installer le script** : Maestro copie AbletonOSC (gratuit, open source) dans `Documents/Ableton/User Library/Remote Scripts`.",
+  "**Redémarre Live** pour qu'il découvre le script.",
+  "Dans Live : **Options > Settings > Link, Tempo & MIDI**. Dans une case **Control Surface** libre, choisis **AbletonOSC**. Live affiche « AbletonOSC: Listening for OSC on port 11000 ».",
+  "Clique sur **Vérifier** : si c'est vert, Maestro peut valider tes exercices directement dans Live.",
+];
+
+/** Niveau 2 : Maestro lit l'état de Live (tempo, pistes, clips) via AbletonOSC. */
+export function LiveVisionPanel() {
+  const [installed, setInstalled] = useState<boolean | null>(null);
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!liveApi.oscAvailable()) return;
+    liveApi.isInstalled().then(setInstalled).catch(() => setInstalled(false));
+    liveApi.ping().then(setConnected);
+  }, []);
+
+  if (!liveApi.oscAvailable()) {
+    return <p class="muted">Cette fonction marche dans le logiciel installé sur Windows.</p>;
+  }
+
+  const doInstall = async () => {
+    setBusy(true);
+    try { const p = await liveApi.install(); setInstalled(true); setMsg(`Script installé dans ${p}. Redémarre Live maintenant.`); }
+    catch (e) { setMsg(`Installation impossible : ${e}`); }
+    setBusy(false);
+  };
+  const check = async () => {
+    setBusy(true);
+    const ok = await liveApi.ping();
+    setConnected(ok);
+    if (ok) {
+      try {
+        const s = await liveApi.snapshot(8);
+        setMsg(`Live répond : ${Math.round(s.tempo)} BPM, ${s.tracks.length} piste(s)${s.playing ? ', lecture en cours' : ''}.`);
+      } catch { setMsg('Live répond.'); }
+    } else {
+      setMsg("Pas de réponse. Vérifie que Live est ouvert et qu'AbletonOSC est choisi comme Control Surface.");
+    }
+    setBusy(false);
+  };
+
+  const dot = (ok: boolean | null) => ok ? <CheckCircle2 size={18} color="var(--ok)" /> : <Circle size={18} color="var(--border)" />;
+  return (
+    <div class="grid">
+      <div class="row" style={{ gap: 16 }}>
+        <span class="row" style={{ gap: 6 }}>{dot(installed)} {installed ? 'Script installé' : 'Script pas encore installé'}</span>
+        <span class="row" style={{ gap: 6 }}>{dot(connected)} {connected ? 'Maestro voit Live' : 'Live ne répond pas encore'}</span>
+      </div>
+      <ol class="grid" style={{ gap: 6, paddingLeft: 20, margin: 0 }}>
+        {OSC_STEPS.map((s, i) => <li key={i}><Markdown text={s} /></li>)}
+      </ol>
+      <div class="row">
+        <button class="btn" disabled={busy} onClick={doInstall}><Download size={16} /> {installed ? 'Réinstaller le script' : 'Installer le script'}</button>
+        <button class="btn btn-primary" disabled={busy} onClick={check}><Eye size={16} /> Vérifier</button>
+      </div>
+      {msg && <div class={`feedback ${connected === false ? 'err' : 'info'}`}>{msg}</div>}
+    </div>
   );
 }

@@ -113,6 +113,51 @@ function MidiStep({ step, onSolved }: { step: Extract<Step, { kind: 'midi' }>; o
   );
 }
 
+/** Étape vérifiée dans Live : interroge Live toutes les 1,5 s via AbletonOSC ; sinon validation manuelle. */
+function LiveCheckStep({ step, onSolved }: { step: Extract<Step, { kind: 'liveCheck' }>; onSolved: () => void }) {
+  const [status, setStatus] = useState<string>('Je regarde ce qui se passe dans Live…');
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const [solved, setSolved] = useState(false);
+  useEffect(() => {
+    if (solved) return;
+    let alive = true;
+    let busy = false;
+    const tick = async () => {
+      if (busy || !alive) return;
+      busy = true;
+      try {
+        const { evaluate } = await import('../core/liveApi');
+        const [ok, msg] = await evaluate(step.check);
+        if (!alive) return;
+        setConnected(true);
+        setStatus(msg);
+        if (ok) { setSolved(true); onSolved(); }
+      } catch {
+        if (alive) setConnected(false);
+      } finally { busy = false; }
+    };
+    tick();
+    const id = setInterval(tick, 1500);
+    return () => { alive = false; clearInterval(id); };
+  }, [solved]);
+  return (
+    <div class="grid">
+      <div class="action-badge">À faire dans Ableton Live</div>
+      <Markdown text={step.instruction} />
+      {step.shortcut && <p>Raccourci : <kbd>{step.shortcut}</kbd></p>}
+      {step.hint && <details><summary>Un indice ?</summary><Markdown text={step.hint} /></details>}
+      {connected === true && !solved && <div class="feedback info">👀 Maestro regarde Live : {status}</div>}
+      {solved && <div class="feedback ok">Vu dans Live : c'est fait ! ({status})</div>}
+      {connected === false && !solved && (
+        <>
+          <div class="small muted">Maestro ne voit pas Live pour l'instant (Réglages › Connexion à Live › niveau 2). Valide toi-même :</div>
+          <label class="row"><input type="checkbox" onChange={(e) => { if ((e.currentTarget as HTMLInputElement).checked) { setSolved(true); onSolved(); } }} /> C'est fait</label>
+        </>
+      )}
+    </div>
+  );
+}
+
 function QuizStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'quiz' }>; onSolved: () => void; onWrong: (m: string | null) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const right = picked === step.answer;
@@ -164,6 +209,8 @@ function StepView({ step, onSolved, onWrong }: { step: Step; onSolved: () => voi
       );
     case 'groove':
       return <div class="grid"><Markdown text={step.instruction} /><GrooveTrainer groove={step.groove} onPass={onSolved} /></div>;
+    case 'liveCheck':
+      return <LiveCheckStep step={step} onSolved={onSolved} />;
     case 'midi':
       return <MidiStep step={step} onSolved={onSolved} />;
     case 'link':
@@ -177,7 +224,7 @@ function StepView({ step, onSolved, onWrong }: { step: Step; onSolved: () => voi
   }
 }
 
-const BLOCKING: Step['kind'][] = ['action', 'quiz', 'play', 'groove', 'midi'];
+const BLOCKING: Step['kind'][] = ['action', 'quiz', 'play', 'groove', 'midi', 'liveCheck'];
 
 function CountUp({ to }: { to: number }) {
   const [n, setN] = useState(0);
