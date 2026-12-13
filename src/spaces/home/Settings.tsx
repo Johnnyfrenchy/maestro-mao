@@ -1,0 +1,50 @@
+import { useState } from 'preact/hooks';
+import { exportState, importState, resetState, updateState } from '../../core/storage';
+import { useAppState } from '../../core/hooks';
+import { isSoundOn, setSoundOn } from '../../core/bridge';
+
+export function Settings() {
+  const s = useAppState();
+  const [sound, setSound] = useState(isSoundOn());
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const download = () => {
+    const blob = new Blob([exportState()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `maestro-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+  const upload = async (e: Event) => {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    try { importState(await f.text()); setMsg('Sauvegarde restaurée.'); } catch (err) { setMsg(String(err)); }
+  };
+
+  return (
+    <div class="grid" style={{ maxWidth: 720 }}>
+      <h1>Réglages et sauvegarde</h1>
+      <div class="card grid">
+        <h3>Son et notes</h3>
+        <label class="row"><input type="checkbox" checked={sound} onChange={(e) => { const v = (e.currentTarget as HTMLInputElement).checked; setSound(v); setSoundOn(v); }} /> Le Launchkey joue le piano de Maestro (décoche si Live joue déjà le son)</label>
+        <label class="row">Noms des notes :
+          <select value={s.settings.noteNames} onChange={(e) => updateState((st) => { st.settings.noteNames = (e.currentTarget as HTMLSelectElement).value as 'fr' | 'en'; })}>
+            <option value="fr">Do Ré Mi</option>
+            <option value="en">C D E</option>
+          </select>
+        </label>
+        <p class="small muted">Clavier d'ordinateur : Q S D F G H J K L M pour les touches blanches, Z E T Y U O P pour les noires, W et X pour changer d'octave.</p>
+      </div>
+      <div class="card grid">
+        <h3>Sauvegarde</h3>
+        <p class="muted">Ta progression est enregistrée sur ce PC. Exporte-la de temps en temps pour la garder au chaud.</p>
+        <div class="row">
+          <button class="btn" onClick={download}>Exporter ma progression</button>
+          <label class="btn">Importer… <input type="file" accept="application/json" hidden onChange={upload} /></label>
+          <button class="btn" onClick={() => { if (confirm('Tout effacer ?')) resetState(); }}>Tout réinitialiser</button>
+        </div>
+        {msg && <div class="feedback info">{msg}</div>}
+      </div>
+    </div>
+  );
+}

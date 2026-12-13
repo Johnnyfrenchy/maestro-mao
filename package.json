@@ -1,0 +1,27 @@
+{
+  "name": "maestro-mao",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "preact": "^11.3.0",
+    "tone": "^15.1.22",
+    "ts-fsrs": "^5.4.2"
+  },
+  "devDependencies": {
+    "@audio-samples/piano-mp3-velocity4": "^1.0.5",
+    "@preact/preset-vite": "^2.10.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,39 @@
+// Relie le MIDI au son (le Launchkey joue le piano de l'app) et le clavier d'ordinateur au MIDI.
+import { midi } from './midi';
+import { ensureAudio, noteOff, noteOn } from './audio';
+
+let soundOn = localStorage.getItem('maestro.sound') !== 'off';
+export const isSoundOn = () => soundOn;
+export function setSoundOn(v: boolean) {
+  soundOn = v;
+  localStorage.setItem('maestro.sound', v ? 'on' : 'off');
+}
+
+/** Rangée AZERTY : Q S D F G H J K L M = touches blanches, Z E T Y U O P = noires (à partir de Do4). */
+const AZERTY: Record<string, number> = { q: 0, z: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, m: 16 };
+let octaveBase = 60;
+
+export function startBridge() {
+  midi.events.on((e) => {
+    if (!soundOn) return;
+    if (e.type === 'noteon') noteOn(e.note, e.velocity);
+    if (e.type === 'noteoff') noteOff(e.note);
+  });
+  // Débloque l'audio au premier clic ou à la première touche (contrainte WebView).
+  const unlock = () => ensureAudio();
+  addEventListener('pointerdown', unlock, { once: true });
+  addEventListener('keydown', unlock, { once: true });
+
+  addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const k = e.key.toLowerCase();
+    if (k === 'w') { octaveBase = Math.max(24, octaveBase - 12); return; }
+    if (k === 'x') { octaveBase = Math.min(96, octaveBase + 12); return; }
+    if (k in AZERTY) midi.inject('noteon', octaveBase + AZERTY[k]);
+  });
+  addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k in AZERTY) midi.inject('noteoff', octaveBase + AZERTY[k]);
+  });
+}

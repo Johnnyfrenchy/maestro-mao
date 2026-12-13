@@ -1,0 +1,11 @@
+.lesson { display: grid; gap: 16px; max-width: 900px; }
+.lesson-head .progress { margin-top: 6px; }
+.lesson-step { min-height: 260px; }
+.action-badge { display: inline-block; background: #fff1ea; color: #c4521f; font-weight: 600; font-size: .8rem; padding: 3px 10px; border-radius: 999px; justify-self: start; }
+.quiz-choices { display: grid; gap: 8px; }
+.quiz-choice { text-align: left; }
+.quiz-choice.ok { border-color: var(--ok); background: #e6f6ee; }
+.quiz-choice.err { border-color: var(--err); background: #fdecec; }
+.lesson-done { text-align: center; max-width: 560px; margin: 40px auto; }
+.done-emoji { font-size: 3rem; }
+details summary { cursor: pointer; color: var(--accent); }
