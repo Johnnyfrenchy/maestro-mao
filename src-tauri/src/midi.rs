@@ -59,6 +59,12 @@ pub fn midi_connect(app: AppHandle, state: State<MidiState>, names: Vec<String>)
                 &port,
                 "maestro-in",
                 move |_stamp, bytes, _| {
+                    // On ne transmet que notes et contrôleurs : l'aftertouch, l'horloge et l'active sensing
+                    // du Launchkey inonderaient l'interface et retarderaient les notes.
+                    match bytes.first().map(|b| b & 0xF0) {
+                        Some(0x80) | Some(0x90) | Some(0xB0) => {}
+                        _ => return,
+                    }
                     let _ = handle.emit("midi-message", MidiMessage { device: device.clone(), bytes: bytes.to_vec() });
                 },
                 (),

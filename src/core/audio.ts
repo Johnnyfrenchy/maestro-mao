@@ -41,14 +41,21 @@ export function isAudioReady(): boolean {
 
 const vel = (v: number) => Math.max(0.05, Math.min(1, v / 127));
 
+/** Latence de sortie audio mesurée par le système (en secondes), pour recaler le jugement du rythme. */
+export function outputLatency(): number {
+  const raw = Tone.getContext().rawContext as AudioContext;
+  return (raw.outputLatency || raw.baseLatency || 0);
+}
+
+// Notes jouées en direct : Tone.immediate() (et pas Tone.now(), qui ajoute 100 ms d'anticipation).
 export function noteOn(midi: number, velocity = 90) {
   if (!sampler?.loaded) return;
-  sampler.triggerAttack(midiToName(midi), Tone.now(), vel(velocity));
+  sampler.triggerAttack(midiToName(midi), Tone.immediate(), vel(velocity));
 }
 
 export function noteOff(midi: number) {
   if (!sampler?.loaded) return;
-  sampler.triggerRelease(midiToName(midi), Tone.now());
+  sampler.triggerRelease(midiToName(midi), Tone.immediate());
 }
 
 /** Joue des notes ensemble (accord) ou en arpège (`spread` en secondes entre chaque note). */

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import * as Tone from 'tone';
 import { Check, Flame, Play, Square, Star } from 'lucide-preact';
 import type { Groove } from '../content/types';
-import { ensureAudio } from '../core/audio';
+import { ensureAudio, outputLatency } from '../core/audio';
 import { midi } from '../core/midi';
 import { getState } from '../core/storage';
 import { midiToName } from '../core/theory';
@@ -107,7 +107,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
     }
     const bpm = Math.round((groove.bpm * pct) / 100);
     const spb = 60 / bpm;
-    const now = Tone.now();
+    const now = Tone.immediate();
     run.current = {
       mode, bpm, spb,
       t0: now + 0.15 + bpb * spb, // une mesure de décompte
@@ -149,7 +149,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       const r = run.current;
       const lv = live.current;
       if (!r) return;
-      const played = Tone.now() - lv.latency / 1000;
+      const played = Tone.immediate() - outputLatency() - lv.latency / 1000;
 
       if (r.mode === 'wait') {
         const ps = getPass(r, r.curPass);
@@ -182,7 +182,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       if (!pick) { setFb({ j: 'info', text: 'Pas de note à jouer ici, patience…' }); return; }
       const q = Math.floor(pick.id / 10000), i = pick.id % 10000;
       const ns = getPass(r, q).notes[i];
-      ns.done = true; ns.at = Tone.now();
+      ns.done = true; ns.at = Tone.immediate();
       if (pick.kind === 'wrong') {
         ns.judgement = 'wrong';
         setFb({ j: 'wrong', text: `Fausse note : ${midiToName(ev.note, getState().settings.noteNames)} au lieu de ${midiToName(lv.notes[i].note, getState().settings.noteNames)}` });
@@ -231,7 +231,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       const gutter = 64, hitX = gutter + 40;
       const ppb = (cssW - hitX) / VISIBLE_BEATS;
       const r = run.current;
-      const now = Tone.now();
+      const now = Tone.immediate();
 
       // Position courante en temps
       let pos = -1;
