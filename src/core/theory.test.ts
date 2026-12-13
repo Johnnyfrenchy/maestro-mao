@@ -32,5 +32,7 @@ describe('MIDI', () => {
     expect(isPlayablePort('Launchkey 37 MK4 MIDI')).toBe(true);
     expect(isPlayablePort('Launchkey 37 MK4 DAW')).toBe(false);
     expect(isPlayablePort('MIDIIN2 (Launchkey 37 MK4)')).toBe(false);
+    expect(isPlayablePort('Maestro vers Live')).toBe(false);
+    expect(isPlayablePort('loopMIDI Port')).toBe(false);
   });
 });

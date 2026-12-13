@@ -4,6 +4,7 @@ import { Hero } from '../../components/Hero';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { playSequence } from '../../core/audio';
 import { NOTE_NAMES_FR, ROMAN, SCALES, diatonicTriad, scaleById, scaleNotes } from '../../core/theory';
+import { SendToLiveButton } from '../../components/LivePanel';
 import './atelier.css';
 
 const HEPTA = (id: string) => scaleById(id).intervals.length === 7;
@@ -58,6 +59,7 @@ export function Atelier() {
         <div class="row atelier-prog">
           <button class="btn btn-atelier" disabled={!HEPTA(scaleId)} onClick={randomProg}><Play size={16} fill="currentColor" /> Écouter une progression au hasard</button>
           {!HEPTA(scaleId) && <span class="small muted">Choisis une gamme à 7 notes pour les accords.</span>}
+          {prog && HEPTA(scaleId) && <SendToLiveButton chords={prog.map((d) => diatonicTriad(root, scaleId, d))} bpm={100} beatsPerChord={4} />}
           {prog && <span class="atelier-chords">{prog.map((d, i) => <span key={i} class="chip selected pop" style={{ background: 'var(--atelier)', borderColor: 'var(--atelier)', boxShadow: '0 3px 0 var(--atelier-dark)' }}>{ROMAN[d]}</span>)}</span>}
         </div>
       </section>

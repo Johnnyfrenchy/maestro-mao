@@ -26,7 +26,8 @@ export function decodeMidi(bytes: number[], device: string): MidiEvent | null {
  * Sous Windows, le port DAW apparaît souvent sous le nom « MIDIIN2 (…) ». On l'ignore.
  */
 export function isPlayablePort(name: string): boolean {
-  return !/DAW/i.test(name) && !/^MIDIIN\d/i.test(name);
+  // On ignore aussi les ports virtuels (loopMIDI) : Maestro y envoie ses notes vers Live, il ne doit pas s'écouter lui-même.
+  return !/DAW/i.test(name) && !/^MIDIIN\d/i.test(name) && !/loopmidi|maestro/i.test(name);
 }
 
 class MidiService {

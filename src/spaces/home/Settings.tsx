@@ -3,6 +3,8 @@ import { Download, Settings as Cog, Trash2, Upload, Volume2, Database } from 'lu
 import { exportState, importState, resetState, updateState } from '../../core/storage';
 import { useAppState } from '../../core/hooks';
 import { isSoundOn, setSoundOn } from '../../core/bridge';
+import { LivePanel } from '../../components/LivePanel';
+import { AudioWaveform } from 'lucide-preact';
 
 export function Settings() {
   const s = useAppState();
@@ -35,6 +37,10 @@ export function Settings() {
           </select>
         </label>
         <p class="small muted">Clavier d'ordinateur : Q S D F G H J K L M pour les touches blanches, Z E T Y U O P pour les noires, W et X pour changer d'octave.</p>
+      </div>
+      <div class="card grid" id="live">
+        <h3 class="row"><AudioWaveform size={20} color="var(--ableton)" /> Connexion à Ableton Live</h3>
+        <LivePanel />
       </div>
       <div class="card grid">
         <h3 class="row"><Database size={20} color="var(--accent)" /> Sauvegarde</h3>
