@@ -45,3 +45,5 @@
 .lp-pop-meta .ok { color: var(--keys-ink); }
 .lp-pop-lock { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--text-2); background: var(--surface-2); padding: 8px 10px; border-radius: 12px; }
 .lp[style] .btn-atelier { background: var(--c); box-shadow: 0 4px 0 var(--c-dark); }
+.lp-test { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.7); background: rgba(255,255,255,.16); color: #fff; font-weight: 700; font-size: .82rem; cursor: pointer; position: relative; z-index: 1; }
+.lp-test:hover { background: rgba(255,255,255,.28); }

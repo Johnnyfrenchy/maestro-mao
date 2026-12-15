@@ -9,7 +9,7 @@ import { getState } from '../core/storage';
 import { midiToName } from '../core/theory';
 import { PianoKeyboard } from './PianoKeyboard';
 import {
-  JUDGEMENT_LABEL, WINDOWS, accuracy, isPass, judgeTiming, noteScore, pickTarget, starsFor, velocityClass, velocityRespected,
+  JUDGEMENT_LABEL, WINDOWS, accuracy, bestStars, isPass, judgeTiming, masteryStars, nextTempo, noteScore, pickTarget, recordStars, velocityClass, velocityRespected,
   type Candidate, type Judgement,
 } from './grooveLogic';
 import './groove.css';
@@ -18,7 +18,7 @@ type Mode = 'wait' | 'tempo';
 interface NoteState { done: boolean; judgement?: Judgement; velOk?: boolean; at: number; tries: number }
 interface PassState { notes: NoteState[]; finalized: boolean }
 interface LastFb { j: Judgement | 'info'; text: string }
-interface PassResult { n: number; acc: number; stars: number; passed: boolean }
+interface PassResult { n: number; acc: number; stars: number; passed: boolean; raised?: number }
 
 const LATENCY_KEY = 'maestro.latency';
 const VISIBLE_BEATS = 5.5;
@@ -31,6 +31,8 @@ function readLatency(): number {
 
 interface Run {
   mode: Mode;
+  exam: boolean;
+  tempoPct: number;
   bpm: number;
   spb: number;
   t0: number;          // temps audio du temps 0 de la passe 0 (mode Tempo)
@@ -50,6 +52,8 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
 
   const [mode, setMode] = useState<Mode>('wait');
   const [pct, setPct] = useState(100);
+  const [exam, setExam] = useState(false);
+  const [best, setBest] = useState(() => bestStars(groove.id));
   const [loop, setLoop] = useState(false);
   const [metro, setMetro] = useState(true);
   const [playing, setPlaying] = useState(false);
@@ -70,8 +74,8 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
   const [target, setTarget] = useState<number[]>([]);
 
   // Les valeurs lues dans la boucle d'animation et les callbacks passent par une ref (évite les fermetures périmées).
-  const live = useRef({ mode, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass });
-  live.current = { mode, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass };
+  const live = useRef({ mode, exam, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass });
+  live.current = { mode, exam, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass };
   const run = useRef<Run | null>(null);
   const passedOnce = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -109,7 +113,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
     const spb = 60 / bpm;
     const now = Tone.immediate();
     run.current = {
-      mode, bpm, spb,
+      mode, exam: mode === 'tempo' && exam, tempoPct: pct, bpm, spb,
       t0: now + 0.15 + bpb * spb, // une mesure de décompte
       pos: -1, lastT: now, curPass: 0,
       passes: new Map(), nextClick: -bpb, passCount: 0,
@@ -132,9 +136,15 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
     });
     const acc = accuracy(scores);
     r.passCount++;
-    const passed = isPass({ mode: r.mode, tempoPct: live.current.pct, acc, pass: live.current.groove.pass ?? 0.8 });
-    if (r.mode === 'tempo') setResult({ n: r.passCount, acc, stars: starsFor(acc), passed });
-    else setFb({ j: 'info', text: 'Passage terminé, bien joué !' });
+    const passed = isPass({ mode: r.mode, tempoPct: r.tempoPct, acc, pass: live.current.groove.pass ?? 0.8 });
+    const stars = masteryStars({ mode: r.mode, tempoPct: r.tempoPct, exam: r.exam, acc });
+    setBest(recordStars(live.current.groove.id, stars));
+    if (r.mode === 'tempo') {
+      // Tempo qui monte tout seul après un passage réussi (hors boucle, pour ne pas changer en cours de route).
+      const np = live.current.loop ? r.tempoPct : nextTempo(r.tempoPct, acc);
+      if (np !== r.tempoPct) setPct(np);
+      setResult({ n: r.passCount, acc, stars, passed, raised: np !== r.tempoPct ? np : undefined });
+    } else setFb({ j: 'info', text: stars > 0 ? 'Passage terminé : 1 étoile. Passe en mode Tempo pour la suite !' : 'Passage terminé, bien joué !' });
     if (passed && !passedOnce.current) {
       passedOnce.current = true;
       live.current.onPass();
@@ -281,8 +291,9 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         const ps = getPass(r, Math.min(cp, lv.loop ? cp : 0));
         const nextI = ps.notes.findIndex((s) => !s.done);
         const tgt = nextI >= 0 ? lv.notes.filter((n, i) => !ps.notes[i].done && n.beat === lv.notes[nextI].beat).map((n) => n.note) : [];
-        const key = tgt.join(',');
-        if (key !== targetKey.current) { targetKey.current = key; setTarget(tgt); }
+        const shown = r.exam ? [] : tgt;
+        const key = shown.join(',');
+        if (key !== targetKey.current) { targetKey.current = key; setTarget(shown); }
         // Nettoyage
         for (const k of r.passes.keys()) if (k < cp - 2) r.passes.delete(k);
       }
@@ -321,6 +332,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
           const x = hitX + (q * lv.L + n.beat - pos) * ppb;
           const w = Math.max(24, (n.len ?? 0.5) * ppb * 0.9);
           if (x + w < gutter || x > cssW) return;
+          if (r?.exam && !s?.done) return; // mode Examen : les notes à venir sont cachées
           const y = rowY(n.note) + 5, h = rowH - 10;
           const age = s?.done ? now - s.at : 99;
           const rowI = lv.pitches.indexOf(n.note);
@@ -376,7 +388,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
   // Nettoyage à la sortie
   useEffect(() => () => { run.current = null; clickSynth.current?.dispose(); clickSynth.current = null; }, []);
   // Changement d'exercice : tout remettre à zéro
-  useEffect(() => { stop(); passedOnce.current = false; setResult(null); setFb(null); }, [groove.id]);
+  useEffect(() => { stop(); passedOnce.current = false; setResult(null); setFb(null); setBest(bestStars(groove.id)); }, [groove.id]);
 
   const changeLatency = (v: number) => {
     const c = Math.max(-300, Math.min(300, Math.round(v) || 0));
@@ -393,6 +405,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         <button class={`btn ${playing ? 'btn-err' : 'btn-keys'}`} onClick={() => (playing ? stop() : start())}>{playing ? <><Square size={15} fill="currentColor" /> Stop</> : <><Play size={16} fill="currentColor" /> Lecture</>}</button>
         <button class={`chip ${mode === 'wait' ? 'selected' : ''}`} disabled={playing} onClick={() => setMode('wait')} title="Le défilement attend la bonne note">Attente</button>
         <button class={`chip ${mode === 'tempo' ? 'selected' : ''}`} disabled={playing} onClick={() => setMode('tempo')} title="Ça défile au tempo, chaque note est jugée">Tempo</button>
+        <button class={`chip ${exam && mode === 'tempo' ? 'selected' : ''}`} disabled={playing || mode === 'wait'} onClick={() => setExam(!exam)} title="Les notes à venir sont cachées : tu joues de mémoire (3e étoile)">Examen</button>
         <button class={`chip ${loop ? 'selected' : ''}`} onClick={() => setLoop(!loop)}>Boucle</button>
         <button class={`chip ${metro ? 'selected' : ''}`} disabled={mode === 'wait'} onClick={() => setMetro(!metro)}>Métronome</button>
       </div>
@@ -432,7 +445,15 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       {result && !result.passed && mode === 'tempo' && (
         <p class="muted">Pour valider : {Math.round((groove.pass ?? 0.8) * 100)} % de précision, au tempo cible ({groove.bpm} BPM) ou plus vite.</p>
       )}
-      {hasDyn && <p class="muted">Les étiquettes « fort / doux » indiquent la nuance. Au clavier de l’ordinateur ou à l’écran, la nuance est toujours moyenne : ce sera vraiment utile avec ton Launchkey.</p>}
+      {result?.raised && <p class="muted">Bien joué : le tempo monte à {result.raised} % pour le prochain passage.</p>}
+      <p class="muted small groove-mastery">
+        Record : {[1, 2, 3].map((i) => <Star key={i} size={13} fill={i <= best ? '#ffb020' : 'none'} class={i <= best ? 'on' : 'off'} />)}{' '}
+        {best === 0 ? '1 étoile en jouant le passage, même en mode Attente.'
+          : best === 1 ? '2e étoile : mode Tempo avec 90 % de précision (le tempo peut être réduit).'
+          : best === 2 ? '3e étoile : mode Tempo + Examen (notes cachées), au tempo cible, avec 90 %.'
+          : 'Maîtrisé : trois étoiles !'}
+      </p>
+      {hasDyn && <p class="muted">Les étiquettes « fort / doux » indiquent la nuance. Sur ton Launchkey, frappe plus ou moins fort. Au clavier de l’ordinateur : Maj = fort, Verr. Maj = doux. À l’écran, la nuance est toujours moyenne.</p>}
 
       <div class="groove-piano">
         <PianoKeyboard low={Math.min(48, Math.min(...pitches) - 2)} high={Math.max(72, Math.max(...pitches) + 2)} targets={target} labels="targets" />

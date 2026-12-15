@@ -1,15 +1,16 @@
 // Chemin de leçons vertical en zigzag (façon applis d'apprentissage). Partagé par Ableton et Clavier.
 // La logique de déblocage reste chez l'appelant : on reçoit `unlocked` et `currentIds`.
 import { useEffect, useState } from 'preact/hooks';
-import { Check, Clock, Gem, Lock, Play, Star } from 'lucide-preact';
+import { Check, Clock, Gem, GraduationCap, Lock, Play, Star } from 'lucide-preact';
 import type { Chapter, Lesson } from '../content/types';
 import { isDone } from '../core/progress';
+import { hasPlacement } from '../core/placement';
 import { navigate } from '../router';
 import './path.css';
 
 const OFFSETS = [0, 52, 84, 52, 0, -52, -84, -52];
 
-export function LessonPath({ space, route, chapters, unlocked, currentIds, color, lockReason }: {
+export function LessonPath({ space, route, chapters, unlocked, currentIds, color, lockReason, placement }: {
   space: 'ableton' | 'clavier' | 'atelier';
   /** Couleur propre (ex. une région de style) ; sinon celle de l'espace. */
   color?: string;
@@ -19,6 +20,8 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds, color
   currentIds: Set<string>;
   /** Message affiché sur une leçon verrouillée (sinon : « termine la leçon précédente »). */
   lockReason?: (lessonId: string) => string | null;
+  /** Propose un test de niveau sur le premier chapitre pas encore terminé. */
+  placement?: boolean;
 }) {
   const [open, setOpen] = useState<string | null>(null);
 
@@ -37,6 +40,8 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds, color
     <div class={`lp lp-${space}`} style={color ? ({ '--c': color, '--c-dark': `color-mix(in srgb, ${color} 72%, #000)`, '--c-soft': `color-mix(in srgb, ${color} 12%, #fff)` } as never) : undefined}>
       {chapters.map((ch, ci) => {
         const doneCount = ch.lessons.filter((l) => isDone(l.id)).length;
+        const firstOpen = chapters.find((c) => c.lessons.some((l) => !isDone(l.id)))?.id === ch.id;
+        const showTest = placement && firstOpen && hasPlacement(ch);
         return (
           <section key={ch.id} class="lp-chapter">
             <header class="lp-banner">
@@ -44,6 +49,11 @@ export function LessonPath({ space, route, chapters, unlocked, currentIds, color
                 <span class="lp-banner-kicker">Chapitre {ci + 1}</span>
                 <h2>{ch.title}</h2>
                 <p>{ch.subtitle}</p>
+                {showTest && (
+                  <button class="lp-test" onClick={() => navigate(`/${route}/test/${ch.id}`)} title="Un petit test sans aide : réussi, tout le chapitre est validé.">
+                    <GraduationCap size={15} /> Je connais déjà : test de niveau
+                  </button>
+                )}
               </div>
               <div class="lp-banner-count">
                 <strong>{doneCount}</strong><span>/ {ch.lessons.length}</span>

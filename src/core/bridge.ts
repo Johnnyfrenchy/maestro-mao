@@ -61,7 +61,9 @@ export function startBridge() {
     const k = e.key.toLowerCase();
     if (k === 'w') { octaveBase = Math.max(24, octaveBase - 12); return; }
     if (k === 'x') { octaveBase = Math.min(96, octaveBase + 12); return; }
-    if (k in AZERTY) midi.inject('noteon', octaveBase + AZERTY[k]);
+    // Nuance au clavier d'ordinateur : Maj = fort, Verr. Maj = doux, sinon moyen.
+    const vel = e.shiftKey && !e.getModifierState('CapsLock') ? 118 : e.getModifierState('CapsLock') && !e.shiftKey ? 40 : 90;
+    if (k in AZERTY) midi.inject('noteon', octaveBase + AZERTY[k], vel);
   });
   addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase();

@@ -279,7 +279,22 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
 
   const go = (n: number) => { setWrong(null); setI(n); };
 
+  const placed = useRef(false);
   const finish = () => {
+    if (lesson.placement) {
+      // Test de niveau : on valide les leçons du chapitre seulement si le test est réussi.
+      placed.current = errors.current <= lesson.placement.maxErrors;
+      if (placed.current) {
+        for (const id of lesson.placement.lessonIds) {
+          const l = findLesson(id)?.lesson;
+          complete(id, l?.xp ?? 0);
+        }
+        syncUnlockedCards(lesson.placement.lessonIds);
+      }
+      logPractice(Math.max(1, Math.round((Date.now() - started.current) / 60000)));
+      setFinished(true);
+      return;
+    }
     complete(lesson.id, lesson.xp);
     // Les cartes débloquées entrent dans les révisions (première vue = « Bien »).
     syncUnlockedCards([lesson.id]);
@@ -288,7 +303,7 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
   };
 
   useEffect(() => {
-    if (!finished || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!finished || (lesson.placement && !placed.current) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const colors = ['#5b5bf0', '#ff7a2f', '#22c483', '#9b5cff', '#ffb020', '#ff5a4e'];
     confetti({ particleCount: 110, spread: 80, origin: { y: 0.55 }, colors });
     const t = setTimeout(() => {
@@ -297,6 +312,26 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
     }, 350);
     return () => { clearTimeout(t); confetti.reset(); };
   }, [finished]);
+
+  if (finished && lesson.placement) {
+    const p = lesson.placement;
+    const ok = placed.current;
+    const cards = p.lessonIds.reduce((a, id) => a + cardsUnlockedBy(id).length, 0);
+    return (
+      <div class="lesson-finish">
+        <div class="finish-medal pop">{ok ? <PartyPopper size={54} strokeWidth={2.2} /> : <Star size={54} strokeWidth={2.2} />}</div>
+        <h1>{ok ? 'Chapitre validé !' : 'Pas encore tout à fait'}</h1>
+        <p class="finish-title">{lesson.title}</p>
+        <p class="muted">
+          {errors.current === 0 ? 'Sans faute.' : `${errors.current} erreur${errors.current > 1 ? 's' : ''} (jusqu'à ${p.maxErrors} autorisée${p.maxErrors > 1 ? 's' : ''}).`}{' '}
+          {ok ? `Les ${p.lessonIds.length} leçons du chapitre sont marquées comme faites.` : 'Reprends les leçons du chapitre : tu iras vite sur ce que tu connais déjà.'}
+        </p>
+        {ok && cards ? <p class="muted">{cards} carte(s) ajoutée(s) à tes révisions, pour garder tout ça au chaud.</p> : null}
+        {ok && <div class="finish-xp"><Gem size={28} fill="currentColor" /><span>+<CountUp to={lesson.xp} /> XP</span></div>}
+        <button class="btn btn-ok btn-lg" onClick={onExit} autofocus>Continuer <ArrowRight size={20} /></button>
+      </div>
+    );
+  }
 
   if (finished) {
     const flow = sessionContext(lesson.id);

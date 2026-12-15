@@ -56,6 +56,8 @@ export interface Lesson {
   unlocksCards?: string[];
   /** Leçons d'autres espaces à faire avant (la séance du jour attend qu'elles soient faites). */
   requires?: string[];
+  /** Test de niveau : réussi, il valide toutes ces leçons d'un coup. */
+  placement?: { chapterId: string; lessonIds: string[]; maxErrors: number };
 }
 
 export interface Chapter {

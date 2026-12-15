@@ -94,3 +94,36 @@ export function pickTarget(cands: Candidate[], pitch: number, playedBeat: number
   }
   return best ?? bestWrong;
 }
+
+/**
+ * Étoiles de maîtrise d'un passage, selon la façon dont il a été joué :
+ * 1 étoile = joué proprement (mode Attente, ou au tempo avec ≥ 60 %) ;
+ * 2 étoiles = au tempo avec ≥ 90 % de précision ;
+ * 3 étoiles = en mode Examen (notes cachées), au tempo cible ou plus, avec ≥ 90 %.
+ */
+export function masteryStars(o: { mode: 'wait' | 'tempo'; tempoPct: number; exam: boolean; acc: number }): 0 | 1 | 2 | 3 {
+  if (o.acc < 0.6) return 0;
+  if (o.mode === 'wait') return 1;
+  if (o.acc < 0.9) return 1;
+  if (o.exam && o.tempoPct >= 100) return 3;
+  return 2;
+}
+
+/** Tempo proposé après un passage : +10 % jusqu'au tempo cible quand c'est réussi (≥ 90 %), sinon inchangé. */
+export function nextTempo(pct: number, acc: number): number {
+  if (acc < 0.9 || pct >= 100) return pct;
+  return Math.min(100, pct + 10);
+}
+
+const BEST_KEY = 'maestro.grooveBest';
+export function bestStars(id: string): number {
+  try { return (JSON.parse(localStorage.getItem(BEST_KEY) ?? '{}') as Record<string, number>)[id] ?? 0; } catch { return 0; }
+}
+export function recordStars(id: string, stars: number): number {
+  let all: Record<string, number> = {};
+  try { all = JSON.parse(localStorage.getItem(BEST_KEY) ?? '{}'); } catch { /* ignore */ }
+  const best = Math.max(all[id] ?? 0, stars);
+  all[id] = best;
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch { /* ignore */ }
+  return best;
+}

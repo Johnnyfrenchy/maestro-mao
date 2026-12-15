@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { chaptersOf, findLesson, CARDS } from '../../content/index';
+import { CHAPTERS, chaptersOf, findLesson, CARDS } from '../../content/index';
+import { placementLesson } from '../../core/placement';
 import { isDone } from '../../core/progress';
 import { navigate } from '../../router';
 import { LessonPlayer } from '../../components/LessonPlayer';
@@ -33,7 +34,7 @@ function Path() {
       }
     });
   });
-  return <LessonPath space="ableton" route="ableton" chapters={chapters} unlocked={(id) => unlockedIds.has(id) || isDone(id)} currentIds={currentIds} lockReason={(id) => reasons.get(id) ?? null} />;
+  return <LessonPath space="ableton" route="ableton" chapters={chapters} unlocked={(id) => unlockedIds.has(id) || isDone(id)} currentIds={currentIds} lockReason={(id) => reasons.get(id) ?? null} placement />;
 }
 
 function Shortcuts() {
@@ -72,6 +73,10 @@ export function AbletonSpace({ route }: { route: string[] }) {
   if (route[0] === 'lecon' && route[1]) {
     const found = findLesson(route[1]);
     if (found) return <LessonPlayer key={found.lesson.id} lesson={found.lesson} onExit={() => navigate('/ableton')} />;
+  }
+  if (route[0] === 'test' && route[1]) {
+    const ch = CHAPTERS.find((c) => c.id === route[1]);
+    if (ch) return <LessonPlayer key={`test-${ch.id}`} lesson={placementLesson(ch)} onExit={() => navigate('/ableton')} />;
   }
   const tab = route[0] === 'raccourcis' ? 'raccourcis' : 'parcours';
   return (

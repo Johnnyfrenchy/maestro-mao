@@ -51,4 +51,29 @@ export const GROOVES: Groove[] = [
       n(4, C, 0.5), n(5.5, C, 0.5), n(6.5, C, 0.5), n(7.5, E, 0.5),
     ],
   },
+  {
+    id: 'gv-dyn-loud-soft',
+    title: 'Fort, doux : le jeu des nuances',
+    bpm: 70,
+    bars: 2,
+    pass: 0.75,
+    notes: [0, 1, 2, 3, 4, 5, 6, 7].map((b) => n(b, C, 0.8, b % 2 === 0 ? 'hard' : 'soft')),
+  },
+  {
+    id: 'gv-dyn-accents',
+    title: 'Croches accentuées : le groove qui respire',
+    bpm: 80,
+    bars: 2,
+    pass: 0.75,
+    // Accent (fort) sur les temps 1 et 3, les autres croches doucement, comme un charley.
+    notes: Array.from({ length: 16 }, (_, i) => n(i * 0.5, C, 0.4, i % 4 === 0 ? 'hard' : 'soft')),
+  },
+  {
+    id: 'gv-dyn-crescendo',
+    title: 'Crescendo : de doux à fort',
+    bpm: 75,
+    bars: 2,
+    pass: 0.75,
+    notes: [C, D, E, F, G, F, E, D].map((p, i) => n(i, p, 0.8, i < 3 ? 'soft' : i < 6 ? 'medium' : 'hard')),
+  },
 ];

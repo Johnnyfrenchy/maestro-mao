@@ -66,3 +66,24 @@ describe('pickTarget', () => {
     expect(pickTarget([{ ...cands[0], done: true }], 60, 0, spb)).toBeNull();
   });
 });
+
+import { masteryStars, nextTempo } from './grooveLogic';
+describe('masteryStars', () => {
+  it('récompense le tempo puis le mode examen', () => {
+    expect(masteryStars({ mode: 'wait', tempoPct: 100, exam: false, acc: 1 })).toBe(1);
+    expect(masteryStars({ mode: 'tempo', tempoPct: 70, exam: false, acc: 0.95 })).toBe(2);
+    expect(masteryStars({ mode: 'tempo', tempoPct: 100, exam: false, acc: 0.95 })).toBe(2);
+    expect(masteryStars({ mode: 'tempo', tempoPct: 90, exam: true, acc: 0.95 })).toBe(2);
+    expect(masteryStars({ mode: 'tempo', tempoPct: 100, exam: true, acc: 0.92 })).toBe(3);
+    expect(masteryStars({ mode: 'tempo', tempoPct: 100, exam: true, acc: 0.85 })).toBe(1);
+    expect(masteryStars({ mode: 'tempo', tempoPct: 100, exam: true, acc: 0.5 })).toBe(0);
+  });
+});
+describe('nextTempo', () => {
+  it('monte de 10 % jusqu’au tempo cible', () => {
+    expect(nextTempo(70, 0.95)).toBe(80);
+    expect(nextTempo(95, 0.95)).toBe(100);
+    expect(nextTempo(100, 1)).toBe(100);
+    expect(nextTempo(70, 0.8)).toBe(70);
+  });
+});

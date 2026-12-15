@@ -1,6 +1,7 @@
 // Espace « Clavier & théorie » : parcours de leçons, Explorateur libre, exercices de rythme.
 import { useState } from 'preact/hooks';
-import { chaptersOf, findLesson } from '../../content';
+import { CHAPTERS, chaptersOf, findLesson } from '../../content';
+import { placementLesson } from '../../core/placement';
 import { GROOVES } from '../../content/keyboard/grooves';
 import { Check, Compass, Drum, Ear, Piano, Play, Route } from 'lucide-preact';
 import { Hero } from '../../components/Hero';
@@ -56,7 +57,7 @@ function Path() {
     return i <= 0 || isDone(all[i - 1].id);
   };
   const firstTodo = all.find((l) => !isDone(l.id))?.id;
-  return <LessonPath space="clavier" route="clavier" chapters={chapters} unlocked={unlocked} currentIds={new Set(firstTodo ? [firstTodo] : [])} />;
+  return <LessonPath space="clavier" route="clavier" chapters={chapters} unlocked={unlocked} currentIds={new Set(firstTodo ? [firstTodo] : [])} placement />;
 }
 
 // ---- Explorateur ----
@@ -209,6 +210,10 @@ export function KeyboardSpace({ route }: { route: string[] }) {
   if (sub === 'lecon' && id) {
     const found = findLesson(id);
     if (found) return <LessonPlayer key={id} lesson={found.lesson} onExit={() => navigate('/clavier')} />;
+  }
+  if (sub === 'test' && id) {
+    const ch = CHAPTERS.find((c) => c.id === id);
+    if (ch) return <LessonPlayer key={`test-${id}`} lesson={placementLesson(ch)} onExit={() => navigate('/clavier')} />;
   }
   const active = sub === 'explorer' || sub === 'rythme' || sub === 'oreille' ? sub : '';
   return (

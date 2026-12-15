@@ -543,10 +543,54 @@ const lesson8: Lesson = {
   ],
 };
 
+const lessonDynamics: Lesson = {
+  id: 'kb-1-09',
+  title: 'Les nuances : jouer fort et doux',
+  summary: 'La vélocité : la force de frappe qui donne vie à un rythme.',
+  minutes: 8,
+  xp: 35,
+  steps: [
+    {
+      kind: 'text',
+      title: 'La vélocité',
+      body:
+        "Ton Launchkey mesure **la vitesse à laquelle tu enfonces chaque touche** : c'est la **vélocité**, un nombre de 1 à 127. Doucement, le son est feutré ; franchement, il claque.\n\nDans Maestro : **doux** = moins de 60, **moyen** = 60 à 100, **fort** = plus de 100. Dans Live, c'est la même valeur que tu retrouves sous chaque note du piano roll.\n\n*Sans Launchkey* : au clavier de l'ordinateur, maintiens **Maj** pour jouer fort, et active **Verr. Maj** pour jouer doux.",
+    },
+    {
+      kind: 'groove',
+      instruction: 'Alterne **fort** et **doux** sur le **Do** : fort sur 1 et 3, doux sur 2 et 4. Lis les étiquettes sur les notes.',
+      groove: GROOVES.find((g) => g.id === 'gv-dyn-loud-soft')!,
+    },
+    {
+      kind: 'text',
+      title: 'Les accents',
+      body:
+        "Un rythme où toutes les notes ont la même force sonne comme une machine. Les musiciens **accentuent** certains temps et jouent les autres plus légèrement. Écoute un charley chez Fred again.. ou CamelPhat : il respire grâce à ça.",
+    },
+    {
+      kind: 'quiz',
+      question: 'Tu veux qu\'une note sonne plus présente sans changer de note ni de rythme. Que changes-tu ?',
+      choices: ['Le tempo', 'La vélocité', 'L\'octave'],
+      answer: 1,
+      explain: 'La vélocité, c\'est la force de frappe : plus elle est haute, plus la note ressort.',
+    },
+    {
+      kind: 'groove',
+      instruction: 'Des croches sur **Do** : **fort** sur les temps 1 et 3, toutes les autres **doucement**, comme un charley.',
+      groove: GROOVES.find((g) => g.id === 'gv-dyn-accents')!,
+    },
+    {
+      kind: 'groove',
+      instruction: 'Un **crescendo** : Do Ré Mi Fa Sol Fa Mi Ré, en partant **doux** pour finir **fort**. C\'est la base d\'une montée épique.',
+      groove: GROOVES.find((g) => g.id === 'gv-dyn-crescendo')!,
+    },
+  ],
+};
+
 export const keyboardChapter1: Chapter = {
   id: 'kb-1',
   space: 'clavier',
   title: 'Premiers pas au clavier',
   subtitle: 'Des repères aux premiers accords : tout ce qu\'il faut pour faire sonner le clavier.',
-  lessons: [lesson1, lesson2, lessonBlack, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8],
+  lessons: [lesson1, lesson2, lessonBlack, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8, lessonDynamics],
 };
