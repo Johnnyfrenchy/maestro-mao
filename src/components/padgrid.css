@@ -1,0 +1,12 @@
+.padgrid { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: #1a1b33; }
+.padgrid-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.padgrid-row:first-child { margin-bottom: 0; }
+.pad { position: relative; aspect-ratio: 1.7; border: 0; border-radius: 10px; background: #2c2e52; color: #c9ccf0; font-weight: 700; font-size: .74rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: transform .05s, background .1s, box-shadow .1s; touch-action: none; }
+.pad:active { transform: scale(.96); }
+.pad.dim { opacity: .4; }
+.pad.target { background: #3a3d7a; box-shadow: 0 0 0 2px #7df9ff, 0 0 16px #7df9ff88; color: #fff; }
+.pad.lit { background: #ffb020; color: #1a1b33; box-shadow: 0 0 18px #ffb020aa; }
+.pad kbd { font: 700 .68rem var(--font-mono, monospace); padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.14); color: inherit; border: 0; box-shadow: none; min-width: 0; }
+.pad.lit kbd { background: rgba(0,0,0,.15); }
+.pad-name { text-align: center; line-height: 1.1; padding: 0 2px; }
+@media (max-width: 760px) { .pad-name { font-size: .62rem; } }

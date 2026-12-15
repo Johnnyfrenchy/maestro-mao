@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { CHAPTERS, chaptersOf, findLesson } from '../../content';
 import { placementLesson } from '../../core/placement';
 import { GROOVES } from '../../content/keyboard/grooves';
+import { DRUM_GROOVES } from '../../content/keyboard/drumGrooves';
 import { Check, Compass, Drum, Ear, Piano, Play, Route } from 'lucide-preact';
 import { Hero } from '../../components/Hero';
 import { LessonPath } from '../../components/LessonPath';
@@ -188,10 +189,22 @@ function Explorer() {
 }
 
 function Rhythm() {
+  const [pads, setPads] = useState(() => localStorage.getItem('maestro.rhythmTab') === 'pads');
+  const pick = (v: boolean) => { setPads(v); localStorage.setItem('maestro.rhythmTab', v ? 'pads' : 'keys'); };
+  const list = pads ? DRUM_GROOVES : GROOVES;
   return (
     <div class="grid">
-      <p class="muted" style={{ margin: 0 }}>Des exercices pour sentir la pulsation. Chaque réussite te rapporte 15 XP, une seule fois.</p>
-      {GROOVES.map((g) => (
+      <div class="row chips-keys">
+        <button class={`chip ${!pads ? 'selected' : ''}`} onClick={() => pick(false)}><Piano size={15} /> Touches</button>
+        <button class={`chip ${pads ? 'selected' : ''}`} onClick={() => pick(true)}><Drum size={15} /> Pads</button>
+      </div>
+      {pads ? (
+        <p class="muted" style={{ margin: 0 }}>
+          Passe tes pads en mode <b>Drum</b> (<kbd>Shift</kbd> + pad 10 sur le Launchkey) : ils jouent la batterie de Maestro, avec la force de frappe.
+          Sans pads, tape sur la grille à l'écran (plus bas = plus fort) ou utilise les touches <kbd>Q</kbd> à <kbd>K</kbd>. Le pad qui s'allume te montre ce que tu as joué.
+        </p>
+      ) : <p class="muted" style={{ margin: 0 }}>Des exercices pour sentir la pulsation. Chaque réussite te rapporte 15 XP, une seule fois.</p>}
+      {list.map((g) => (
         <section key={g.id} class="kb-groove-card grid">
           <div class="row" style={{ justifyContent: 'space-between' }}>
             <h3>{g.title}</h3>

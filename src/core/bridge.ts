@@ -2,6 +2,7 @@
 import { midi } from './midi';
 import { ensureAudio, noteOff as toneOff, noteOn as toneOn } from './audio';
 import { nativeActive, nativePlay, onNativeChange, setDirect, startNative } from './nativePiano';
+import { drumHit, drumNoteOf } from './drums';
 
 let soundOn = localStorage.getItem('maestro.sound') !== 'off';
 export const isSoundOn = () => soundOn;
@@ -14,7 +15,7 @@ export function setSoundOn(v: boolean) {
 /** Le thread MIDI natif joue-t-il lui-même le Launchkey ? Oui, sauf si l'interface doit transformer les notes. */
 let directOn = false;
 function syncDirect() {
-  directOn = nativeActive() && soundOn && !noteMap;
+  directOn = nativeActive() && soundOn && !noteMap && drumMode === 0;
   setDirect(directOn);
 }
 const noteOn = (n: number, v: number) => (nativeActive() ? nativePlay([[0x90, n, Math.max(1, v)]]) : toneOn(n, v));
@@ -30,15 +31,22 @@ let noteMap: NoteMap | null = null;
 const sounding = new Map<number, number[]>();
 export function setNoteMap(f: NoteMap | null) { noteMap = f; syncDirect(); }
 
+/** Mode batterie (exercices de pads) : toutes les notes jouent des sons de batterie, plus de piano. Compteur d'usages. */
+let drumMode = 0;
+export function setDrumMode(on: boolean) { drumMode = Math.max(0, drumMode + (on ? 1 : -1)); syncDirect(); }
+
 export function startBridge() {
   onNativeChange(syncDirect);
   startNative();
   midi.soundHook = (e) => {
     if (!soundOn) return;
+    // Pads de batterie (canal 10), ou tout le clavier en mode batterie : sons de batterie, pas de piano.
+    if (e.channel === 10 || drumMode > 0) {
+      if (e.type === 'noteon') { const d = drumNoteOf(e); if (d !== null) drumHit(d, e.velocity); }
+      return;
+    }
     // Notes du Launchkey déjà jouées par le moteur natif, directement depuis le thread MIDI.
     if (directOn && e.device !== 'écran') return;
-    // Pads de batterie (canal 10) : pas de piano.
-    if (e.channel === 10) return;
     if (e.type === 'noteon') {
       const out = noteMap ? noteMap(e.note) : [e.note];
       sounding.get(e.note)?.forEach(noteOff);

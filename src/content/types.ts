@@ -95,4 +95,6 @@ export interface Groove {
   notes: GrooveNote[];
   /** Précision minimale (0..1) pour valider l'exercice. 0.8 par défaut. */
   pass?: number;
+  /** Exercice de batterie : `note` = son de Drum Rack (36 kick, 38 caisse claire, 42 charley…), joué aux pads. */
+  drums?: boolean;
 }

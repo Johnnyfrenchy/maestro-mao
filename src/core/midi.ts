@@ -55,6 +55,11 @@ class MidiService {
     this.handle({ type, note, velocity, channel: 1, device: 'écran' });
   }
 
+  /** Injecte un coup de pad (grille à l'écran) sur le canal 10, comme un pad du Launchkey en mode Drum. */
+  injectPad(type: 'noteon' | 'noteoff', note: number, velocity = 100) {
+    this.handle({ type, note, velocity, channel: 10, device: 'écran' });
+  }
+
   heldNotes(): number[] {
     return [...this.held.keys()].sort((a, b) => a - b);
   }

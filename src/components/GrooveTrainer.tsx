@@ -8,6 +8,9 @@ import { midi } from '../core/midi';
 import { getState } from '../core/storage';
 import { midiToName } from '../core/theory';
 import { PianoKeyboard } from './PianoKeyboard';
+import { PadGrid } from './PadGrid';
+import { DRUM_NAMES, drumNoteOf } from '../core/drums';
+import { setDrumMode } from '../core/bridge';
 import {
   JUDGEMENT_LABEL, WINDOWS, accuracy, bestStars, isPass, judgeTiming, masteryStars, nextTempo, noteScore, pickTarget, recordStars, velocityClass, velocityRespected,
   type Candidate, type Judgement,
@@ -49,6 +52,9 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
   const L = groove.bars * bpb;
   const notes = [...groove.notes].sort((a, b) => a.beat - b.beat);
   const pitches = [...new Set(notes.map((x) => x.note))].sort((a, b) => b - a);
+  const drums = !!groove.drums;
+  /** Nom d'une note de l'exercice : son de batterie ou nom de note. */
+  const nameOf = (n: number) => (drums ? DRUM_NAMES[n] ?? String(n) : midiToName(n, getState().settings.noteNames));
 
   const [mode, setMode] = useState<Mode>('wait');
   const [pct, setPct] = useState(100);
@@ -74,8 +80,8 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
   const [target, setTarget] = useState<number[]>([]);
 
   // Les valeurs lues dans la boucle d'animation et les callbacks passent par une ref (évite les fermetures périmées).
-  const live = useRef({ mode, exam, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass });
-  live.current = { mode, exam, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass };
+  const live = useRef({ nameOf, mode, exam, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass });
+  live.current = { nameOf, mode, exam, pct, loop, metro, playing, latency, notes, groove, L, bpb, pitches, onPass };
   const run = useRef<Run | null>(null);
   const passedOnce = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -159,6 +165,9 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       const r = run.current;
       const lv = live.current;
       if (!r) return;
+      // Batterie : la note reçue (pad canal 10 ou touche) devient un son de Drum Rack.
+      const note = lv.groove.drums ? drumNoteOf(ev) : ev.note;
+      if (note === null) return;
       const played = Tone.immediate() - outputLatency() - lv.latency / 1000;
 
       if (r.mode === 'wait') {
@@ -166,10 +175,10 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         const firstIdx = ps.notes.findIndex((s) => !s.done);
         if (firstIdx < 0) return;
         const beat = lv.notes[firstIdx].beat;
-        const idx = lv.notes.findIndex((n, i) => !ps.notes[i].done && n.beat === beat && n.note === ev.note);
+        const idx = lv.notes.findIndex((n, i) => !ps.notes[i].done && n.beat === beat && n.note === note);
         if (idx < 0) {
           ps.notes[firstIdx].tries++;
-          setFb({ j: 'wrong', text: `Fausse note, vise ${midiToName(lv.notes[firstIdx].note, getState().settings.noteNames)}` });
+          setFb({ j: 'wrong', text: `${lv.groove.drums ? 'Mauvais pad' : 'Fausse note'}, vise ${lv.nameOf(lv.notes[firstIdx].note)}` });
           return;
         }
         const ns = ps.notes[idx];
@@ -188,14 +197,14 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         const ps = getPass(r, q);
         lv.notes.forEach((n, i) => cands.push({ id: q * 10000 + i, beat: q * lv.L + n.beat, note: n.note, done: ps.notes[i].done }));
       }
-      const pick = pickTarget(cands, ev.note, playedBeat, r.spb);
+      const pick = pickTarget(cands, note, playedBeat, r.spb);
       if (!pick) { setFb({ j: 'info', text: 'Pas de note à jouer ici, patience…' }); return; }
       const q = Math.floor(pick.id / 10000), i = pick.id % 10000;
       const ns = getPass(r, q).notes[i];
       ns.done = true; ns.at = Tone.immediate();
       if (pick.kind === 'wrong') {
         ns.judgement = 'wrong';
-        setFb({ j: 'wrong', text: `Fausse note : ${midiToName(ev.note, getState().settings.noteNames)} au lieu de ${midiToName(lv.notes[i].note, getState().settings.noteNames)}` });
+        setFb({ j: 'wrong', text: `${lv.groove.drums ? 'Mauvais pad' : 'Fausse note'} : ${lv.nameOf(note)} au lieu de ${lv.nameOf(lv.notes[i].note)}` });
         return;
       }
       const j = judgeTiming(pick.deltaMs);
@@ -238,7 +247,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, cssW, cssH);
 
-      const gutter = 64, hitX = gutter + 40;
+      const gutter = lv.groove.drums ? 104 : 64, hitX = gutter + 40;
       const ppb = (cssW - hitX) / VISIBLE_BEATS;
       const r = run.current;
       const now = Tone.immediate();
@@ -309,7 +318,7 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
         g.fillRect(gutter, y, cssW - gutter, rowH);
         g.fillStyle = NEON[i % NEON.length]; g.beginPath(); g.arc(18, y + rowH / 2, 4, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#c4c8ee'; g.textAlign = 'left';
-        g.fillText(midiToName(p, lang), 30, y + rowH / 2);
+        g.fillText(lv.groove.drums ? DRUM_NAMES[p] ?? String(p) : midiToName(p, lang), 30, y + rowH / 2);
       });
       // Lignes de temps
       const firstBeat = Math.floor(pos);
@@ -385,6 +394,13 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // Batterie : tant que l'exercice est affiché, le clavier joue des sons de batterie.
+  useEffect(() => {
+    if (!drums) return;
+    setDrumMode(true);
+    return () => setDrumMode(false);
+  }, [drums]);
+
   // Nettoyage à la sortie
   useEffect(() => () => { run.current = null; clickSynth.current?.dispose(); clickSynth.current = null; }, []);
   // Changement d'exercice : tout remettre à zéro
@@ -453,10 +469,12 @@ export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () =
           : best === 2 ? '3e étoile : mode Tempo + Examen (notes cachées), au tempo cible, avec 90 %.'
           : 'Maîtrisé : trois étoiles !'}
       </p>
-      {hasDyn && <p class="muted">Les étiquettes « fort / doux » indiquent la nuance. Sur ton Launchkey, frappe plus ou moins fort. Au clavier de l’ordinateur : Maj = fort, Verr. Maj = doux. À l’écran, la nuance est toujours moyenne.</p>}
+      {hasDyn && <p class="muted">Les étiquettes « fort / doux » indiquent la nuance. {drums ? 'Sur les pads, frappe plus ou moins fort. À l’écran, tape plus bas sur le pad pour jouer plus fort. Au clavier de l’ordinateur : Maj = fort, Verr. Maj = doux.' : 'Sur ton Launchkey, frappe plus ou moins fort. Au clavier de l’ordinateur : Maj = fort, Verr. Maj = doux. À l’écran, la nuance est toujours moyenne.'}</p>}
 
       <div class="groove-piano">
-        <PianoKeyboard low={Math.min(48, Math.min(...pitches) - 2)} high={Math.max(72, Math.max(...pitches) + 2)} targets={target} labels="targets" />
+        {drums
+          ? <PadGrid targets={target} used={pitches} />
+          : <PianoKeyboard low={Math.min(48, Math.min(...pitches) - 2)} high={Math.max(72, Math.max(...pitches) + 2)} targets={target} labels="targets" />}
       </div>
     </div>
   );
