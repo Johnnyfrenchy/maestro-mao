@@ -66,9 +66,16 @@ export interface Chapter {
   lessons: Lesson[];
 }
 
+/** Carte « à faire » : validée par ce que tu joues (Jouer) ou ce que tu reconnais à l'oreille (Entendre). */
+export type CardTask =
+  | { kind: 'play'; notes: number[]; mode: 'together' | 'sequence'; anyOctave?: boolean; flats?: boolean }
+  | { kind: 'hear'; ear: 'degree' | 'interval' | 'chord' | 'progression'; level: number };
+
 export interface Flashcard {
   id: string;            // ex. 'sc-duplicate'
-  deck: 'raccourcis' | 'theorie' | 'launchkey';
+  deck: 'raccourcis' | 'theorie' | 'launchkey' | 'jouer' | 'entendre';
+  /** Si présent, la carte se valide en jouant ou en écoutant (pas d'auto-notation). */
+  task?: CardTask;
   front: Md;             // question, ex. « Dupliquer la sélection »
   back: Md;              // réponse, ex. `Ctrl+D`
   note?: Md;             // astuce ou contexte

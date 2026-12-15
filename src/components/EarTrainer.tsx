@@ -33,7 +33,7 @@ function Stars({ n, size = 16 }: { n: number; size?: number }) {
 
 interface Player { stop: () => void; full: (q: EarQuestion) => void; target: (q: EarQuestion) => void }
 
-function usePlayer(): Player {
+export function usePlayer(): Player {
   const timer = useRef<number | undefined>(undefined);
   const stop = () => window.clearTimeout(timer.current);
   useEffect(() => stop, []);

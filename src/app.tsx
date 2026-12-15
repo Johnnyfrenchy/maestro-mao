@@ -12,6 +12,7 @@ import { useAppState } from './core/hooks';
 import { rankFor } from './core/progress';
 import { streakWithJoker } from './core/session';
 import { startBridge } from './core/bridge';
+import { syncUnlockedCards } from './core/unlocks';
 
 const NAV = [
   { path: '', label: 'Accueil', c: 'accent', Icon: HomeIcon },
@@ -25,7 +26,7 @@ let bridged = false;
 export function App() {
   const route = useRoute();
   const state = useAppState();
-  useEffect(() => { if (!bridged) { bridged = true; startBridge(); } }, []);
+  useEffect(() => { if (!bridged) { bridged = true; startBridge(); syncUnlockedCards(); } }, []);
   const section = route[0] ?? '';
   const rank = rankFor(state.xp);
   const { days } = streakWithJoker(state.practice);

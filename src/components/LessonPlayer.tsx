@@ -12,6 +12,7 @@ import { playNotes, playSequence } from '../core/audio';
 import { samePitchClasses, midiToName } from '../core/theory';
 import { complete, isDone, logPractice } from '../core/progress';
 import { advanceAfter, sessionContext } from '../core/sessionFlow';
+import { cardsUnlockedBy, syncUnlockedCards } from '../core/unlocks';
 import { findLesson } from '../content';
 import { navigate } from '../router';
 import { review, Rating } from '../core/srs';
@@ -281,7 +282,7 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
   const finish = () => {
     complete(lesson.id, lesson.xp);
     // Les cartes débloquées entrent dans les révisions (première vue = « Bien »).
-    lesson.unlocksCards?.forEach((id) => { if (!getState().srs[id]) review(id, Rating.Good); });
+    syncUnlockedCards([lesson.id]);
     logPractice(Math.max(1, Math.round((Date.now() - started.current) / 60000)));
     setFinished(true);
   };
@@ -316,7 +317,7 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
           <Gem size={28} fill="currentColor" />
           <span>{already ? 'Révision faite' : <>+<CountUp to={lesson.xp} /> XP</>}</span>
         </div>
-        {lesson.unlocksCards?.length ? <p class="muted">{lesson.unlocksCards.length} carte(s) ajoutée(s) à tes révisions.</p> : null}
+        {cardsUnlockedBy(lesson.id).length ? <p class="muted">{cardsUnlockedBy(lesson.id).length} carte(s) ajoutée(s) à tes révisions.</p> : null}
         {flow ? (
           <div class="grid" style={{ justifyItems: 'center', gap: 10 }}>
             <div class="small muted">Séance du jour : étape {flow.step} sur {flow.total}</div>

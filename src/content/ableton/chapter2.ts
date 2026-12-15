@@ -70,7 +70,7 @@ const l5: Lesson = {
   minutes: 8, xp: 35,
   steps: [
     { kind: 'text', title: 'Les meilleures idées arrivent sans prévenir', body: 'Tu joues, tu improvises, c\'est beau... et tu n\'avais pas lancé l\'enregistrement. Pas grave. **Capture MIDI** a gardé en mémoire ce que tu as joué sur une piste MIDI armée ou en monitoring.\n\nUn clic sur le bouton **Capture MIDI** de la Control Bar et ton idée devient un clip.' },
-    { kind: 'action', instruction: 'Crée une piste MIDI avec un instrument, arme-la (`C`) et **sans appuyer sur Record**, joue une petite phrase de quelques mesures au Launchkey.', shortcut: 'C' },
+    { kind: 'liveCheck', check: { type: 'armed' }, instruction: 'Crée une piste MIDI avec un instrument, arme-la (`C`) et **sans appuyer sur Record**, joue une petite phrase de quelques mesures au Launchkey.', shortcut: 'C' },
     { kind: 'action', instruction: 'Clique sur le bouton **Capture MIDI** dans la Control Bar. Ou sur le Launchkey, appuie sur son bouton `Capture MIDI`.', hint: 'Live n\'indique pas de raccourci clavier pour Capture MIDI dans le manuel : utilise le bouton.' },
     { kind: 'action', instruction: 'Regarde le clip créé : tes notes sont là, avec leurs vélocités. Ouvre-le et corrige ce que tu veux.' },
     { kind: 'text', title: 'L\'overdub', body: 'En vue Session, avec une piste armée et un clip qui tourne, appuie sur **Session Record** (`Ctrl+Shift+F9`) : tes nouvelles notes s\'**ajoutent** au clip qui boucle. Un nouvel appui met l\'overdub en pause, un autre le reprend. `Ctrl+Z` annule la dernière prise.' },

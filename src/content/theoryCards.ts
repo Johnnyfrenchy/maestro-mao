@@ -69,4 +69,15 @@ export const THEORY_CARDS: Flashcard[] = [
   c('th-pedal', 'Une **pédale** de basse ?', 'Une note de basse tenue (souvent la tonique ou la dominante) pendant que les accords au-dessus changent.'),
   c('th-ostinato', 'Un **ostinato** ?', 'Un motif court répété sans cesse (cordes en croches de trailer, arpège de synthé) pendant que l\'harmonie évolue.'),
   c('th-mediant', 'Une **médiante chromatique** ?', 'Passer d\'un accord majeur à un autre majeur situé à une tierce, avec une note commune. Do → La♭ ou Do → Mi : le frisson épique.'),
+
+  // Mélodie
+  c('th-mel-stable', 'Quelles sont les notes **stables** en Do majeur ?', '**Do, Mi, Sol** : les notes de l\'accord de Do. Elles donnent une impression de repos.'),
+  c('th-mel-unstable', 'Notes **instables** en Do majeur ?', '**Ré, Fa, La, Si** : elles tirent vers une note stable voisine.', 'Le Si, collé au Do, est la plus tendue.'),
+  c('th-mel-motif', 'Qu\'est-ce qu\'un **motif** ?', 'Une cellule de 3 à 5 notes avec un rythme reconnaissable, qu\'on répète pour construire la mélodie.'),
+  c('th-mel-variation', 'Comment **varier** un motif répété ?', 'Le **transposer**, **changer sa fin** ou **changer son rythme**.'),
+  c('th-mel-qr', 'Question-réponse sur 4 mesures : comment ça marche ?', '**Question** (2 mesures) qui finit en suspens, **réponse** (2 mesures) qui reprend le début et conclut sur une note stable.'),
+  c('th-mel-qr-end', 'Sur quelle note finit une **question** ? Et une **réponse** ?', 'Question : note **instable** (Ré, Fa). Réponse : note **stable**, souvent le Do.'),
+  c('th-mel-contour', 'Le **contour** d\'une mélodie ?', 'La forme de la ligne mélodique : montée, descente, plateau. Les pas sont doux, les sauts font éclat.'),
+  c('th-mel-apex', 'Le **sommet** d\'une mélodie ?', 'Le point le plus haut de la phrase, le moment fort. Un seul par phrase, c\'est le plus lisible.'),
+  c('th-mel-recipe', 'Recette pour **inventer une réponse** de 2 mesures ?', 'Reprendre le début de la question, changer la fin pour atterrir sur une note stable, garder un seul sommet.'),
 ];

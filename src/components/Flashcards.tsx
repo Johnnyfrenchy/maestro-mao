@@ -5,6 +5,7 @@ import { dueIds, newIds, review, Rating } from '../core/srs';
 import { addXp } from '../core/progress';
 import { Check, Eye, PartyPopper } from 'lucide-preact';
 import { Markdown } from './Markdown';
+import { TaskCard } from './TaskCard';
 import './flashcards.css';
 
 type Grade = typeof Rating.Again | typeof Rating.Hard | typeof Rating.Good | typeof Rating.Easy;
@@ -28,8 +29,8 @@ export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: 
   const total = queue.length;
   const finished = i >= total;
 
-  const answer = (rating: Grade) => {
-    if (finished || !shown) return;
+  const answer = (rating: Grade, force = false) => {
+    if (finished || (!shown && !force)) return;
     review(queue[i], rating);
     addXp(2);
     setCounts((c) => ({ ...c, [rating]: (c[rating] ?? 0) + 1 }));
@@ -42,6 +43,7 @@ export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: 
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (finished) return;
+      if (cardById(queue[i])?.task) return;
       if (e.key === ' ' || e.code === 'Space') {
         if (t && t.tagName === 'BUTTON') return;
         e.preventDefault();
@@ -81,6 +83,18 @@ export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: 
   }
 
   const card = cardById(queue[i])!;
+  if (card.task) {
+    return (
+      <div class="card fc-card">
+        <div class="row fc-head">
+          <strong>{title ?? 'Révision'}</strong>
+          <span class="muted small" style={{ marginLeft: 'auto' }}>{i + 1} / {total}</span>
+        </div>
+        <div class="progress"><div style={{ width: `${(i / total) * 100}%` }} /></div>
+        <TaskCard key={i} card={card} onGraded={(g) => answer(g, true)} />
+      </div>
+    );
+  }
   return (
     <div class="card fc-card">
       <div class="row fc-head">

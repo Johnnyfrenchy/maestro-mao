@@ -54,7 +54,7 @@ const l4: Lesson = {
     { kind: 'text', title: 'Ta boîte à sons', body: 'Le **Browser** classe tout par catégories : **Sounds** (presets prêts à jouer), **Drums**, **Instruments**, **Audio Effects**, **MIDI Effects**, **Packs**… Avec Live 12 Suite, tu as accès à beaucoup d\'instruments.\n\nUn clic sur un son et tu peux l\'écouter avant de le charger.' },
     { kind: 'action', instruction: 'Dans le Browser, clique sur la catégorie **Instruments**, puis ouvre le dossier **Wavetable** ou **Operator**. Clique sur un preset pour le prévisualiser (le bouton casque en bas du Browser doit être activé).', hint: 'Si tu n\'entends rien, vérifie que le bouton de pré-écoute (casque) est allumé.' },
     { kind: 'action', instruction: 'Utilise la barre de recherche pour taper « piano » ou « strings ». Écoute deux ou trois résultats.', shortcut: 'Ctrl+F' },
-    { kind: 'action', instruction: 'Glisse un instrument sur une zone vide de la vue Session. Live crée la piste MIDI pour toi. Ou sélectionne le preset et appuie sur `Entrée`.', shortcut: 'Entrée' },
+    { kind: 'liveCheck', check: { type: 'midiTrack' }, instruction: 'Glisse un instrument sur une zone vide de la vue Session. Live crée la piste MIDI pour toi. Ou sélectionne le preset et appuie sur `Entrée`.', shortcut: 'Entrée' },
     { kind: 'action', instruction: 'Essaie le **Hot-Swap** : avec l\'instrument sélectionné, appuie sur `Q`, puis choisis un autre preset dans le Browser. Appuie encore sur `Q` pour sortir.', shortcut: 'Q' },
     { kind: 'quiz', question: 'À quoi sert le Hot-Swap ?', choices: ['À échanger deux pistes', 'À remplacer un son par un autre sans refaire la piste', 'À sauvegarder'], answer: 1, explain: 'Tu gardes tes notes et tu changes de son d\'un clic. Idéal pour chercher la bonne couleur.' },
   ],
@@ -143,7 +143,7 @@ const l10: Lesson = {
   minutes: 12, xp: 50,
   steps: [
     { kind: 'text', title: 'À toi de jouer', body: 'On assemble tout. Objectif : une boucle de **4 mesures** avec une batterie (Drum Rack) et des accords. Style libre : électro à la Justice (kick ferme, accords saturés) ou épique (accords amples, pas lents).' },
-    { kind: 'action', instruction: 'Crée une piste MIDI (`Ctrl+Shift+T`) et charge un **Drum Rack** depuis **Drums** dans le Browser (par exemple un kit « 909 » ou « 808 »). Renomme la piste « Drums ».', shortcut: 'Ctrl+Shift+T' },
+    { kind: 'liveCheck', check: { type: 'midiTrack' }, instruction: 'Crée une piste MIDI (`Ctrl+Shift+T`) et charge un **Drum Rack** depuis **Drums** dans le Browser (par exemple un kit « 909 » ou « 808 »). Renomme la piste « Drums ».', shortcut: 'Ctrl+Shift+T' },
     { kind: 'action', instruction: 'Crée un clip de 4 mesures dans le slot (sélectionne-le, `Ctrl+Shift+M`), puis dessine un kick sur chaque temps avec `B`. Ajoute un clap ou une caisse claire sur les temps 2 et 4, et des hi-hats sur les croches.', shortcut: 'B', hint: 'Dans un Drum Rack, chaque pad correspond à une note : C1 pour le kick en général. Clique sur un pad pour l\'entendre.' },
     { kind: 'action', instruction: 'Crée une deuxième piste MIDI avec un instrument d\'accords (piano, pad, cordes). Enregistre ou dessine **4 accords** : un par mesure.', hint: 'Idée simple : Am, F, C, G. Joue-les au Launchkey avec le métronome.' },
     { kind: 'action', instruction: 'Ajuste la longueur des clips à 4 mesures, boucle activée, et lance les deux clips ensemble avec une scène. Quantifie si besoin (`Ctrl+U`).', shortcut: 'Ctrl+U' },
