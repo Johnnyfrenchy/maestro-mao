@@ -9,6 +9,9 @@ import { THEORY_CARDS } from './theoryCards';
 import { SHORTCUTS } from './shortcuts';
 import { abletonChapter2 } from './ableton/chapter2';
 import { abletonChapter3 } from './ableton/chapter3';
+import { abletonChapter4 } from './ableton/chapter4';
+import { abletonChapterOrchestration } from './ableton/orchestration';
+import { ORCHESTRA_CARDS } from './orchestraCards';
 import { SHORTCUTS_2 } from './ableton/shortcuts2';
 import { SHORTCUTS_3 } from './ableton/shortcuts3';
 import { MIX_CARDS } from './mixCards';
@@ -17,8 +20,8 @@ import { STYLE_REGIONS } from './styles/regions';
 export { MISSIONS, type Mission } from './styles/missions';
 export { STYLE_REGIONS };
 
-export const CHAPTERS: Chapter[] = [abletonChapter1, abletonChapter2, abletonChapter3, keyboardChapter1, keyboardChapter2, keyboardChapterMelody, keyboardChapter3, ...STYLE_REGIONS];
-export const CARDS: Flashcard[] = [...SHORTCUTS, ...SHORTCUTS_2, ...SHORTCUTS_3, ...THEORY_CARDS, ...MIX_CARDS, ...PRACTICE_CARDS];
+export const CHAPTERS: Chapter[] = [abletonChapter1, abletonChapter2, abletonChapter3, abletonChapterOrchestration, abletonChapter4, keyboardChapter1, keyboardChapter2, keyboardChapterMelody, keyboardChapter3, ...STYLE_REGIONS];
+export const CARDS: Flashcard[] = [...SHORTCUTS, ...SHORTCUTS_2, ...SHORTCUTS_3, ...THEORY_CARDS, ...MIX_CARDS, ...ORCHESTRA_CARDS, ...PRACTICE_CARDS];
 
 export function findLesson(id: string): { lesson: Lesson; chapter: Chapter } | null {
   for (const chapter of CHAPTERS) {

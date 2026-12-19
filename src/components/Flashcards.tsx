@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { cardById } from '../content/index';
 import { dueIds, newIds, review, Rating } from '../core/srs';
 import { addXp } from '../core/progress';
+import { usePracticeTimer } from '../core/practiceTimer';
 import { Check, Eye, PartyPopper } from 'lucide-preact';
 import { Markdown } from './Markdown';
 import { TaskCard } from './TaskCard';
@@ -18,6 +19,7 @@ const GRADES: { rating: Grade; label: string; cls: string }[] = [
 ];
 
 export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: string[]; allowNew?: number; title?: string; onDone?: () => void }) {
+  usePracticeTimer();
   const queue = useMemo(() => {
     const due = dueIds(cardIds);
     const fresh = allowNew > 0 ? newIds(cardIds).slice(0, allowNew) : [];
@@ -48,8 +50,10 @@ export function Flashcards({ cardIds, allowNew = 0, title, onDone }: { cardIds: 
         if (t && t.tagName === 'BUTTON') return;
         e.preventDefault();
         setShown(true);
-      } else if (shown && e.key >= '1' && e.key <= '4') {
-        answer(GRADES[Number(e.key) - 1].rating);
+      } else if (shown) {
+        // En AZERTY, e.key vaut & é " ' sans Maj : on lit la position physique de la touche.
+        const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+        if (m) answer(GRADES[Number(m[1]) - 1].rating);
       }
     };
     addEventListener('keydown', on);

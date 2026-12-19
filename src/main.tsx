@@ -5,7 +5,10 @@ import './styles/global.css';
 import { App } from './app';
 import { midi } from './core/midi';
 import { live } from './core/live';
+import { restoreFromFileIfNeeded } from './core/storage';
 
 midi.start();
 live.start();
-render(<App />, document.getElementById('app')!);
+restoreFromFileIfNeeded()
+  .catch(() => false)
+  .finally(() => render(<App />, document.getElementById('app')!));

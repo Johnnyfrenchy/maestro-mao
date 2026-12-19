@@ -21,7 +21,7 @@ function syncDirect() {
 const noteOn = (n: number, v: number) => (nativeActive() ? nativePlay([[0x90, n, Math.max(1, v)]]) : toneOn(n, v));
 const noteOff = (n: number) => (nativeActive() ? nativePlay([[0x80, n, 0]]) : toneOff(n));
 
-/** Rangée AZERTY : Q S D F G H J K L M = touches blanches, Z E T Y U O P = noires (à partir de Do4). */
+/** Rangée AZERTY : Q S D F G H J K L M = touches blanches, Z E T Y U O P = noires (à partir de Do3). */
 const AZERTY: Record<string, number> = { q: 0, z: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, m: 16 };
 let octaveBase = 60;
 

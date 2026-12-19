@@ -1,4 +1,4 @@
-// Théorie musicale de base : notes, gammes, accords. Tout est en numéros MIDI (C4 = 60).
+// Théorie musicale de base : notes, gammes, accords. Tout est en numéros MIDI (Do central = 60 = C3, comme dans Ableton Live).
 
 export const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
 export const NOTE_NAMES_FR = ['Do', 'Do#', 'Ré', 'Ré#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'] as const;
@@ -13,22 +13,27 @@ export function isBlackKey(midi: number): boolean {
   return [1, 3, 6, 8, 10].includes(pitchClass(midi));
 }
 
-/** "C4", "F#3"… (convention Ableton : C3 = 60 ; ici on suit la convention scientifique C4 = 60). */
+/** "C3", "F#2"… : convention d'Ableton Live (MIDI 60 = C3, Do central). */
 export const NOTE_NAMES_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const;
 export const NOTE_NAMES_FR_FLAT = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'] as const;
 export function midiToName(midi: number, lang: 'en' | 'fr' = 'en', flats = false): string {
   const names = lang === 'fr' ? (flats ? NOTE_NAMES_FR_FLAT : NOTE_NAMES_FR) : (flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP);
-  const octave = Math.floor(midi / 12) - 1;
+  const octave = Math.floor(midi / 12) - 2;
   return `${names[pitchClass(midi)]}${octave}`;
+}
+
+/** Nom scientifique (C4 = 60) : réservé à Tone.js et au sampler audio, jamais affiché. */
+export function midiToToneName(midi: number): string {
+  return `${NOTE_NAMES_SHARP[pitchClass(midi)]}${Math.floor(midi / 12) - 1}`;
 }
 
 export function pcName(pc: PitchClass, lang: 'en' | 'fr' = 'fr'): string {
   return (lang === 'fr' ? NOTE_NAMES_FR : NOTE_NAMES_SHARP)[pitchClass(pc)];
 }
 
-/** Ableton affiche C3 pour le Do central (60) : utile dans les leçons. */
+/** Alias conservé : Maestro suit désormais la convention de Live partout. */
 export function midiToAbletonName(midi: number): string {
-  return `${NOTE_NAMES_SHARP[pitchClass(midi)]}${Math.floor(midi / 12) - 2}`;
+  return midiToName(midi);
 }
 
 export interface ScaleDef { id: string; name: string; intervals: number[]; mood: string }

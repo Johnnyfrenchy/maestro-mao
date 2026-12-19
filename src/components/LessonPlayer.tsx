@@ -10,7 +10,9 @@ import { GrooveTrainer } from './GrooveTrainer';
 import { useHeldNotes, useMidiEvents } from '../core/hooks';
 import { playNotes, playSequence } from '../core/audio';
 import { samePitchClasses, midiToName } from '../core/theory';
-import { complete, isDone, logPractice } from '../core/progress';
+import { complete, isDone } from '../core/progress';
+import { flushPractice, usePracticeTimer } from '../core/practiceTimer';
+import { openExternal } from '../core/opener';
 import { advanceAfter, sessionContext } from '../core/sessionFlow';
 import { cardsUnlockedBy, syncUnlockedCards } from '../core/unlocks';
 import { findLesson } from '../content';
@@ -81,7 +83,7 @@ function PlayStep({ step, onSolved, onWrong }: { step: Extract<Step, { kind: 'pl
       <PianoKeyboard low={low} high={high} targets={targets} targetPcs={step.anyOctave} labels="targets" flats={flats} />
       <div class="row">
         <button class="btn" onClick={() => (step.mode === 'together' ? playNotes(step.notes) : playNotes(step.notes, { spread: 0.45, duration: 0.6 }))}><Volume2 size={18} /> Écouter le modèle</button>
-        {!solved && !error && <span class="muted small">Joue sur ton Launchkey, ou sur le clavier ci-dessous.</span>}
+        {!solved && !error && <span class="muted small">Joue sur ton Launchkey, ou sur le clavier ci-dessous. Pour un accord sans Launchkey, appuie sur plusieurs touches du clavier d'ordinateur en même temps (Q S D F… pour les blanches, Z E T Y U… pour les noires).</span>}
       </div>
     </div>
   );
@@ -233,7 +235,7 @@ function StepView({ step, onSolved, onWrong }: { step: Step; onSolved: () => voi
         <div class="grid">
           <h3>{step.title}</h3>
           <Markdown text={step.note} />
-          <div><a class="btn" href={step.url} target="_blank" rel="noreferrer">Ouvrir <ExternalLink size={16} /></a></div>
+          <div><a class="btn" href={step.url} rel="noreferrer" onClick={(e) => { e.preventDefault(); void openExternal(step.url); }}>Ouvrir <ExternalLink size={16} /></a></div>
         </div>
       );
   }
@@ -268,13 +270,14 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
   const [solved, setSolved] = useState<Record<number, boolean>>({});
   const [wrong, setWrong] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
-  const started = useRef(Date.now());
+  usePracticeTimer();
   const errors = useRef(0);
   const onWrong = (m: string | null) => { if (m) errors.current++; setWrong(m); };
   const step = lesson.steps[i];
   const blocking = BLOCKING.includes(step.kind);
   const canNext = !blocking || solved[i];
-  const already = isDone(lesson.id);
+  // Figé au montage : après finish() la leçon est déjà « faite », ce qui afficherait à tort « Révision faite ».
+  const already = useRef(isDone(lesson.id)).current;
   const last = i === lesson.steps.length - 1;
 
   const go = (n: number) => { setWrong(null); setI(n); };
@@ -291,14 +294,14 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
         }
         syncUnlockedCards(lesson.placement.lessonIds);
       }
-      logPractice(Math.max(1, Math.round((Date.now() - started.current) / 60000)));
+      flushPractice(true);
       setFinished(true);
       return;
     }
     complete(lesson.id, lesson.xp);
     // Les cartes débloquées entrent dans les révisions (première vue = « Bien »).
     syncUnlockedCards([lesson.id]);
-    logPractice(Math.max(1, Math.round((Date.now() - started.current) / 60000)));
+    flushPractice(true);
     setFinished(true);
   };
 

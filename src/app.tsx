@@ -8,8 +8,9 @@ import { AbletonSpace } from './spaces/ableton/AbletonSpace';
 import { KeyboardSpace } from './spaces/keyboard/KeyboardSpace';
 import { AtelierSpace } from './spaces/atelier/AtelierSpace';
 import { Settings } from './spaces/home/Settings';
+import { Welcome } from './spaces/home/Welcome';
 import { useAppState } from './core/hooks';
-import { rankFor } from './core/progress';
+import { rankOf } from './core/progress';
 import { streakWithJoker } from './core/session';
 import { startBridge } from './core/bridge';
 import { syncUnlockedCards } from './core/unlocks';
@@ -28,11 +29,12 @@ export function App() {
   const state = useAppState();
   useEffect(() => { if (!bridged) { bridged = true; startBridge(); syncUnlockedCards(); } }, []);
   const section = route[0] ?? '';
-  const rank = rankFor(state.xp);
+  const rank = rankOf(state);
   const { days } = streakWithJoker(state.practice);
 
   let page;
-  if (section === 'ableton') page = <AbletonSpace route={route.slice(1)} />;
+  if (!state.settings.onboarded && section !== 'reglages') page = <Welcome />;
+  else if (section === 'ableton') page = <AbletonSpace route={route.slice(1)} />;
   else if (section === 'clavier') page = <KeyboardSpace route={route.slice(1)} />;
   else if (section === 'atelier') page = <AtelierSpace route={route.slice(1)} />;
   else if (section === 'reglages') page = <Settings />;
