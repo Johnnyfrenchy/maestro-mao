@@ -46,8 +46,8 @@ function readLocal(): AppState | 'empty' | 'corrupt' {
 }
 
 const initial = readLocal();
-/** Tant que localStorage est illisible, on n'écrase rien avant d'avoir tenté la restauration. */
-let writeLocked = initial === 'corrupt';
+/** Tant que localStorage est vide ou illisible, on n'écrase rien (ni le fichier) avant d'avoir tenté la restauration. */
+let writeLocked = typeof initial !== 'object';
 let state: AppState = typeof initial === 'object' ? initial : defaultState();
 export const stateChanged = new Emitter<AppState>();
 

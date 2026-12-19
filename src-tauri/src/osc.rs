@@ -43,9 +43,10 @@ fn find_message(packet: OscPacket, address: &str) -> Option<OscMessage> {
 }
 
 /// Envoie une requête OSC à AbletonOSC et attend la réponse portant la même adresse (1 s max).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn osc_query(state: State<'_, OscState>, address: String, args: Vec<Value>, timeout_ms: Option<u64>) -> Result<Vec<Value>, String> {
-    // Commande synchrone : Tauri l'exécute sur un pool de threads, les recv bloquants n'étouffent pas l'exécuteur async.
+    // `command(async)` : la fonction reste synchrone mais Tauri l'exécute hors du thread principal,
+    // donc une requête sans réponse (Live fermé) ne gèle pas la fenêtre.
     let mut guard = state.0.lock().map_err(|e| e.to_string())?;
     if guard.is_none() {
         let sock = UdpSocket::bind("127.0.0.1:11001").map_err(|e| format!("Port 11001 indisponible : {e}"))?;
