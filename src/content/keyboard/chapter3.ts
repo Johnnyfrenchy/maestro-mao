@@ -386,7 +386,7 @@ const lesson6: Lesson = {
       kind: 'text',
       title: 'À toi de composer',
       body:
-        "Défi créatif : enregistre ta boucle de 8 mesures dans Ableton. Ajoute un ostinato de cordes en croches sur la partie A, des accords tenus sur la B. Remplace un accord par un **sus4** ou un **add9**. Tu viens de composer un morceau épique.",
+        "Défi créatif : enregistre ta boucle de 8 mesures dans Live. Ajoute un ostinato de cordes en croches sur la partie A, des accords tenus sur la B. Remplace un accord par un **sus4** ou un **add9**. Tu viens de composer un morceau épique.",
     },
   ],
 };

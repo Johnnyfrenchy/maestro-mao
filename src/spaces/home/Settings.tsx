@@ -1,25 +1,23 @@
 import { useState } from 'preact/hooks';
 import { Download, Settings as Cog, Trash2, Upload, Volume2, Database, RefreshCw } from 'lucide-preact';
-import { exportState, importState, resetState, updateState } from '../../core/storage';
+import { exportStateToFile, importState, resetState, updateState } from '../../core/storage';
 import { useAppState } from '../../core/hooks';
 import { isSoundOn, setSoundOn } from '../../core/bridge';
 import { AudioLatency } from '../../components/AudioLatency';
 import { LivePanel, LiveVisionPanel } from '../../components/LivePanel';
 import { UpdateSettings } from '../../components/UpdateBanner';
 import { AudioWaveform } from 'lucide-preact';
-import { localDayKey } from '../../core/dates';
 
 export function Settings() {
   const s = useAppState();
   const [sound, setSound] = useState(isSoundOn());
   const [msg, setMsg] = useState<string | null>(null);
 
-  const download = () => {
-    const blob = new Blob([exportState()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `maestro-sauvegarde-${localDayKey()}.json`;
-    a.click();
+  const download = async () => {
+    try {
+      const path = await exportStateToFile();
+      setMsg(`Sauvegarde enregistrée : ${path}`);
+    } catch (err) { setMsg(`Échec de l'export : ${err}`); }
   };
   const upload = async (e: Event) => {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -56,7 +54,7 @@ export function Settings() {
       </div>
       <div class="card grid">
         <h3 class="row"><Database size={20} color="var(--accent)" /> Sauvegarde</h3>
-        <p class="muted">Ta progression est enregistrée sur ce PC. Exporte-la de temps en temps pour la garder au chaud.</p>
+        <p class="muted">Ta progression est enregistrée sur ce PC. Exporte-la de temps en temps pour la garder au chaud. Ta progression est aussi sauvegardée automatiquement dans Documents/Maestro.</p>
         <div class="row">
           <button class="btn btn-primary" onClick={download}><Download size={16} /> Exporter ma progression</button>
           <label class="btn"><Upload size={16} /> Importer… <input type="file" accept="application/json" hidden onChange={upload} /></label>

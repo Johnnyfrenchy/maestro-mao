@@ -94,7 +94,7 @@ const lesson2: Lesson = {
       kind: 'text',
       title: 'Sept noms, puis on recommence',
       body:
-        "Les touches blanches portent 7 noms : **Do, Ré, Mi, Fa, Sol, La, Si**. Après le Si, on retombe sur Do, un cran plus aigu.\n\nLe **Do central** est le Do le plus proche du milieu de ton clavier. Dans Maestro, c'est notre point de départ (MIDI 60).\n\n**Attention au nom** : Maestro l'écrit **C4** (la norme des musiciens), mais **Live l'affiche C3** dans son piano roll. C'est la même touche, Live compte juste les octaves autrement.",
+        "Les touches blanches portent 7 noms : **Do, Ré, Mi, Fa, Sol, La, Si**. Après le Si, on retombe sur Do, un cran plus aigu.\n\nLe **Do central** est le Do le plus proche du milieu de ton clavier. Dans Maestro, c'est notre point de départ (MIDI 60).\n\n**Attention au nom** : Maestro l'écrit **C4** (la norme des musiciens), mais **Live l'affiche C3** dans l'éditeur de notes MIDI (MIDI Note Editor). C'est la même touche, Live compte juste les octaves autrement.",
     },
     {
       kind: 'play',
@@ -554,7 +554,7 @@ const lessonDynamics: Lesson = {
       kind: 'text',
       title: 'La vélocité',
       body:
-        "Ton Launchkey mesure **la vitesse à laquelle tu enfonces chaque touche** : c'est la **vélocité**, un nombre de 1 à 127. Doucement, le son est feutré ; franchement, il claque.\n\nDans Maestro : **doux** = moins de 60, **moyen** = 60 à 100, **fort** = plus de 100. Dans Live, c'est la même valeur que tu retrouves sous chaque note du piano roll.\n\n*Sans Launchkey* : au clavier de l'ordinateur, maintiens **Maj** pour jouer fort, et active **Verr. Maj** pour jouer doux.",
+        "Ton Launchkey mesure **la vitesse à laquelle tu enfonces chaque touche** : c'est la **vélocité**, un nombre de 1 à 127. Doucement, le son est feutré ; franchement, il claque.\n\nDans Maestro : **doux** = moins de 60, **moyen** = 60 à 100, **fort** = plus de 100. Dans Live, c'est la même valeur que tu retrouves sous chaque note, dans la zone Dynamique (Velocity) de l'éditeur de notes MIDI.\n\n*Sans Launchkey* : au clavier de l'ordinateur, maintiens **Maj** pour jouer fort, et active **Verr. Maj** pour jouer doux.",
     },
     {
       kind: 'groove',

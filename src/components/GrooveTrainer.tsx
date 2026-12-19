@@ -11,6 +11,7 @@ import { PianoKeyboard } from './PianoKeyboard';
 import { PadGrid } from './PadGrid';
 import { DRUM_NAMES, drumNoteOf } from '../core/drums';
 import { setDrumMode } from '../core/bridge';
+import { usePracticeTimer } from '../core/practiceTimer';
 import {
   JUDGEMENT_LABEL, WINDOWS, accuracy, bestStars, isPass, judgeTiming, masteryStars, nextTempo, noteScore, pickTarget, recordStars, velocityClass, velocityRespected,
   type Candidate, type Judgement,
@@ -48,6 +49,7 @@ interface Run {
 }
 
 export function GrooveTrainer({ groove, onPass }: { groove: Groove; onPass: () => void }) {
+  usePracticeTimer();
   const bpb = groove.beatsPerBar ?? 4;
   const L = groove.bars * bpb;
   const notes = [...groove.notes].sort((a, b) => a.beat - b.beat);

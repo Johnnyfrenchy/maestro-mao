@@ -8,6 +8,7 @@ import { AbletonSpace } from './spaces/ableton/AbletonSpace';
 import { KeyboardSpace } from './spaces/keyboard/KeyboardSpace';
 import { AtelierSpace } from './spaces/atelier/AtelierSpace';
 import { Settings } from './spaces/home/Settings';
+import { Welcome } from './spaces/home/Welcome';
 import { useAppState } from './core/hooks';
 import { rankFor } from './core/progress';
 import { streakWithJoker } from './core/session';
@@ -32,7 +33,8 @@ export function App() {
   const { days } = streakWithJoker(state.practice);
 
   let page;
-  if (section === 'ableton') page = <AbletonSpace route={route.slice(1)} />;
+  if (!state.settings.onboarded && section !== 'reglages') page = <Welcome />;
+  else if (section === 'ableton') page = <AbletonSpace route={route.slice(1)} />;
   else if (section === 'clavier') page = <KeyboardSpace route={route.slice(1)} />;
   else if (section === 'atelier') page = <AtelierSpace route={route.slice(1)} />;
   else if (section === 'reglages') page = <Settings />;

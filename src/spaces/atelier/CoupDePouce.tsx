@@ -25,7 +25,7 @@ export function CoupDePouce() {
       </div>
       {card && stage && (
         <div class="card grid" aria-live="polite">
-          <span class="chip">{STAGE_LABEL[stage].title}</span>
+          <span class="chip" style={{ justifySelf: 'start' }}>{STAGE_LABEL[stage].title}</span>
           <h2 style={{ margin: 0 }}>{card.title}</h2>
           <p style={{ margin: 0 }}>{card.idea}</p>
           <p style={{ margin: 0 }}><strong>Dans Live, maintenant :</strong> {card.inLive}</p>
