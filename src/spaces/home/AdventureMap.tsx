@@ -3,7 +3,7 @@
 import { CHAPTERS, MISSIONS, STYLE_REGIONS } from '../../content';
 import { regionLook } from '../atelier/styleMeta';
 import type { Rank } from '../../core/progress';
-import { rankFor } from '../../core/progress';
+import { RANKS as ALL_RANKS, rankOf } from '../../core/progress';
 import type { SpaceId } from '../../content/types';
 
 const W = 1000;
@@ -34,7 +34,7 @@ function starPath(cx: number, cy: number, R: number, r: number): string {
   return `M${pts.join('L')}Z`;
 }
 
-export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: Record<string, string>; ranks: Rank[] }) {
+export function AdventureMap({ completed, ranks }: { completed: Record<string, string>; ranks: Rank[] }) {
   let y = 10;
   const blocks: preact.JSX.Element[] = [];
 
@@ -157,7 +157,8 @@ export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: 
   }
 
   // Chemin des rangs : médailles sur un chemin pointillé
-  const rank = rankFor(xp);
+  const rank = rankOf();
+  const reachedIdx = ALL_RANKS.findIndex((r) => r.id === rank.id);
   const rTop = y;
   const pts = ranks.map((r, i) => ({ r, x: 100 + i * 200, y: rTop + (i % 2 ? 100 : 56) }));
   const path = pts.map((p, i) => `${i ? 'S' : 'M'}${i ? `${(pts[i - 1].x + p.x) / 2} ${p.y + (i % 2 ? -40 : 40)},` : ''}${p.x} ${p.y}`).join(' ');
@@ -166,7 +167,7 @@ export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: 
       <text x={20} y={rTop + 8} class="map-territory" fill="var(--text)">Le chemin des rangs</text>
       <path d={path} fill="none" stroke="#cfd0e6" stroke-width="7" stroke-dasharray="1 14" stroke-linecap="round" />
       {pts.map(({ r, x, y: py }) => {
-        const reached = xp >= r.minXp;
+        const reached = ALL_RANKS.findIndex((x) => x.id === r.id) <= reachedIdx;
         const current = r.id === rank.id;
         const R = current ? 27 : 21;
         return (
@@ -182,7 +183,7 @@ export function AdventureMap({ xp, completed, ranks }: { xp: number; completed: 
               <Lock x={x} y={py} size={current ? 1 : 0.85} />
             )}
             <text x={x} y={py + R + (reached ? 38 : 22)} text-anchor="middle" class={current ? 'map-rank current' : 'map-rank'}>{r.name}</text>
-            <text x={x} y={py + R + (reached ? 53 : 37)} text-anchor="middle" class="map-sub">{r.minXp} XP</text>
+            <text x={x} y={py + R + (reached ? 53 : 37)} text-anchor="middle" class="map-sub">{reached ? 'obtenu' : 'à conquérir'}</text>
           </g>
         );
       })}

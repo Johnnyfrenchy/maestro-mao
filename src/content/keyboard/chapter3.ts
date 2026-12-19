@@ -1,5 +1,5 @@
 // Chapitre 3 du clavier : couleurs, modes et langage épique.
-// Notes en MIDI (C4 = 60). Théorie relative : on pense en formules et en degrés.
+// Notes en MIDI (C3 = 60). Théorie relative : on pense en formules et en degrés.
 import type { Chapter, Groove, GrooveNote, Lesson, Step } from '../types';
 import { chordNotes, diatonicTriad, scaleNotes } from '../../core/theory';
 

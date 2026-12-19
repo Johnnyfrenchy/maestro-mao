@@ -4,8 +4,10 @@ import { decodeMidi, isPlayablePort } from './midi';
 
 describe('théorie', () => {
   it('nomme les notes', () => {
-    expect(midiToName(60)).toBe('C4');
-    expect(midiToName(61, 'fr')).toBe('Do#4');
+    expect(midiToName(60)).toBe('C3');
+    expect(midiToName(60, 'fr')).toBe('Do3');
+    expect(midiToName(36, 'en')).toBe('C1');
+    expect(midiToName(61, 'fr')).toBe('Do#3');
   });
   it('construit gammes et accords', () => {
     expect(scaleNotes(60, 'major')).toEqual([60, 62, 64, 65, 67, 69, 71, 72]);

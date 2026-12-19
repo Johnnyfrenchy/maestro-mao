@@ -1,5 +1,5 @@
 // V4 « Terres lointaines » : six régions de STYLE. Pour chaque genre, Loïc décrypte comment ça marche, puis le recrée dans Live.
-// Notes en MIDI (C4 = 60). Tous les exemples musicaux sont ORIGINAUX : on décrit des caractéristiques de genre,
+// Notes en MIDI (C3 = 60). Tous les exemples musicaux sont ORIGINAUX : on décrit des caractéristiques de genre,
 // jamais les accords ou le tempo exacts d'un morceau réel (« dans l'esprit de… »).
 import type { Chapter, Groove, GrooveNote, Lesson, Step } from '../types';
 import { chordNotes, diatonicTriad } from '../../core/theory';

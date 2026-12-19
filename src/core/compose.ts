@@ -348,7 +348,7 @@ export function inMode(roman: string, tonic: number, mode: ModeId): boolean {
   return c.pcs.every((p) => scale.has(p)) && scale.has(c.bassPc);
 }
 
-/** Toutes les dispositions serrées (renversements, décalages d'octave) d'un accord dans C3..A5. */
+/** Toutes les dispositions serrées (renversements, décalages d'octave) d'un accord dans C2..A4. */
 function voicingCandidates(rootPc: number, intervals: number[]): number[][] {
   const out: number[][] = [];
   const top = intervals.length >= 5 ? 81 : 79;
@@ -371,7 +371,7 @@ function motion(prev: number[], cur: number[]): number {
   return (a + b) / 2;
 }
 
-/** Choisit pour chaque accord le renversement le plus proche du précédent (premier accord autour de C4). */
+/** Choisit pour chaque accord le renversement le plus proche du précédent (premier accord autour de C3). */
 export function voiceChords(romans: string[], tonic: number, mode: ModeId): ChordInfo[] {
   const out: ChordInfo[] = [];
   let prev: number[] | null = null;

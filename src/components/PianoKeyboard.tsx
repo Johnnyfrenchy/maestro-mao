@@ -7,8 +7,8 @@ import { getState } from '../core/storage';
 import './piano.css';
 
 export interface PianoProps {
-  low?: number;             // première note (défaut C3 = 48)
-  high?: number;            // dernière note (défaut C5 = 72)
+  low?: number;             // première note (défaut C2 = 48)
+  high?: number;            // dernière note (défaut C4 = 72)
   targets?: number[];       // notes à jouer (surlignées)
   targetPcs?: boolean;      // surligner les cibles dans toutes les octaves
   labels?: 'none' | 'c' | 'all' | 'targets';

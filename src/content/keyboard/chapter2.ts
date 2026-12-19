@@ -1,5 +1,5 @@
 // Chapitre 2 du clavier : harmonie, accords et progressions.
-// Notes en MIDI (C4 = 60). Théorie relative : degrés et chiffres romains.
+// Notes en MIDI (C3 = 60). Théorie relative : degrés et chiffres romains.
 import type { Chapter, Groove, GrooveNote, Lesson, Step } from '../types';
 import { chordNotes, diatonicTriad } from '../../core/theory';
 

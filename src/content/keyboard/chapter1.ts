@@ -1,5 +1,5 @@
 // Chapitre 1 du clavier : repères, rythme, gamme de Do, La mineur, premiers accords et première progression.
-// Notes en MIDI (C4 = 60 = Do central). Théorie relative : on pense en degrés (I, IV, V, vi…).
+// Notes en MIDI (C3 = 60 = Do central). Théorie relative : on pense en degrés (I, IV, V, vi…).
 import type { Chapter, Lesson } from '../types';
 import { GROOVES } from './grooves';
 import { chordNotes, diatonicTriad, scaleNotes } from '../../core/theory';
@@ -94,7 +94,7 @@ const lesson2: Lesson = {
       kind: 'text',
       title: 'Sept noms, puis on recommence',
       body:
-        "Les touches blanches portent 7 noms : **Do, Ré, Mi, Fa, Sol, La, Si**. Après le Si, on retombe sur Do, un cran plus aigu.\n\nLe **Do central** est le Do le plus proche du milieu de ton clavier. Dans Maestro, c'est notre point de départ (MIDI 60).\n\n**Attention au nom** : Maestro l'écrit **C4** (la norme des musiciens), mais **Live l'affiche C3** dans l'éditeur de notes MIDI (MIDI Note Editor). C'est la même touche, Live compte juste les octaves autrement.",
+        "Les touches blanches portent 7 noms : **Do, Ré, Mi, Fa, Sol, La, Si**. Après le Si, on retombe sur Do, un cran plus aigu.\n\nLe **Do central** est le Do le plus proche du milieu de ton clavier. Dans Maestro, c'est notre point de départ (MIDI 60).\n\nMaestro et Live le nomment pareil : **Do3 (C3)**, dans l'éditeur de notes MIDI (MIDI Note Editor) comme ici. Certains livres et logiciels l'appellent C4, mais ce n'est qu'une question de numérotation des octaves : c'est la même touche.",
     },
     {
       kind: 'play',
