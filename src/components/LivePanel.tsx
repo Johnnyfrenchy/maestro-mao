@@ -10,7 +10,7 @@ const STEPS = [
   "**Installe loopMIDI** (gratuit, de Tobias Erichsen) depuis tobias-erichsen.de, puis lance-le.",
   "Dans loopMIDI, tape le nom `Maestro vers Live` en bas à gauche et clique sur **+** : le câble virtuel est créé. Laisse loopMIDI ouvert (ou coche son démarrage automatique avec Windows).",
   "Ici, choisis ce port dans la liste ci-dessous (Maestro le trouve souvent tout seul).",
-  "Dans Live : **Options > Settings > Link, Tempo & MIDI**. Dans la liste des ports MIDI, sur la ligne **In: Maestro vers Live**, active **Track**.",
+  "Dans Live : **Options > Réglages > Link, Tempo & MIDI** (Settings). Dans la liste des ports MIDI, sur la ligne **In: Maestro vers Live**, active **Track**.",
   "Dans Live, crée une piste MIDI avec un instrument, arme-la (bouton d'enregistrement de la piste) ou mets son Monitor sur **In**. Puis clique sur **Tester** ici : tu dois entendre un accord dans Live.",
 ];
 
@@ -79,7 +79,7 @@ export function SendToLiveButton({ chords, bpm = 100, beatsPerChord = 4, label =
 const OSC_STEPS = [
   "Clique sur **Installer le script** : Maestro copie AbletonOSC (gratuit, open source) dans `Documents/Ableton/User Library/Remote Scripts`.",
   "**Redémarre Live** pour qu'il découvre le script.",
-  "Dans Live : **Options > Settings > Link, Tempo & MIDI**. Dans une case **Control Surface** libre, choisis **AbletonOSC**. Live affiche « AbletonOSC: Listening for OSC on port 11000 ».",
+  "Dans Live : **Options > Réglages > Link, Tempo & MIDI** (Settings). Dans une case **Surface de contrôle** (Control Surface) libre, choisis **AbletonOSC**. Live affiche « AbletonOSC: Listening for OSC on port 11000 ».",
   "Clique sur **Vérifier** : si c'est vert, Maestro peut valider tes exercices directement dans Live.",
 ];
 
@@ -116,7 +116,7 @@ export function LiveVisionPanel() {
         setMsg(`Live répond : ${Math.round(s.tempo)} BPM, ${s.tracks.length} piste(s)${s.playing ? ', lecture en cours' : ''}.`);
       } catch { setMsg('Live répond.'); }
     } else {
-      setMsg("Pas de réponse. Vérifie que Live est ouvert et qu'AbletonOSC est choisi comme Control Surface.");
+      setMsg("Pas de réponse. Vérifie que Live est ouvert et qu'AbletonOSC est choisi comme Surface de contrôle (Control Surface).");
     }
     setBusy(false);
   };

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { ArrowLeft, AudioWaveform, BookCheck, Check, Clock, Flame, Gem, Layers, Play, Piano, RotateCcw, Sparkles, Timer } from 'lucide-preact';
 import { Flashcards } from '../../components/Flashcards';
 import { useAppState } from '../../core/hooks';
-import { RANKS, isDone, nextRank, rankFor } from '../../core/progress';
+import { RANKS, goalsFor, isDone, nextRankOf, nextRankProgress, rankOf } from '../../core/progress';
 import { buildSession, sessionTotalMinutes, streakWithJoker, type SessionItem } from '../../core/session';
 import { totalDue } from '../../core/srs';
 import { updateState } from '../../core/storage';
@@ -27,9 +27,10 @@ export function Home() {
   const [reviewing, setReviewing] = useState(() => takeReviewFlag());
 
   const minutes = state.settings.sessionMinutes;
-  const rank = rankFor(state.xp);
-  const next = nextRank(state.xp);
-  const pct = next ? Math.round(((state.xp - rank.minXp) / (next.minXp - rank.minXp)) * 100) : 100;
+  const rank = rankOf(state);
+  const next = nextRankOf(state);
+  const pct = nextRankProgress(state);
+  const goals = next ? goalsFor(next.id, state) : [];
   const { days, jokerUsed } = streakWithJoker(state.practice);
   const planned = buildSession(minutes);
   const allLessons = CHAPTERS.flatMap((c) => c.lessons);
@@ -105,7 +106,12 @@ export function Home() {
           <span class="home-rank-badge"><Sparkles size={16} /> {rank.name}</span>
           <p class="home-motto">{rank.motto}</p>
           <div class="home-xpbar" role="progressbar" aria-label="Progression vers le rang suivant" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${pct}%` }} /></div>
-          <div class="home-xpline"><Gem size={15} fill="currentColor" /> {next ? `${state.xp} / ${next.minXp} XP vers ${next.name}` : `${state.xp} XP · rang maximal, bravo Maestro`}</div>
+          <div class="home-xpline"><Gem size={15} fill="currentColor" /> {state.xp} XP{next ? ` · vers ${next.name} :` : ' · rang maximal, bravo Maestro'}</div>
+          {next && (
+            <ul class="home-goals">
+              {goals.map((g) => <li key={g.label} class={g.done ? 'done' : ''}>{g.done ? <Check size={14} /> : <span class="goal-dot" />} {g.label}{g.detail && !g.done ? ` (${g.detail})` : ''}</li>)}
+            </ul>
+          )}
           <div class="home-hero-cta">
             {heroBtn}
             {shown.length > 0 && <span class="home-cta-hint"><Clock size={15} /> ≈ {sessionTotalMinutes(shown)} min</span>}
@@ -174,7 +180,7 @@ export function Home() {
       <section class="card">
         <h2>La carte de l'aventure</h2>
         <p class="muted small">Chaque pastille est une leçon. Pleine : faite. Contour : à portée de main. Grisée : plus loin sur la route.</p>
-        <AdventureMap xp={state.xp} completed={state.completed} ranks={RANKS} />
+        <AdventureMap completed={state.completed} ranks={RANKS} />
       </section>
     </div>
   );

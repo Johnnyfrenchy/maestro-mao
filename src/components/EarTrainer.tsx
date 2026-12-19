@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpDown, Check, Hash, Layers, Lock, Music, RotateCcw, S
 import { useAppState, useMidiEvents } from '../core/hooks';
 import { ensureAudio, playNotes, playSequence } from '../core/audio';
 import { addXp, isDone } from '../core/progress';
+import { usePracticeTimer } from '../core/practiceTimer';
 import { scaleById } from '../core/theory';
 import {
   EAR_KINDS, INTERVAL_NAMES, PASS_SCORE, SERIES_LENGTH, bestScore, generateSeries, intervalChoices, isLevelUnlocked, kindMeta, recordSeries, starsFor,
@@ -261,6 +262,7 @@ function Series({ kind, level, onExit, onNext, onReplay }: {
 }
 
 export function EarTrainer() {
+  usePracticeTimer();
   const [run, setRun] = useState<{ kind: EarKind; level: number; n: number } | null>(null);
   if (!run) return <Menu onStart={(kind, level) => { void ensureAudio(); setRun({ kind, level, n: 0 }); }} />;
   return (

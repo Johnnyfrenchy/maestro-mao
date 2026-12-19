@@ -65,6 +65,8 @@ export interface Chapter {
   space: SpaceId;
   title: string;
   subtitle: string;
+  /** S'ouvre quand CE chapitre est fini (au lieu du chapitre précédent de la liste). */
+  opensAfter?: string;
   lessons: Lesson[];
 }
 

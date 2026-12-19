@@ -1,4 +1,5 @@
 // Bac à sable : improviser sans fausse note, avec verrouillage de gamme et accords à une touche.
+import { usePracticeTimer } from '../../core/practiceTimer';
 import { useEffect, useState } from 'preact/hooks';
 import { Dices } from 'lucide-preact';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
@@ -11,6 +12,7 @@ import { chordOnNote, lockNote, type LockMode } from '../../core/sandbox';
 const FLAT_TONICS = new Set([1, 3, 5, 8, 10]);
 
 export function Sandbox() {
+  usePracticeTimer();
   const [tonic, setTonic] = useState(0);
   const [scaleId, setScaleId] = useState('minor');
   const [lock, setLock] = useState<LockMode>('off');

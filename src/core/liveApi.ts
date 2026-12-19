@@ -112,3 +112,19 @@ export async function evaluate(check: LiveCheck): Promise<[boolean, string]> {
     }
   }
 }
+
+/** Tempo actuel de Live, ou null si Live ne répond pas. */
+export async function getTempo(): Promise<number | null> {
+  try {
+    const [t] = await query('/live/song/get/tempo');
+    const n = Number(t);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch { return null; }
+}
+
+/** Règle le tempo de Live. AbletonOSC ne répond pas toujours à un « set » : on relit le tempo pour confirmer. */
+export async function setTempo(bpm: number): Promise<number | null> {
+  const v = Math.max(20, Math.min(300, Math.round(bpm)));
+  try { await query('/live/song/set/tempo', v); } catch { /* pas de réponse attendue */ }
+  return getTempo();
+}

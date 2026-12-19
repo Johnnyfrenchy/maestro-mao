@@ -1,5 +1,5 @@
 // Chapitre 3 du clavier : couleurs, modes et langage épique.
-// Notes en MIDI (C4 = 60). Théorie relative : on pense en formules et en degrés.
+// Notes en MIDI (C3 = 60). Théorie relative : on pense en formules et en degrés.
 import type { Chapter, Groove, GrooveNote, Lesson, Step } from '../types';
 import { chordNotes, diatonicTriad, scaleNotes } from '../../core/theory';
 
@@ -386,7 +386,7 @@ const lesson6: Lesson = {
       kind: 'text',
       title: 'À toi de composer',
       body:
-        "Défi créatif : enregistre ta boucle de 8 mesures dans Ableton. Ajoute un ostinato de cordes en croches sur la partie A, des accords tenus sur la B. Remplace un accord par un **sus4** ou un **add9**. Tu viens de composer un morceau épique.",
+        "Défi créatif : enregistre ta boucle de 8 mesures dans Live. Ajoute un ostinato de cordes en croches sur la partie A, des accords tenus sur la B. Remplace un accord par un **sus4** ou un **add9**. Tu viens de composer un morceau épique.",
     },
   ],
 };

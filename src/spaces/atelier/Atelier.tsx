@@ -7,6 +7,8 @@ import { MODES, STYLES, TONIC_NAMES, usesFlats, chordsToText, generateMelody, ge
 import type { Fn, ModeId, NoteEvent, TrackId } from '../../core/compose';
 import { live, notesToMessages } from '../../core/live';
 import { useLiveLink } from '../../core/hooks';
+import { usePracticeTimer } from '../../core/practiceTimer';
+import * as liveApi from '../../core/liveApi';
 import { saveFile, openSavedFolder } from '../../core/files';
 import { startPreview, stopPreview, updatePreview, setLive } from './preview';
 import './atelier.css';
@@ -19,6 +21,7 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 export function Composer() {
+  usePracticeTimer();
   // Style présélectionné depuis une mission (sessionStorage, lu une seule fois).
   const [initial] = useState(() => {
     const pre = takePreselectedStyle();
@@ -41,6 +44,30 @@ export function Composer() {
   const [note, setNote] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const link = useLiveLink();
+  const [liveTempo, setLiveTempo] = useState<number | null>(null);
+  const [tempoMsg, setTempoMsg] = useState<string | null>(null);
+  // Live est-il joignable par OSC (AbletonOSC) ? On sonde au montage puis toutes les 5 s.
+  useEffect(() => {
+    if (!liveApi.oscAvailable()) return;
+    let alive = true;
+    const probe = () => liveApi.getTempo().then((t) => { if (alive) setLiveTempo(t); });
+    probe();
+    const id = window.setInterval(probe, 5000);
+    return () => { alive = false; window.clearInterval(id); };
+  }, []);
+  const takeLiveTempo = async () => {
+    const t = await liveApi.getTempo();
+    setLiveTempo(t);
+    if (t === null) { setTempoMsg('Live ne répond plus.'); return; }
+    const v = Math.max(60, Math.min(160, Math.round(t)));
+    setBpm(v);
+    setTempoMsg(v !== Math.round(t) ? `Live est à ${Math.round(t)} bpm, l'Atelier va de 60 à 160 : réglé sur ${v}.` : `Tempo réglé sur ${v} bpm, comme Live.`);
+  };
+  const sendTempoToLive = async () => {
+    const t = await liveApi.setTempo(bpm);
+    setLiveTempo(t);
+    setTempoMsg(t === null ? 'Live ne répond plus.' : t === bpm ? `Live est maintenant à ${bpm} bpm.` : `Envoyé, mais Live affiche ${Math.round(t)} bpm.`);
+  };
 
   const prog = useMemo(() => (romans.length ? makeProgression(romans, tonic, mode) : null), [romans, tonic, mode]);
   const melody = useMemo(() => (prog && melodySeed !== null ? generateMelody(prog, style, melodySeed) : []), [prog, style, melodySeed]);
@@ -142,6 +169,17 @@ export function Composer() {
             <div class="row chips-atelier" style={{ gap: 6, marginTop: 4 }}>
               {([4, 8] as const).map((n) => <button key={n} class={`chip ${bars === n ? 'selected' : ''}`} onClick={() => chooseBars(n)}>{n}</button>)}
             </div>
+          </div>
+          <div class="small muted" style={{ display: 'grid', gap: 6 }}>Tempo de Live
+            {liveTempo !== null ? (
+              <div class="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                <button class="btn" onClick={takeLiveTempo}><AudioWaveform size={16} /> Prendre le tempo de Live ({Math.round(liveTempo)})</button>
+                <button class="btn" onClick={sendTempoToLive}><AudioWaveform size={16} /> Envoyer ce tempo à Live</button>
+              </div>
+            ) : (
+              <span>{liveApi.oscAvailable() ? 'Live n\'est pas détecté. Ouvre Live et active AbletonOSC (Réglages) pour synchroniser le tempo.' : 'Disponible dans le logiciel installé, avec Live ouvert.'}</span>
+            )}
+            {tempoMsg && <span role="status">{tempoMsg}</span>}
           </div>
           <button class="btn btn-atelier btn-lg gen" onClick={() => generate()}><Dices size={22} /> {romans.length ? 'Générer à nouveau' : 'Générer'}</button>
         </div>

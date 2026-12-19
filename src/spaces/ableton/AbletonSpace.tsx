@@ -24,9 +24,10 @@ function Path() {
   chapters.forEach((ch, ci) => {
     let found = false;
     ch.lessons.forEach((l, i) => {
-      const prevOk = i > 0 ? isDone(ch.lessons[i - 1].id) : ci === 0 || chapters[ci - 1].lessons.every((x) => isDone(x.id));
+      const gate = ch.opensAfter ? chapters.find((c) => c.id === ch.opensAfter) : chapters[ci - 1];
+      const prevOk = i > 0 ? isDone(ch.lessons[i - 1].id) : ci === 0 || !gate || gate.lessons.every((x) => isDone(x.id));
       const missing = (l.requires ?? []).filter((r) => !isDone(r));
-      if (!prevOk) reasons.set(l.id, i > 0 ? 'Termine la leçon précédente pour l\'ouvrir.' : 'Termine le chapitre précédent pour ouvrir celui-ci.');
+      if (!prevOk) reasons.set(l.id, i > 0 ? 'Termine la leçon précédente pour l\'ouvrir.' : (gate && ch.opensAfter ? `Termine « ${gate.title} » pour ouvrir ce chapitre.` : 'Termine le chapitre précédent pour ouvrir celui-ci.'));
       else if (missing.length) reasons.set(l.id, `D'abord au clavier : « ${findLesson(missing[0])?.lesson.title ?? missing[0]} ».`);
       if (prevOk && !missing.length) {
         unlockedIds.add(l.id);

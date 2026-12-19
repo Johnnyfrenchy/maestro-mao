@@ -1,6 +1,6 @@
 // Moteur audio : piano échantillonné (Salamander Grand Piano, CC-BY 3.0) via Tone.js.
 import * as Tone from 'tone';
-import { midiToName } from './theory';
+import { midiToToneName } from './theory';
 
 let sampler: Tone.Sampler | null = null;
 let loading: Promise<void> | null = null;
@@ -80,12 +80,12 @@ export function outputLatency(): number {
 // Notes jouées en direct : Tone.immediate() (et pas Tone.now(), qui ajoute 100 ms d'anticipation).
 export function noteOn(midi: number, velocity = 90) {
   if (!sampler?.loaded) return;
-  sampler.triggerAttack(midiToName(midi), Tone.immediate(), vel(velocity));
+  sampler.triggerAttack(midiToToneName(midi), Tone.immediate(), vel(velocity));
 }
 
 export function noteOff(midi: number) {
   if (!sampler?.loaded) return;
-  sampler.triggerRelease(midiToName(midi), Tone.immediate());
+  sampler.triggerRelease(midiToToneName(midi), Tone.immediate());
 }
 
 /** Joue des notes ensemble (accord) ou en arpège (`spread` en secondes entre chaque note). */
@@ -93,14 +93,14 @@ export async function playNotes(midis: number[], opts: { duration?: number; spre
   await ensureAudio();
   const { duration = 1.2, spread = 0, velocity = 85 } = opts;
   const t0 = Tone.now() + 0.05;
-  midis.forEach((m, i) => sampler!.triggerAttackRelease(midiToName(m), duration, t0 + i * spread, vel(velocity)));
+  midis.forEach((m, i) => sampler!.triggerAttackRelease(midiToToneName(m), duration, t0 + i * spread, vel(velocity)));
 }
 
 /** Joue une suite d'accords (progression), chacun pendant `beat` secondes. */
 export async function playSequence(chords: number[][], beat = 1.0) {
   await ensureAudio();
   const t0 = Tone.now() + 0.05;
-  chords.forEach((notes, i) => notes.forEach((m) => sampler!.triggerAttackRelease(midiToName(m), beat * 0.95, t0 + i * beat, vel(80))));
+  chords.forEach((notes, i) => notes.forEach((m) => sampler!.triggerAttackRelease(midiToToneName(m), beat * 0.95, t0 + i * beat, vel(80))));
 }
 
 /** Accès au piano échantillonné pour les moteurs qui programment leurs propres notes (Atelier). */

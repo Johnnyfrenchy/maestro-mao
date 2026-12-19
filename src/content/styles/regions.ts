@@ -1,5 +1,5 @@
 // V4 « Terres lointaines » : six régions de STYLE. Pour chaque genre, Loïc décrypte comment ça marche, puis le recrée dans Live.
-// Notes en MIDI (C4 = 60). Tous les exemples musicaux sont ORIGINAUX : on décrit des caractéristiques de genre,
+// Notes en MIDI (C3 = 60). Tous les exemples musicaux sont ORIGINAUX : on décrit des caractéristiques de genre,
 // jamais les accords ou le tempo exacts d'un morceau réel (« dans l'esprit de… »).
 import type { Chapter, Groove, GrooveNote, Lesson, Step } from '../types';
 import { chordNotes, diatonicTriad } from '../../core/theory';
@@ -82,16 +82,16 @@ const epic3 = L('st-epic-03', 'Rythme et production : ostinato, taiko, riser', '
   text('Les couches à empiler',
     "Un trailer, c'est comme un gâteau : **ostinato** (cordes ou synthé pulsé), **accords tenus** (cordes, cuivres), **percussions graves** (grosse caisse + taiko), **riser** (bruit qui monte) et **hit** (impact + réverbération). Tu les ajoutes une à une."),
   groove("Joue l'**ossature de l'ostinato** : deux fois la fondamentale, la quinte, retour. Une note par temps (Ré, Si♭, Fa, Do).", epicGroove),
-  action("Ouvre un nouveau Set, règle le tempo sur **90 bpm**. Crée une piste MIDI et charge **Orchestral Strings** (cherche « Strings » dans le navigateur, section Instruments). Si le pack manque, **Wavetable** avec un son de nappe fait l'affaire.",
-    "Les packs Orchestral de la Suite se trouvent dans Packs ou Instruments. Wavetable : choisis un preset « Pad » ou « Strings »."),
+  action("Ouvre un nouveau Set, règle le tempo sur **90 bpm**. Crée une piste MIDI et charge **Orchestral Strings** (tape « strings » dans la barre de recherche du **navigateur**, Browser). Si le pack n'est pas installé, **Wavetable** avec un son de nappe fait l'affaire.",
+    "Les packs Orchestral de la Suite se trouvent dans la section Packs du navigateur. Wavetable est dans la catégorie Instruments : choisis un preset de nappe (« Pad ») ou de cordes."),
   action("Écris dans un clip de 4 mesures **Rém – Si♭ – Fa – Do** en accords tenus (1 mesure chacun). Active la **boucle** du clip.", "Une note longue = une barre étirée sur toute la mesure.", 'Ctrl+L'),
-  action("Nouvelle piste : le même instrument en registre grave, ostinato en **croches** sur la fondamentale de chaque accord. Raccourcis les notes (80 %) pour que ça pulse.",
-    "Sélectionne toutes les notes, utilise le champ Longueur du clip ou raccourcis-les à la souris.", 'Ctrl+A'),
-  action("Percussions : **Drum Rack**, une grosse caisse **sur chaque temps**, plus un coup grave à la mesure 1 de chaque 4. Ajoute une **Reverb** de grande salle en retour (Return) pour les impacts.",
-    "Ctrl+Alt+T crée une piste retour ; glisse Reverb dessus."),
-  action("**Riser** : charge **Wavetable**, une note tenue 4 mesures. Ajoute **Auto Filter** (passe-bas) et automatise le **Frequency** pour ouvrir le filtre sur les 4 dernières mesures. Ajoute aussi une montée de volume.",
-    "Touche A pour afficher l'automation dans la vue Arrangement, ou dessine en vue Session via l'enveloppe du clip."),
-  quiz('Quel device sert à faire **monter** un bruit sur 4 mesures ?', ['Auto Filter automatisé', 'Un EQ en bypass', 'Un limiteur'], 0,
+  action("Nouvelle piste : le même instrument en registre grave, ostinato en **croches** sur la fondamentale de chaque accord. Raccourcis les notes (environ 80 % de la croche) pour que ça pulse.",
+    "Sélectionne toutes les notes dans l'éditeur de notes MIDI (MIDI Note Editor), puis tire la fin de l'une d'elles : toutes suivent.", 'Ctrl+A'),
+  action("Percussions : **Rack de batterie** (Drum Rack), une grosse caisse **sur chaque temps**, plus un coup grave à la mesure 1 de chaque 4. Ajoute une **Reverb** de grande salle sur une piste de retour (Return) pour les impacts.",
+    "Ctrl+Alt+T crée une piste de retour ; glisse Reverb dessus, puis règle les départs (Sends) des autres pistes."),
+  action("**Riser** : charge **Wavetable**, une note tenue 4 mesures. Ajoute **Auto Filter** (passe-bas) et automatise **Freq** (la fréquence de coupure) pour ouvrir le filtre sur les 4 dernières mesures. Ajoute aussi une montée de volume.",
+    "Dans l'écran Arrangement (Arrangement View), la touche A active le mode d'automation (Automation Mode). Dans l'écran Session, tu peux aussi dessiner une enveloppe dans la fenêtre Clip (onglet Envelopes)."),
+  quiz('Quel périphérique sert à faire **monter** un bruit sur 4 mesures ?', ['Auto Filter automatisé', 'Un EQ en bypass', 'Un limiteur'], 0,
     "L'automation de la fréquence du filtre, souvent avec du bruit, est la base d'un riser. Un limiteur ne fait que plafonner le niveau."),
 ]);
 
@@ -101,10 +101,10 @@ const epic4 = L('st-epic-04', 'Mission : une boucle épique de 8 mesures', 'Recr
   action("Dans Maestro, ouvre l'**Atelier**, style **Épique / trailer**, tonique Ré, mode mineur. Génère une progression de 4 mesures, passe à 8, verrouille celles qui te plaisent, puis exporte-la ou note-la.",
     "L'Atelier te sert de brouillon : il propose des idées, tu gardes ce qui te parle."),
   action("Dans Live, tempo **90**, piste cordes : pose **i – VI – III – VII** puis recommence (8 mesures). Choisis un **renversement** pour chaque accord pour que la main bouge peu.", undefined, 'Ctrl+D'),
-  action("Ajoute l'**ostinato** de croches en registre grave. Fais varier la vélocité (temps forts plus forts) pour qu'il respire."),
-  action("Ajoute le **Drum Rack** : grosse caisse sur les temps à partir de la mesure 3, et un gros coup à chaque début de 4 mesures."),
+  action("Ajoute l'**ostinato** de croches en registre grave. Fais varier la dynamique (vélocité, temps forts plus forts) pour qu'il respire."),
+  action("Ajoute le **Rack de batterie** : grosse caisse sur les temps à partir de la mesure 3, et un gros coup à chaque début de 4 mesures."),
   action("Mesures 7 et 8 : **riser** + montée de volume des cordes. À la mesure 8 : un petit silence d'une croche avant de reboucler, pour que le retour sur la mesure 1 fasse « boum »."),
-  action("Place des **locators** : un au début, un à la mesure 5 (« acte 2 »), un à la mesure 8 (« montée »). Nomme-les.", "Clic droit sur la barre de repères, Ajouter un locator, puis renomme."),
+  action("Place des **repères** (locators) : un au début, un à la mesure 5 (« acte 2 »), un à la mesure 8 (« montée »). Nomme-les.", "Dans l'écran Arrangement, clic droit sur la zone de scrub (la règle du haut), Ajouter Repère, puis renomme-le."),
   text('Écoute critique',
     "Fais boucler. Est-ce qu'on **sent** une montée ? Si non : retire une couche au début, ajoute-la en milieu de boucle. Le contraste est ton meilleur outil."),
 ]);
@@ -142,18 +142,18 @@ const orch2 = L('st-orchelectro-02', 'Arpèges et mélodies de cordes', 'La mine
 const orchGroove = mk('st-orch-pulse', 120, 'Pulse de basse sur Lam – Fa – Do – Sol',
   [[45, 45, 52, 45], [41, 41, 48, 41], [48, 48, 55, 48], [43, 43, 50, 43]]);
 
-const orch3 = L('st-orchelectro-03', 'Rythme et production : arpèges et filtres', 'Arpeggiator, Drum Rack, Auto Filter, et cordes en nappe.', 12, 55, [
+const orch3 = L('st-orchelectro-03', 'Rythme et production : arpèges et filtres', 'Arpeggiator, Rack de batterie, Auto Filter, et cordes en nappe.', 12, 55, [
   groove('Joue la **basse en pulse** : fondamentale, fondamentale, quinte, fondamentale. 120 bpm, une note par temps.', orchGroove),
   action("Tempo **120 bpm**. Piste MIDI avec **Wavetable** (preset piano électrique ou pluck doux), sur laquelle tu poses **un seul accord Lam** tenu pendant une mesure.",
     "Tu peux aussi utiliser **Operator** pour un son cristallin."),
-  action("Ajoute l'**Arpeggiator** avant l'instrument. Réglages de départ : **Style Up**, **Rate 1/16**, **Gate** autour de 60 %, **Distance/Steps** à 2 octaves.",
-    "Le tableau de Live s'ouvre en cliquant sur le device. Joue avec Gate pour passer de staccato à legato."),
+  action("Ajoute l'**Arpeggiator** (un effet MIDI, à placer avant l'instrument). Réglages de départ : **Style Up**, **Rate 1/16**, **Gate** autour de 60 %, **Distance** à +12 st et **Steps** à 2 (le motif monte sur 2 octaves).",
+    "Gate règle la longueur des notes en pourcentage du Rate : sous 100 % c'est staccato, au-dessus les notes se chevauchent (legato)."),
   action("Écris ensuite les 4 accords **Lam – Fa – Do – Sol** : l'Arpeggiator les arpège tout seul. Écoute : voilà le motif orchestral-électro.", undefined, 'Ctrl+L'),
   action("Piste cordes : **Orchestral Strings** (ou nappe Wavetable) en notes tenues, une mesure par accord, avec la mélodie de ta leçon précédente en dessus. Ajoute de la **Reverb**.",
-    "Ajoute un peu d'attaque lente (Attack 100 ms) pour un effet d'archet."),
-  action("**Drum Rack** : kick sur chaque temps (volume bas), clap sur 2 et 4, charleston en croches. Ajoute **Auto Filter** (passe-haut) sur le groupe de percussions pour l'ouvrir lors de l'entrée du beat.",
+    "Si l'instrument a un réglage Attack, un peu d'attaque lente (100 ms environ) donne un effet d'archet."),
+  action("**Rack de batterie** : kick sur chaque temps (volume bas), clap sur 2 et 4, charleston en croches. Ajoute **Auto Filter** (passe-haut) sur la piste de percussions pour l'ouvrir lors de l'entrée du beat.",
     "Un passe-haut qui monte puis redescend, c'est le signe d'une transition d'intro."),
-  action("**Side-chain léger** : sur la piste cordes, ajoute **Compressor**, active Sidechain, Audio From = kick. Seuil juste assez bas pour que les cordes respirent un peu à chaque coup.",
+  action("**Side-chain léger** : sur la piste cordes, ajoute **Compressor**, déploie sa section Sidechain (bouton dans la barre de titre), active **Sidechain** et choisis la piste du kick dans **Audio From**. Seuil juste assez bas pour que les cordes respirent un peu à chaque coup.",
     "Pas besoin d'un effet pompé : ici c'est subtil, genre 1 à 2 dB de réduction."),
   quiz('Quel réglage de l\'Arpeggiator donne l\'effet « double croche » ?', ['Rate 1/16', 'Rate 1/4', 'Rate 1/1'], 0, '1/16 = une double croche en 4/4. 1/4 serait une noire, 1/1 une ronde.'),
 ]);
@@ -166,7 +166,7 @@ const orch4 = L('st-orchelectro-04', 'Mission : une boucle électro orchestrale'
   action("Écris une **mélodie de cordes** lente (notes longues, quelques répétitions). Fais-la entrer à la mesure 3 et pas avant."),
   action("Basse : **pulse** de ton groove sur chaque temps. Active le **side-chain** du kick si elle étouffe le reste."),
   action("Beat : mesures 1 à 4, **kick doux** + charleston. Mesures 5 à 8, ajoute clap + percussions, ouvre le **Auto Filter** sur les cordes."),
-  action("Locators : « intro » (m. 1), « beat » (m. 3), « drop » (m. 5). Écoute la boucle en entier, puis une seconde fois en coupant le kick pour voir ce que les cordes racontent seules."),
+  action("Repères (locators) : « intro » (m. 1), « beat » (m. 3), « drop » (m. 5). Écoute la boucle en entier, puis une seconde fois en coupant le kick pour voir ce que les cordes racontent seules."),
 ]);
 
 // ───────────────────────── 3. Électro et house (La mineur / dorien)
@@ -208,17 +208,17 @@ const house2 = L('st-house-02', 'Harmonie house : m7, stabs et ii – V – I', 
     "Joue **Lam7** en **croches sur les contretemps seulement** (les « et »), tiens 0,3 temps. C'est un **stab**. Tu viens de refaire le motif central de la house."),
 ]);
 
-const house3 = L('st-house-03', 'Rythme et production : kick, stabs, side-chain', 'Drum Rack, basse, stabs et pompage maîtrisé.', 14, 60, [
+const house3 = L('st-house-03', 'Rythme et production : kick, stabs, side-chain', 'Rack de batterie, basse, stabs et pompage maîtrisé.', 14, 60, [
   groove('Joue les **stabs sur les contretemps** (le « et » de chaque temps), 124 bpm. Lam7 puis Rém7 : on tape la fondamentale (avec la tierce en fin de phrase).', houseGroove),
-  action("Tempo **124 bpm**. **Drum Rack** : kick sur **chaque temps**, clap sur 2 et 4, charleston ouvert sur chaque contretemps, charleston fermé en doubles croches doux.",
+  action("Tempo **124 bpm**. **Rack de batterie** (Drum Rack) : kick sur **chaque temps**, clap sur 2 et 4, charleston ouvert sur chaque contretemps, charleston fermé en doubles croches doux.",
     "Dans un clip de 1 mesure, 4 kicks aux positions 1, 2, 3, 4 ; hats ouverts sur 1.5, 2.5, 3.5…"),
-  action("**Basse** : **Operator** ou **Wavetable** avec un son mono (Voices 1). Joue la fondamentale sur le « et » du temps 1, un octave au-dessus à la fin, etc. Un peu de **Saturator** pour la chaleur.",
-    "Dans Operator, choisis une onde Saw ou Square ; passe le device en mono."),
+  action("**Basse** : **Operator** ou **Wavetable** en mode mono (pour **Operator**, mets Voices à 1). Joue la fondamentale sur le « et » du temps 1, une octave au-dessus à la fin, etc. Un peu de **Saturator** pour la chaleur.",
+    "Dans Operator, choisis une onde Saw ou Square ; dans Wavetable, active le mode Mono."),
   action("**Stabs** : nouvelle piste **Wavetable**, accords **Lam7 – Rém7** joués en notes très courtes sur les contretemps. Ajoute une **Reverb** courte et un **Echo** synchronisé (1/8 pointée).",
     "Les notes de 1/16 donnent un côté court et percutant."),
-  action("**Side-chain** : sur la piste de basse et celle des stabs, ajoute **Compressor**, active **Sidechain** (flèche en haut du device), **Audio From = piste Drum Rack**, source = kick. Seuil bas, ratio fort, Release court. Écoute le pompage.",
-    "Pour que le side-chain ne réagisse qu'au kick, mets le kick sur sa propre piste ou règle le Sidechain EQ du Compressor."),
-  action("**Auto Filter** sur les stabs : passe-bas, automatise la **Frequency** pour ouvrir le son sur 8 mesures. C'est le geste « DJ » classique."),
+  action("**Side-chain** : sur la piste de basse et celle des stabs, ajoute **Compressor**, déploie sa section Sidechain (bouton dans la barre de titre), active **Sidechain** et choisis la piste du Rack de batterie dans **Audio From**. Seuil bas, Ratio fort, Release court. Écoute le pompage.",
+    "Pour que le side-chain ne réagisse qu'au kick, mets le kick sur sa propre piste ou active l'égaliseur de sidechain du Compressor pour ne garder que les graves."),
+  action("**Auto Filter** sur les stabs : passe-bas, automatise **Freq** pour ouvrir le son sur 8 mesures. C'est le geste « DJ » classique."),
   quiz('Pourquoi un **side-chain** sur la basse ?', ['Pour que le kick passe sans être étouffé', 'Pour monter le tempo', 'Pour transposer la basse'], 0, 'Kick et basse occupent les mêmes graves. Le side-chain baisse la basse un instant à chaque coup de kick.'),
   link('Sidechain Compression (Ableton)', 'https://www.ableton.com/en/blog/sidechain-compression-part-1/', "Un article de la chaîne Ableton qui explique le principe : le signal du kick commande un compresseur sur un autre son."),
 ]);
@@ -231,7 +231,7 @@ const house4 = L('st-house-04', 'Mission : une boucle house de 8 mesures', 'Kick
   action("Ajoute la **basse** : joue-la en octave, sur les « et ». Laisse des silences, c'est eux qui font groover."),
   action("Ajoute les **stabs** (Lam7 – Rém7 sur 4 mesures, ×2). Active le **side-chain** du kick sur la basse et les stabs."),
   action("Mesures 7 à 8 : **Auto Filter** passe-haut sur le tout (ou enlève kick et basse sur la dernière mesure) pour créer un petit « build » avant la reprise."),
-  action("Place des **locators** : « intro » (m. 1), « groove » (m. 3), « build » (m. 7). Exporte un extrait si tu veux le réécouter ailleurs."),
+  action("Place des **repères** (locators) : « intro » (m. 1), « groove » (m. 3), « build » (m. 7). Exporte un extrait si tu veux le réécouter ailleurs (Exporter Audio/Vidéo, Ctrl+Shift+R)."),
 ]);
 
 // ───────────────────────── 4. Glitch-hop et électro-funk (Ré dorien)
@@ -269,29 +269,29 @@ const glitch2 = L('st-glitch-02', 'Harmonie funky : dorien, m7 et 7', 'Rém7 –
     "Joue ton riff **en doubles croches**, puis laisse un grand silence, puis recommence. Les silences sont le secret du glitch-hop."),
 ]);
 
-const glitch3 = L('st-glitch-03', 'Rythme et production : swing, wobble, bégaiements', 'Groove Pool, basse modulée, Beat Repeat.', 14, 60, [
+const glitch3 = L('st-glitch-03', 'Rythme et production : swing, wobble, bégaiements', 'Pool de grooves, basse modulée, Beat Repeat.', 14, 60, [
   groove('Joue la **basse funky** : deux Ré, un La (quinte), un Fa. Ensuite Sol, Sol, Ré, Fa. 100 bpm.', glitchGroove),
-  action("Tempo **100 bpm**. **Drum Rack** : kick, caisse claire sur 2 et 4, charleston. Programme des **kicks décalés** (par ex. sur le « et » du temps 2).",
-    "Les notes fantômes se programment avec une vélocité très basse."),
-  action("Applique un **Groove** : ouvre le Groove Pool (icône en bas), glisse un groove « Swing » ou « MPC » sur le clip de batterie, règle Groove sur ~40 %.",
-    "Le Groove Pool est dans le navigateur, section Grooves."),
-  action("**Basse wobble** : **Wavetable** (ou **Operator**), son de basse mono. Ajoute **Auto Filter**, passe-bas, active le **LFO** (Amount élevé, Rate synchronisé en 1/8). Automatise Rate sur 4 mesures.",
-    "Dans Auto Filter, le LFO est intégré : choisis Rate synchronisé en notes."),
-  action("**Bégaiement** : sur la piste mélodique, ajoute **Beat Repeat** (Interval 1/8, Gate 1/16), et déclenche-le sur la dernière mesure d'une phrase.",
-    "Beat Repeat est dans Audio Effects. Il se déclenche avec le paramètre Chance, automatisé."),
-  action("**Sample découpé** : glisse un sample (ou enregistre ton piano) dans **Simpler**, mode **Slice**. Rejoue les tranches dans un autre ordre.", "Simpler → Slice → par transitoires."),
-  quiz('Que fait **Beat Repeat** ?', ['Répète un petit morceau du signal en bégayant', 'Ajoute de la réverbération', 'Accélère le tempo'], 0, 'Il capture un fragment et le rejoue en boucle sur la division choisie : parfait pour les effets glitch.'),
+  action("Tempo **100 bpm**. **Rack de batterie** (Drum Rack) : kick, caisse claire sur 2 et 4, charleston. Programme des **kicks décalés** (par ex. sur le « et » du temps 2).",
+    "Les notes fantômes se programment avec une dynamique (vélocité) très basse."),
+  action("Applique un **Groove** : cherche un fichier de groove (« Swing » ou « MPC ») dans la catégorie Grooves du navigateur, glisse-le sur le clip de batterie, puis ouvre le **pool de grooves** (Groove Pool) et règle **Timing** vers 40 %.",
+    "Les fichiers de groove sont dans la catégorie Grooves du navigateur. Le pool de grooves est une vue à part : Ctrl+Alt+6, ou le menu de configuration du navigateur. Timing dit à quel point le groove déplace les notes."),
+  action("**Basse wobble** : **Wavetable** (ou **Operator**), son de basse mono. Ajoute **Auto Filter**, passe-bas, règle le **LFO** (**LFO Amt** élevé, **Rate** synchronisé en 1/8). Automatise Rate sur 4 mesures.",
+    "Dans Auto Filter, le LFO est intégré, sous l'afficheur : passe le Rate en divisions rythmiques synchronisées au tempo."),
+  action("**Bégaiement** : sur la piste mélodique, ajoute **Beat Repeat** (Interval 1 Bar, Grid 1/16, Gate 4/16), et déclenche-le sur la dernière mesure d'une phrase.",
+    "Beat Repeat est dans la catégorie Effets audio du navigateur. Automatise **Chance** (0 % puis 100 % sur la dernière mesure), ou clique sur le bouton Repeat pour un bégaiement immédiat."),
+  action("**Sample découpé** : glisse un sample (ou enregistre ton piano) dans **Simpler**, mode **Slice** (tranches). Rejoue les tranches dans un autre ordre.", "Dans Simpler, choisis le mode Slice, puis Slice By = Transient pour couper sur les attaques."),
+  quiz('Que fait **Beat Repeat** ?', ['Répète un petit morceau du signal en bégayant', 'Ajoute de la réverbération', 'Accélère le tempo'], 0, 'Il capture une tranche du signal et la répète sur la grille choisie : parfait pour les effets glitch.'),
 ]);
 
 const glitch4 = L('st-glitch-04', 'Mission : une boucle glitch-hop de 8 mesures', 'Beat swingué, basse qui parle, bégaiement final.', 18, 70, [
   text('Le cahier des charges',
     "**8 mesures**, **100 bpm**, **Ré dorien**. Un beat avec swing, une basse funky qui bouge, un riff de synthé, et un **bégaiement** à la mesure 8 pour relancer."),
   action("Atelier de Maestro, style **Glitch-hop / électro-funk**, tonique Ré, mode dorien. Génère 8 mesures : repère le motif de basse et de coups d'accords, tu vas les réinterpréter.", "N'hésite pas à changer de seed jusqu'à trouver un rythme qui te plaît."),
-  action("Construis le **beat** avec swing (groove ~40 %), puis la **basse** en suivant ton groove entraîné."),
+  action("Construis le **beat** avec swing (Timing du groove vers 40 %), puis la **basse** en suivant ton groove entraîné."),
   action("Ajoute les **accords** en coups courts (Rém7 – Sol7) sur des positions syncopées. Ensuite, un **riff** de 4 notes en synthé lead."),
-  action("Active le **LFO** (wobble) sur la basse pour les mesures 5 à 8. Observe comme la même basse devient une autre histoire."),
+  action("Règle le **LFO** (wobble) de l'Auto Filter sur la basse pour les mesures 5 à 8. Observe comme la même basse devient une autre histoire."),
   action("Mesure 8 : **Beat Repeat** sur le synthé ou sur la batterie, avec une petite montée de bruit. Ça lance la boucle suivante."),
-  action("Locators : « beat » (m. 1), « wobble » (m. 5), « fill » (m. 8)."),
+  action("Repères (locators) : « beat » (m. 1), « wobble » (m. 5), « fill » (m. 8)."),
 ]);
 
 // ───────────────────────── 5. Jazz fusion (Do majeur / ii–V–I)
@@ -330,13 +330,13 @@ const jazz2 = L('st-jazz-02', 'Harmonie jazz : ii – V – I et notes guides', 
 
 const jazz3 = L('st-jazz-03', 'Rythme et production : walking bass et comping', 'Basse qui marche, Rhodes qui respire, batterie vivante.', 14, 60, [
   groove('Joue la **walking bass** : Ré Fa La Do, puis Sol Si Ré Fa, Do Mi Sol Si, La Do Mi Sol. 100 bpm, une noire par temps.', jazzGroove),
-  action("Tempo **100 bpm**. Piste **Electric** (piano électrique de Live Suite) ou **Operator** avec un son de Rhodes. Joue **Rém7 – Sol7 – Domaj7 – Lam7**, une mesure chacun, en **comping** : des accords courts et syncopés (temps 1, « et » du 2, 4).",
-    "Cherche « Electric » ou « Rhodes » dans le navigateur. Operator : choisis le preset « Electric Piano »."),
+  action("Tempo **100 bpm**. Piste **Electric** (l'instrument de piano électrique de Live) ou **Operator** avec un son de Rhodes. Joue **Rém7 – Sol7 – Domaj7 – Lam7**, une mesure chacun, en **comping** : des accords courts et syncopés (temps 1, « et » du 2, 4).",
+    "Dans le navigateur, Electric est dans la catégorie Instruments. Pour Operator, cherche un preset de piano électrique."),
   action("**Basse** : piste avec un son de basse électrique (ou **Operator** en onde douce). Reproduis ta walking bass, sans accentuer, avec une vélocité douce.",
-    "Dans le Piano Roll, ajuste les vélocités pour qu'elles ne soient pas toutes identiques."),
-  action("**Batterie** : **Drum Rack** (kit acoustique du Core Library), ride sur les noires, charleston au pied sur 2 et 4, kick discret. Applique un **Groove** (swing léger).", "Teste les grooves « Swing 8th » ou « Hip-hop Boom Bap » dans le Groove Pool."),
-  action("**Chord** (MIDI Effect) : mets-le avant ton instrument et ajoute **+4**, **+7**, **+11** pour jouer des maj7 avec une seule note. C'est un raccourci, mais teste aussi de les jouer à la main.", "Chord est dans MIDI Effects."),
-  action("Ajoute un peu de **Reverb** et de **Chorus-Ensemble** sur le Rhodes pour le chaleur."),
+    "Dans l'éditeur de notes MIDI (MIDI Note Editor), ajuste la dynamique (vélocité) pour qu'elle ne soit pas identique sur toutes les notes."),
+  action("**Batterie** : **Rack de batterie** (Drum Rack, un kit acoustique de la bibliothèque de base), ride sur les noires, charleston au pied sur 2 et 4, kick discret. Applique un **groove** (swing léger).", "Cherche les fichiers de groove dans la catégorie Grooves du navigateur, puis règle-les dans le pool de grooves (Ctrl+Alt+6)."),
+  action("**Chord** (effet MIDI) : mets-le avant ton instrument et règle des décalages de **+4**, **+7**, **+11** demi-tons pour jouer des maj7 avec une seule note. C'est un raccourci, mais teste aussi de les jouer à la main.", "Chord est dans la catégorie Effets MIDI du navigateur."),
+  action("Ajoute un peu de **Reverb** et de **Chorus-Ensemble** sur le Rhodes pour la chaleur."),
   quiz('Quel est l\'intérêt du **comping** syncopé ?', ["Laisser de l'espace pour la mélodie", 'Jouer plus fort', 'Éviter les septièmes'], 0, 'Des accords courts et décalés laissent respirer la mélodie et la basse.'),
 ]);
 
@@ -348,7 +348,7 @@ const jazz4 = L('st-jazz-04', 'Mission : une boucle jazz fusion de 8 mesures', '
   action("Ajoute la **basse** (walking bass) sur 8 mesures. Dans la mesure 4 et 8, termine par une **note d'approche** (un demi-ton sous la fondamentale suivante)."),
   action("**Batterie** : ride, hi-hat, kick léger. Mesure 8 : petit **fill** à la caisse claire."),
   action("**Mélodie** : phrase de 2 mesures, répétée avec une variation. Elle peut partir du **Mi** ou du **Sol**. Termine sur la note guide de l'accord.", "Pense à laisser du silence entre les phrases."),
-  action("Locators : « thème » (m. 1), « variation » (m. 5)."),
+  action("Repères (locators) : « thème » (m. 1), « variation » (m. 5)."),
 ]);
 
 // ───────────────────────── 6. Indie pop (Do majeur)
@@ -391,13 +391,13 @@ const indie2 = L('st-indie-02', 'Harmonie indie : vi – IV – I – V et l\'em
 
 const indie3 = L('st-indie-03', 'Rythme et production : croches, textures, ambiance', 'Batterie simple, synthé chaleureux, chorus et réverbération.', 14, 60, [
   groove('Joue la **basse** : trois fois la fondamentale, puis la quinte. Lam – Fa – Do – Sol. 110 bpm.', indieGroove),
-  action("Tempo **110 bpm**. **Drum Rack** : kick sur 1 et 3 (et 2 pour l'énergie), caisse claire sur 2 et 4, charleston en croches. Garde les vélocités un peu variables.", "Un kit acoustique du Core Library donne un son plus chaud."),
+  action("Tempo **110 bpm**. **Rack de batterie** (Drum Rack) : kick sur 1 et 3 (et 2 pour l'énergie), caisse claire sur 2 et 4, charleston en croches. Garde les vélocités un peu variables.", "Un kit acoustique de la bibliothèque de base donne un son plus chaud."),
   action("**Accords** : **Wavetable** (preset de synthé chaud) ou **Electric**, en croches régulières (la fameuse « grille »). Ajoute un **Chorus-Ensemble** ou **Phaser-Flanger**.",
-    "Phaser-Flanger : règle le mode Phaser, Rate lent (0,3 Hz)."),
-  action("**Basse** : instrument mono, suis ton groove. Ajoute un peu de **Saturator** pour la chaleur.", "Un peu suffit : Drive à 3 ou 4 dB."),
+    "Dans Phaser-Flanger, choisis le mode Phaser et un Rate lent (autour de 0,3 Hz)."),
+  action("**Basse** : instrument mono, suis ton groove. Ajoute un peu de **Saturator** pour la chaleur.", "Un peu suffit : Drive autour de 3 ou 4 dB."),
   action("**Mélodie** : synthé lead ou **Operator**, réverbération et **Echo** (1/4 pointée) pour l'espace. Chante-la d'abord avec la voix pour trouver la phrase.", "Une mélodie qui se chante est une bonne mélodie."),
-  action("**Retours** : crée deux pistes de retour, **Reverb** (long) et **Echo** (rythmique). Envoie-leur un peu de chaque piste. L'espace se construit ici.", "Ctrl+Alt+T pour un retour."),
-  quiz('Pourquoi des **retours** (Return tracks) ?', ["Partager la même réverbération entre plusieurs pistes", 'Changer la tonalité', 'Couper le kick'], 0, "Un retour permet d'avoir une seule réverbération pour tout le morceau, ce qui crée de la cohésion."),
+  action("**Retours** : crée deux pistes de retour (Return tracks), **Reverb** (longue) et **Echo** (rythmique). Envoie-leur un peu de chaque piste avec les départs (Sends). L'espace se construit ici.", "Ctrl+Alt+T crée une piste de retour."),
+  quiz('Pourquoi des **pistes de retour** ?', ["Partager la même réverbération entre plusieurs pistes", 'Changer la tonalité', 'Couper le kick'], 0, "Un retour permet d'avoir une seule réverbération pour tout le morceau, ce qui crée de la cohésion."),
 ]);
 
 const indie4 = L('st-indie-04', 'Mission : un couplet et un refrain en 8 mesures', 'Quatre mesures calmes, quatre mesures ouvertes.', 18, 70, [
@@ -405,10 +405,10 @@ const indie4 = L('st-indie-04', 'Mission : un couplet et un refrain en 8 mesures
     "**8 mesures**, **110 bpm**, **Do majeur**. Mesures 1 à 4 : couplet sur **vi – IV – I – V**, léger. Mesures 5 à 8 : refrain sur **I – V – vi – IV**, plus plein, avec une mélodie plus haute."),
   action("Atelier de Maestro, style **Pop**, Do majeur. Génère 4 mesures, puis 8, jusqu'à tomber sur vi – IV – I – V et I – V – vi – IV. Essaie aussi le style **Indie psyché** pour une couleur plus rêveuse.", "Utilise le bouton de mélodie pour avoir une idée."),
   action("Couplet (m. 1 à 4) : **accords** en croches douces, basse, batterie légère (kick + charleston, pas de caisse claire)."),
-  action("Refrain (m. 5 à 8) : ajoute la **caisse claire**, double la **basse**, passe la mélodie une **octave plus haut**. Ouvre le **retour de réverbération**."),
+  action("Refrain (m. 5 à 8) : ajoute la **caisse claire**, double la **basse**, passe la mélodie une **octave plus haut**. Monte le départ vers la piste de retour de réverbération."),
   action("Mesure 4 : petite **transition** (fill de batterie ou silence d'une croche) pour marquer le passage."),
   action("Ajoute une **couleur** : un accord emprunté (**iv**) à la mesure 7, comme dans la leçon précédente. Écoute l'effet."),
-  action("Locators : « couplet » (m. 1) et « refrain » (m. 5)."),
+  action("Repères (locators) : « couplet » (m. 1) et « refrain » (m. 5)."),
 ]);
 
 // ───────────────────────── Chapitres

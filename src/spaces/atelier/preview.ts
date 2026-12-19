@@ -1,7 +1,7 @@
 // Aperçu en boucle de l'Atelier : piano (accords), synthé de basse, synthé de mélodie, métronome optionnel.
 import * as Tone from 'tone';
 import { ensureAudio, getPiano } from '../../core/audio';
-import { midiToName } from '../../core/theory';
+import { midiToToneName } from '../../core/theory';
 import type { NoteEvent, TrackId } from '../../core/compose';
 
 export interface PreviewOpts {
@@ -53,7 +53,7 @@ function build(o: PreviewOpts) {
     if (!live || live.mutes[e.track]) return;
     const v = e.velocity / 127;
     const dur = Math.max(0.05, e.len * spb);
-    if (e.track === 'chords') getPiano()?.triggerAttackRelease(midiToName(e.note), dur, time, v);
+    if (e.track === 'chords') getPiano()?.triggerAttackRelease(midiToToneName(e.note), dur, time, v);
     else if (e.track === 'bass') bass?.triggerAttackRelease(Tone.Frequency(e.note, 'midi').toFrequency(), dur, time, v);
     else lead?.triggerAttackRelease(Tone.Frequency(e.note, 'midi').toFrequency(), dur, time, v);
   }, o.events.map((e) => [e.beat * spb, e] as [number, NoteEvent]));

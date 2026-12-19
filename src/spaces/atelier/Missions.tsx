@@ -1,3 +1,4 @@
+import { usePracticeTimer } from '../../core/practiceTimer';
 import { useState } from 'preact/hooks';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Check, Clock, Flag, Gem, Lock, Sparkles, Star } from 'lucide-preact';
@@ -53,6 +54,7 @@ export function MissionList() {
 }
 
 export function MissionDetail({ id }: { id: string }) {
+  usePracticeTimer();
   const m = MISSIONS.find((x) => x.id === id);
   const [saved, setSaved] = useState<Saved>(load);
   const [, force] = useState(0);

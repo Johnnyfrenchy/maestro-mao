@@ -4,7 +4,7 @@ const C = 60, D = 62, E = 64, F = 65, G = 67;
 const n = (beat: number, note: number, len = 0.5, velocity?: GrooveNote['velocity']): GrooveNote =>
   velocity ? { beat, note, len, velocity } : { beat, note, len };
 
-/** Exercices rythmiques pour débutant total, main droite autour du Do central (C4 = 60). 2 mesures de 4 temps chacun. */
+/** Exercices rythmiques pour débutant total, main droite autour du Do central (C3 = 60). 2 mesures de 4 temps chacun. */
 export const GROOVES: Groove[] = [
   {
     id: 'gv-quarters-c',

@@ -85,10 +85,12 @@ export const STYLES: Style[] = [
     description: 'Accords tenus, basse en ostinato de croches, mélodie lente aux notes longues : le souffle des trailers.',
     bpm: [80, 100], defaultMode: 'minor',
     templates: {
-      minor: [['i', '♭VI', '♭III', '♭VII'], ['i', '♭VI', '♭VII', 'v'], ['i', 'iv', '♭VI', '♭VII'], ['i', '♭VII', '♭VI', '♭VII'], ['♭VI', '♭VII', 'i', 'iv'], ['i', '♭VI', 'iv', 'V']],
+      minor: [['i', '♭VI', '♭III', '♭VII'], ['i', '♭VI', '♭VII', 'v'], ['i', 'iv', '♭VI', '♭VII'], ['i', '♭VII', '♭VI', '♭VII'], ['♭VI', '♭VII', 'i', 'iv'], ['i', '♭VI', 'iv', 'V'],
+        // Couleurs plus riches (Loïc n'aime pas les triades scolaires) : add9, maj7, sus2, IV dorien, médiante chromatique façon Zimmer.
+        ['iadd9', '♭VImaj7', '♭IIIadd9', '♭VIIsus2'], ['i', '♭III', '♭VI', 'IV'], ['iadd9', '♭VI', 'i', 'III'], ['♭VImaj7', '♭VII', 'iadd9', 'iadd9']],
       phrygian: [['i', '♭II', '♭III', '♭II'], ['i', '♭II', '♭vii', 'i'], ['i', '♭VI', '♭II', 'i']],
     },
-    borrowed: ['V'],
+    borrowed: ['V', 'IV', 'III'],
     chordArp: false, chordHits: [{ beat: 0, len: 4, vel: 78 }],
     bassHits: Array.from({ length: 8 }, (_, i) => ({ beat: i * 0.5, len: 0.45, kind: 'root' as const, vel: i === 0 ? 100 : 78 })),
     melody: { cells: longNotes, restProb: 0, leapProb: 0.15, repeatCell: false },
@@ -346,7 +348,7 @@ export function inMode(roman: string, tonic: number, mode: ModeId): boolean {
   return c.pcs.every((p) => scale.has(p)) && scale.has(c.bassPc);
 }
 
-/** Toutes les dispositions serrées (renversements, décalages d'octave) d'un accord dans C3..A5. */
+/** Toutes les dispositions serrées (renversements, décalages d'octave) d'un accord dans C2..A4. */
 function voicingCandidates(rootPc: number, intervals: number[]): number[][] {
   const out: number[][] = [];
   const top = intervals.length >= 5 ? 81 : 79;
@@ -369,7 +371,7 @@ function motion(prev: number[], cur: number[]): number {
   return (a + b) / 2;
 }
 
-/** Choisit pour chaque accord le renversement le plus proche du précédent (premier accord autour de C4). */
+/** Choisit pour chaque accord le renversement le plus proche du précédent (premier accord autour de C3). */
 export function voiceChords(romans: string[], tonic: number, mode: ModeId): ChordInfo[] {
   const out: ChordInfo[] = [];
   let prev: number[] | null = null;
