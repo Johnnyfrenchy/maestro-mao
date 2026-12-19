@@ -19,6 +19,12 @@ describe('contenu pédagogique', () => {
     for (const l of lessons) for (const id of l.unlocksCards ?? []) expect(ids.has(id), `${l.id} → ${id}`).toBe(true);
   });
 
+  it('chaque carte de raccourci est débloquée par une leçon', () => {
+    const unlocked = new Set(lessons.flatMap((l) => l.unlocksCards ?? []));
+    const orphans = CARDS.filter((c) => (c.deck === 'raccourcis' || c.deck === 'launchkey') && !unlocked.has(c.id)).map((c) => c.id);
+    expect(orphans).toEqual([]);
+  });
+
   it('chaque quiz a une réponse valide', () => {
     for (const l of lessons) {
       for (const s of l.steps) {
