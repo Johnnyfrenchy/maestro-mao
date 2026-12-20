@@ -59,8 +59,8 @@ const lesson1: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Le **Do** est la touche blanche située…',
-      choices: ['juste à gauche du groupe de 2 noires', 'juste à gauche du groupe de 3 noires', 'entre les deux noires du groupe de 2'],
+      question: 'Où se trouve le **Do** sur le clavier ?',
+      choices: ['Juste à gauche du groupe de 2 noires', 'Juste à gauche du groupe de 3 noires', 'Entre les deux noires du groupe de 2'],
       answer: 0,
       explain: 'Do = blanche à gauche du groupe de 2 noires. Le Do revient toutes les 12 notes : c\'est la même note, en plus aigu ou plus grave.',
     },
@@ -159,7 +159,7 @@ const lessonBlack: Lesson = {
     },
     {
       kind: 'quiz',
-      question: '**Ré#** et **Mi♭**, ce sont…',
+      question: 'Sur le clavier, que sont **Ré#** et **Mi♭** ?',
       choices: ['La même touche noire', 'Deux touches différentes', 'Une blanche et une noire'],
       answer: 0,
       explain: 'Ré# = le Ré monté d\'un demi-ton ; Mi♭ = le Mi descendu d\'un demi-ton. Les deux tombent sur la même noire, entre Ré et Mi.',
@@ -352,7 +352,7 @@ const lesson6: Lesson = {
     {
       kind: 'quiz',
       question: 'Quelle gamme sonne « sombre et épique » ?',
-      choices: ['Do majeur', 'La mineur', 'Les deux pareil'],
+      choices: ['Do majeur', 'La mineur', 'Les deux sonnent pareil'],
       answer: 1,
       explain: 'La mineur utilise les mêmes touches blanches que Do majeur, mais en partant du La : les demi-tons ne tombent plus au même endroit, et la 3e note (Do) est tout près de la base. C\'est ce petit écart qui rend l\'ambiance sombre.',
     },
@@ -370,8 +370,8 @@ const lesson6: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Pour un morceau de bande-annonce qui monte en tension, tu choisis plutôt…',
-      choices: ['une gamme majeure', 'une gamme mineure', 'ça ne change rien'],
+      question: 'Pour une musique de bande-annonce qui monte en tension, quelle gamme choisis-tu plutôt ?',
+      choices: ['Une gamme majeure', 'Une gamme mineure', 'Ça ne change rien'],
       answer: 1,
       explain: 'Le mineur donne cette couleur dramatique. Mais un refrain majeur après un couplet mineur peut aussi être un super effet de libération.',
     },
@@ -427,7 +427,7 @@ const lesson7: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'En partant du Ré, quelles notes donnent l\'accord (une note sur deux, touches blanches) ?',
+      question: 'Tu construis un accord sur **Ré** en prenant une touche blanche sur deux. Quelles notes joues-tu ?',
       choices: ['Ré – Fa – La', 'Ré – Mi – Fa', 'Ré – Fa# – La'],
       answer: 0,
       explain: 'Ré, saute Mi, Fa, saute Sol, La. C\'est Ré mineur (sombre).',

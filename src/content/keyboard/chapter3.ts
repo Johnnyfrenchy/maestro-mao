@@ -178,17 +178,17 @@ const lesson3: Lesson = {
     play('Puis **Fa majeur** (Fa La Do). Le ♭II juste au-dessus : menaçant.', [65, 69, 72], { anyOctave: true }),
     {
       kind: 'quiz',
-      question: 'Quel mode donne le son **merveilleux**, musique de film ?',
+      question: 'Quel mode donne ce son **merveilleux** de musique de film ?',
       choices: ['Phrygien', 'Lydien', 'Dorien'],
       answer: 1,
       explain: 'Le lydien est un majeur avec la 4te augmentée (♯4) : un côté lumineux et rêveur, très John Williams.',
     },
     {
       kind: 'quiz',
-      question: 'Le **phrygien** est un mineur avec…',
-      choices: ['une 6te majeure', 'une 2de mineure (♭2)', 'une 7e mineure'],
+      question: 'Qu\'est-ce qui distingue le **phrygien** du mineur naturel ?',
+      choices: ['Une 6te majeure', 'Une 2de mineure (♭2)', 'Une 7e mineure'],
       answer: 1,
-      explain: 'Phrygien = mineur avec ♭2. Ce demi-tons juste au-dessus de la tonique donne le côté menaçant.',
+      explain: 'Phrygien = mineur avec ♭2. Ce demi-ton juste au-dessus de la tonique donne le côté menaçant.',
     },
     {
       kind: 'groove',

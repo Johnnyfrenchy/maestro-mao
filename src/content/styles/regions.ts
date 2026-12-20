@@ -50,11 +50,11 @@ const epic1 = L('st-epic-01', 'L\'ADN du trailer', 'Tempo, harmonie, instruments
     "- **Acte 1 : le souffle.** Peu de notes, un piano ou une voix, une tension qui s'installe.\n- **Acte 2 : la machine.** Ostinato de cordes en croches, percussions, accords qui avancent. Chaque 4 ou 8 mesures, on ajoute une couche.\n- **Acte 3 : l'impact.** Montée (riser), silence ou « hit » massif, puis tout le monde joue fort.\n\nLe truc de pro : **retarder le plaisir**. On ajoute des éléments, on n'en retire presque jamais avant le final."),
   text('Les repères, côté écoute',
     "Dans l'esprit de **Woodkid** (cuivres, percussions, voix), de **Zack Hemsey** (piano, cordes et beat énorme) ou de ta propre chaîne **Notos Orchestra**. Écoute-les en cherchant les ingrédients ci-dessus, sans chercher à relever leurs notes : on va recréer le **mécanisme**, pas copier un titre."),
-  quiz("Quel est l'ingrédient qui fait le **moteur** de l'acte 2 ?", ['Un ostinato de cordes en croches', 'Un solo de guitare', 'Un silence de 8 mesures'], 0,
+  quiz("Quel ingrédient sert de **moteur** à l'acte 2 ?", ['Un ostinato de cordes en croches', 'Un solo de guitare', 'Un silence de 8 mesures'], 0,
     "L'ostinato est une petite figure répétée qui donne l'élan. Sur lui, on empile accords, percussions et cuivres."),
   quiz('Que signifie « retarder le plaisir » dans un trailer ?', ["On ajoute des couches progressivement, et l'impact complet arrive tard", 'On joue le refrain en premier', 'On baisse le tempo à la fin'], 0,
     "La montée en puissance repose sur l'attente : peu au début, tout à la fin."),
-  quiz('Quel mode domine ce genre ?', ['Mineur', 'Majeur pétillant', 'Pentatonique de blues'], 0, 'Le mineur donne le côté sombre et dramatique. Le majeur vient en fin de morceau, pour la victoire.'),
+  quiz('Quelle couleur domine ce genre ?', ['Le mineur', 'Un majeur pétillant', 'La pentatonique blues'], 0, 'Le mineur donne le côté sombre et dramatique. Le majeur vient en fin de morceau, pour la victoire.'),
   link('Trailer music (Wikipédia)', 'https://en.wikipedia.org/wiki/Trailer_music', "Survole la page pour l'histoire du genre et son usage dans les bandes-annonces."),
 ]);
 
@@ -120,9 +120,9 @@ const orch1 = L('st-orchelectro-01', 'L\'ADN de l\'électro orchestrale', 'Corde
     "- Un **arpège de doubles croches** qui tourne en boucle, souvent au piano ou au synthé.\n- Des **cordes** qui chantent une mélodie lente par-dessus.\n- Un **kick sur chaque temps** discret, qui fait basculer l'ensemble vers le dancefloor.\n- Des **montées de filtre** et des respirations (silence avant le retour).\n\nÀ écouter dans l'esprit de **Worakls** : voisinage direct entre sensibilité classique et pulsation électro."),
   text('La structure type',
     "Intro piano ou cordes sans kick, entrée progressive du beat, grande section avec mélodie, une pause, puis retour avec tout. On pense **vague** plus que couplet/refrain."),
-  quiz('Quel élément signale le « côté électro » ?', ['Un kick régulier sur chaque temps', 'Un solo de violon seul', 'Un tempo de 60 bpm'], 0, 'Le kick en quatre temps installe le pouls du dancefloor, sous des cordes qui restent classiques.'),
-  quiz("Un arpège de doubles croches, c'est…", ['16 notes par mesure de 4/4', '8 notes par mesure', '4 notes par mesure'], 0, 'Double croche = un quart de temps : 4 par temps, donc 16 par mesure.'),
-  quiz('Quelle couleur harmonique est très courante ?', ['i – VI – III – VII en mineur', 'Un seul accord majeur', 'Que des accords diminués'], 0, 'La boucle mineure à 4 accords fonctionne très bien sous un arpège et des cordes.'),
+  quiz('Quel élément apporte le « côté électro » ?', ['Un kick régulier sur chaque temps', 'Un solo de violon seul', 'Un tempo de 60 bpm'], 0, 'Le kick en quatre temps installe le pouls du dancefloor, sous des cordes qui restent classiques.'),
+  quiz('Combien de notes fait un arpège de doubles croches dans une mesure en 4/4 ?', ['16', '8', '4'], 0, 'Double croche = un quart de temps : 4 par temps, donc 16 par mesure.'),
+  quiz('Quelle progression revient très souvent dans ce style ?', ['i – VI – III – VII en mineur', 'Un seul accord majeur', 'Que des accords diminués'], 0, 'La boucle mineure à 4 accords fonctionne très bien sous un arpège et des cordes.'),
   link('House music (Wikipédia)', 'https://en.wikipedia.org/wiki/House_music', "Ce n'est pas exactement le genre, mais le kick en quatre temps et la culture club en sont la base : survole l'introduction."),
 ]);
 
@@ -186,7 +186,7 @@ const house1 = L('st-house-01', 'L\'ADN de la house', 'Le kick à quatre temps, 
   text('Structure DJ',
     "Intro avec juste kick et percussions (16 mesures), ajout de la basse, puis de l'harmonie, **build** (montée), **drop** (retour du kick et de la basse), pause, drop final, outro. Les phrases de **8 ou 16 mesures** facilitent le mix."),
   quiz('Où tombe le **charleston ouvert** dans la house classique ?', ['Sur les contretemps', 'Sur le temps 1 seulement', 'Aléatoirement'], 0, "Il remplit l'espace entre deux coups de kick, ce qui crée le balancement de la house."),
-  quiz('Le **clap** de la house tombe généralement sur…', ['Les temps 2 et 4', 'Les temps 1 et 3', 'Les doubles croches'], 0, "C'est le backbeat : même place que la caisse claire en pop."),
+  quiz('Où tombe généralement le **clap** dans la house ?', ['Sur les temps 2 et 4', 'Sur les temps 1 et 3', 'Sur chaque double croche'], 0, "C'est le backbeat : même place que la caisse claire en pop."),
   quiz("Qu'est-ce qu'un « drop » ?", ["Le retour du kick et de la basse après une montée", 'Une chute de volume final', 'Un accord de septième'], 0, "C'est le moment de relâchement après la tension du build."),
   link('House music (Wikipédia)', 'https://en.wikipedia.org/wiki/House_music', "Parcours l'introduction : tu y retrouves les origines du genre et la culture DJ."),
   link('Four on the floor (Wikipédia)', 'https://en.wikipedia.org/wiki/Four_on_the_floor_(music)', "Une courte page qui explique le motif de kick sur chaque temps."),
@@ -203,7 +203,7 @@ const house2 = L('st-house-02', 'Harmonie house : m7, stabs et ii – V – I', 
   listen('Écoute **Rém7 – Sol7 – Domaj7**.', [Dm7, G7, Cmaj7], 1.5),
   together('Joue **Sol7** : Sol Si Ré Fa.', G7),
   together('Joue **Domaj7** : Do Mi Sol Si.', Cmaj7),
-  quiz('Quelle différence entre **Domaj7** et **Do7** ?', ['Le maj7 a un Si, le 7 a un Si♭', 'Aucune', 'Le maj7 est mineur'], 0, 'maj7 : 7e majeure (Si, 11 demi-tons). 7 : 7e mineure (Si♭, 10).'),
+  quiz('Quelle est la différence entre **Domaj7** et **Do7** ?', ['Le maj7 a un Si, le 7 a un Si♭', 'Aucune', 'Le maj7 est mineur'], 0, 'maj7 : 7e majeure (Si, 11 demi-tons). 7 : 7e mineure (Si♭, 10).'),
   text('À toi',
     "Joue **Lam7** en **croches sur les contretemps seulement** (les « et »), tiens 0,3 temps. C'est un **stab**. Tu viens de refaire le motif central de la house."),
 ]);
@@ -219,7 +219,7 @@ const house3 = L('st-house-03', 'Rythme et production : kick, stabs, side-chain'
   action("**Side-chain** : sur la piste de basse et celle des stabs, ajoute **Compressor**, déploie sa section Sidechain (bouton dans la barre de titre), active **Sidechain** et choisis la piste du Rack de batterie dans **Audio From**. Seuil bas, Ratio fort, Release court. Écoute le pompage.",
     "Pour que le side-chain ne réagisse qu'au kick, mets le kick sur sa propre piste ou active l'égaliseur de sidechain du Compressor pour ne garder que les graves."),
   action("**Auto Filter** sur les stabs : passe-bas, automatise **Freq** pour ouvrir le son sur 8 mesures. C'est le geste « DJ » classique."),
-  quiz('Pourquoi un **side-chain** sur la basse ?', ['Pour que le kick passe sans être étouffé', 'Pour monter le tempo', 'Pour transposer la basse'], 0, 'Kick et basse occupent les mêmes graves. Le side-chain baisse la basse un instant à chaque coup de kick.'),
+  quiz('Pourquoi mettre un **side-chain** sur la basse ?', ['Pour que le kick passe sans être étouffé', 'Pour monter le tempo', 'Pour transposer la basse'], 0, 'Kick et basse occupent les mêmes graves. Le side-chain baisse la basse un instant à chaque coup de kick.'),
   link('Sidechain Compression (Ableton)', 'https://www.ableton.com/en/blog/sidechain-compression-part-1/', "Un article de la chaîne Ableton qui explique le principe : le signal du kick commande un compresseur sur un autre son."),
 ]);
 
@@ -250,7 +250,7 @@ const glitch1 = L('st-glitch-01', 'L\'ADN du glitch-hop', 'Swing, basses qui bou
     "Dans l'esprit de **Gramatik**, **CloZee**, **The Glitch Mob** ou **OVERWERK** : à chaque fois, un groove très marqué, une basse expressive, et des petites phrases mélodiques qui reviennent. Les structures sont en **boucles de 8 mesures** avec des variations de sons."),
   quiz('Que fait un LFO sur une basse « wobble » ?', ['Il ouvre et ferme un filtre en rythme', 'Il accélère le tempo', 'Il coupe le kick'], 0, "Un LFO est un oscillateur lent qui module un paramètre, ici la fréquence du filtre."),
   quiz("Qu'est-ce que le **swing** ?", ['Un décalage des croches pour un feeling dansant', 'Un accord de jazz', 'Un effet de réverbération'], 0, "Les croches paires sont retardées légèrement, ce qui crée un balancement."),
-  quiz('Le **dorien** a quelle caractéristique par rapport au mineur naturel ?', ['Une sixte majeure', 'Une septième majeure', 'Une quinte diminuée'], 0, 'Dorien = mineur avec sixte majeure. En Ré : Si au lieu de Si♭.'),
+  quiz('Qu\'est-ce qui distingue le **dorien** du mineur naturel ?', ['Une sixte majeure', 'Une septième majeure', 'Une quinte diminuée'], 0, 'Dorien = mineur avec sixte majeure. En Ré : Si au lieu de Si♭.'),
   link('Glitch (music) (Wikipédia)', 'https://en.wikipedia.org/wiki/Glitch_(music)', "Cette page présente le glitch et mentionne le glitch-hop, sa fusion avec le hip-hop."),
 ]);
 
@@ -280,7 +280,7 @@ const glitch3 = L('st-glitch-03', 'Rythme et production : swing, wobble, bégaie
   action("**Bégaiement** : sur la piste mélodique, ajoute **Beat Repeat** (Interval 1 Bar, Grid 1/16, Gate 4/16), et déclenche-le sur la dernière mesure d'une phrase.",
     "Beat Repeat est dans la catégorie Effets audio du navigateur. Automatise **Chance** (0 % puis 100 % sur la dernière mesure), ou clique sur le bouton Repeat pour un bégaiement immédiat."),
   action("**Sample découpé** : glisse un sample (ou enregistre ton piano) dans **Simpler**, mode **Slice** (tranches). Rejoue les tranches dans un autre ordre.", "Dans Simpler, choisis le mode Slice, puis Slice By = Transient pour couper sur les attaques."),
-  quiz('Que fait **Beat Repeat** ?', ['Répète un petit morceau du signal en bégayant', 'Ajoute de la réverbération', 'Accélère le tempo'], 0, 'Il capture une tranche du signal et la répète sur la grille choisie : parfait pour les effets glitch.'),
+  quiz('Que fait **Beat Repeat** ?', ['Il répète un petit morceau du signal en bégayant', 'Ajoute de la réverbération', 'Accélère le tempo'], 0, 'Il capture une tranche du signal et la répète sur la grille choisie : parfait pour les effets glitch.'),
 ]);
 
 const glitch4 = L('st-glitch-04', 'Mission : une boucle glitch-hop de 8 mesures', 'Beat swingué, basse qui parle, bégaiement final.', 18, 70, [
@@ -308,9 +308,9 @@ const jazz1 = L('st-jazz-01', 'L\'ADN du jazz fusion', 'Jazz, rock, funk et musi
     "Accords de **septième** (m7, maj7, 7), progressions **ii – V – I**, modes (dorien, mixolydien), **basse électrique** qui marche, piano **Rhodes**, guitare électrique, batterie fine et très vivante, et un instrument soliste qui chante (guitare, saxophone, trompette)."),
   text('Repères',
     "Dans l'esprit d'**Ibrahim Maalouf** : un trompettiste franco-libanais dont la musique mêle jazz, couleurs orientales et énergie électrique. Écoute la façon dont la mélodie respire autour d'une rythmique qui groove."),
-  quiz("La progression qui structure beaucoup de jazz est…", ['ii – V – I', 'I – IV – V seulement', 'vii° – iii – vi'], 0, 'ii7 – V7 – Imaj7 : la cadence du jazz. Elle prépare le retour au I avec élégance.'),
-  quiz("Un accord **maj7** contient…", ['Une septième majeure', 'Une septième mineure', 'Une sixte'], 0, 'Domaj7 = Do Mi Sol Si.'),
-  quiz('Que fait une **walking bass** ?', ['Joue une note par temps, en marchant sur les notes d\'accord', 'Répète toujours la fondamentale', 'Reste silencieuse'], 0, 'La basse marche en noires : fondamentale, tierce, quinte, note de passage vers l\'accord suivant.'),
+  quiz('Quelle progression structure une grande partie du jazz ?', ['ii – V – I', 'I – IV – V seulement', 'vii° – iii – vi'], 0, 'ii7 – V7 – Imaj7 : la cadence du jazz. Elle prépare le retour au I avec élégance.'),
+  quiz('Qu\'ajoute un accord **maj7** à l\'accord de base ?', ['Une septième majeure', 'Une septième mineure', 'Une sixte'], 0, 'Domaj7 = Do Mi Sol Si.'),
+  quiz('Que fait une **walking bass** ?', ['Elle joue une note par temps, en marchant sur les notes d\'accord', 'Elle répète toujours la fondamentale', 'Elle reste silencieuse'], 0, 'La basse marche en noires : fondamentale, tierce, quinte, note de passage vers l\'accord suivant.'),
   link('Jazz fusion (Wikipédia)', 'https://en.wikipedia.org/wiki/Jazz_fusion', "Survole la page pour situer le genre et ses grandes familles d'artistes."),
 ]);
 
@@ -337,7 +337,7 @@ const jazz3 = L('st-jazz-03', 'Rythme et production : walking bass et comping', 
   action("**Batterie** : **Rack de batterie** (Drum Rack, un kit acoustique de la bibliothèque de base), ride sur les noires, charleston au pied sur 2 et 4, kick discret. Applique un **groove** (swing léger).", "Cherche les fichiers de groove dans la catégorie Grooves du navigateur, puis règle-les dans le pool de grooves (Ctrl+Alt+6)."),
   action("**Chord** (effet MIDI) : mets-le avant ton instrument et règle des décalages de **+4**, **+7**, **+11** demi-tons pour jouer des maj7 avec une seule note. C'est un raccourci, mais teste aussi de les jouer à la main.", "Chord est dans la catégorie Effets MIDI du navigateur."),
   action("Ajoute un peu de **Reverb** et de **Chorus-Ensemble** sur le Rhodes pour la chaleur."),
-  quiz('Quel est l\'intérêt du **comping** syncopé ?', ["Laisser de l'espace pour la mélodie", 'Jouer plus fort', 'Éviter les septièmes'], 0, 'Des accords courts et décalés laissent respirer la mélodie et la basse.'),
+  quiz('Quel est l\'intérêt d\'un **comping** syncopé ?', ["Laisser de l'espace pour la mélodie", 'Jouer plus fort', 'Éviter les septièmes'], 0, 'Des accords courts et décalés laissent respirer la mélodie et la basse.'),
 ]);
 
 const jazz4 = L('st-jazz-04', 'Mission : une boucle jazz fusion de 8 mesures', 'Rhodes, walking bass, batterie et une mélodie chantante.', 18, 70, [
@@ -369,7 +369,7 @@ const indie1 = L('st-indie-01', 'L\'ADN de l\'indie pop', 'Accords simples, mél
     "**Couplet, refrain, couplet, refrain, pont, refrain.** Dans le couplet, l'énergie est plus basse, le refrain s'ouvre (plus d'instruments, mélodie plus haute)."),
   quiz('Quelle progression est typique du refrain pop ?', ['I – V – vi – IV', 'I – II – III – IV', 'ii – V – I seulement'], 0, 'I – V – vi – IV (Do Sol Lam Fa) est la progression la plus utilisée en pop.'),
   quiz("Qu'ajoutent un chorus ou un phaser ?", ['Une texture qui bouge, un côté rêveur', 'Plus de volume', 'Un changement de tempo'], 0, 'Ils modulent doucement le signal : le son devient plus large et plus vivant.'),
-  quiz('Dans une chanson, le **refrain** est…', ['La partie la plus ouverte et marquante', 'Une introduction', 'Le solo de basse'], 0, 'On y met la mélodie la plus mémorable et plus de densité sonore.'),
+  quiz('Dans une chanson, qu\'est-ce que le **refrain** ?', ['La partie la plus ouverte et marquante', 'Une introduction', 'Le solo de basse'], 0, 'On y met la mélodie la plus mémorable et plus de densité sonore.'),
   link('Indie pop (Wikipédia)', 'https://en.wikipedia.org/wiki/Indie_pop', "Survole l'introduction pour situer le genre."),
 ]);
 
@@ -397,7 +397,7 @@ const indie3 = L('st-indie-03', 'Rythme et production : croches, textures, ambia
   action("**Basse** : instrument mono, suis ton groove. Ajoute un peu de **Saturator** pour la chaleur.", "Un peu suffit : Drive autour de 3 ou 4 dB."),
   action("**Mélodie** : synthé lead ou **Operator**, réverbération et **Echo** (1/4 pointée) pour l'espace. Chante-la d'abord avec la voix pour trouver la phrase.", "Une mélodie qui se chante est une bonne mélodie."),
   action("**Retours** : crée deux pistes de retour (Return tracks), **Reverb** (longue) et **Echo** (rythmique). Envoie-leur un peu de chaque piste avec les départs (Sends). L'espace se construit ici.", "Ctrl+Alt+T crée une piste de retour."),
-  quiz('Pourquoi des **pistes de retour** ?', ["Partager la même réverbération entre plusieurs pistes", 'Changer la tonalité', 'Couper le kick'], 0, "Un retour permet d'avoir une seule réverbération pour tout le morceau, ce qui crée de la cohésion."),
+  quiz('À quoi servent les **pistes de retour** ?', ["Partager la même réverbération entre plusieurs pistes", 'Changer la tonalité', 'Couper le kick'], 0, "Un retour permet d'avoir une seule réverbération pour tout le morceau, ce qui crée de la cohésion."),
 ]);
 
 const indie4 = L('st-indie-04', 'Mission : un couplet et un refrain en 8 mesures', 'Quatre mesures calmes, quatre mesures ouvertes.', 18, 70, [

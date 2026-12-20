@@ -69,7 +69,7 @@ const lesson1: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Quelle différence entre Do–Mi et Do–Mi♭ ?',
+      question: 'Quelle est la différence entre Do–Mi et Do–Mi♭ ?',
       choices: ['Un demi-ton : majeur contre mineur', 'Une octave', 'Aucune, c\'est la même chose'],
       answer: 0,
       explain: 'Do–Mi (4 demi-tons) est majeur. Do–Mi♭ (3 demi-tons) est mineur. Cette seule note change l\'émotion de tout un accord.',
@@ -171,7 +171,7 @@ const lesson3: Lesson = {
     play('Maintenant **résous** sur **I** (Do Mi Sol). Entends la détente.', I, { anyOctave: true }),
     {
       kind: 'quiz',
-      question: 'Quel accord crée le plus de **tension**, celle qui veut se résoudre sur le I ?',
+      question: 'Quel accord crée le plus de **tension**, avec l\'envie de revenir sur le I ?',
       choices: ['IV (Fa)', 'V (Sol)', 'vi (Lam)'],
       answer: 1,
       explain: 'La dominante (V) est le moteur de la tension : elle contient le Si, qui « tire » vers le Do.',
@@ -356,8 +356,8 @@ const lesson6: Lesson = {
     play('Joue **iv** (Fa La♭ Do). Le La devient La♭ : le nuage passe.', iv, { anyOctave: true }),
     {
       kind: 'quiz',
-      question: 'Quelle note change entre **IV** (Fa La Do) et **iv** (Fa La♭ Do) ?',
-      choices: ['Le Fa', 'Le La devient La♭', 'Le Do devient Do♯'],
+      question: 'Quand **IV** (Fa La Do) devient **iv**, quelle note change ?',
+      choices: ['Le Fa monte en Fa♯', 'Le La descend en La♭', 'Le Do monte en Do♯'],
       answer: 1,
       explain: 'Seule la tierce baisse d\'un demi-ton : majeur devient mineur.',
     },
@@ -480,14 +480,14 @@ const lesson8: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Combien de demi-tons dans une **tierce mineure** ?',
+      question: 'Combien de demi-tons y a-t-il dans une **tierce mineure** ?',
       choices: ['3', '4', '7'],
       answer: 0,
       explain: 'Tierce mineure : 3 demi-tons. Tierce majeure : 4.',
     },
     {
       kind: 'quiz',
-      question: 'Les accords de la gamme majeure, dans l\'ordre ?',
+      question: 'Quels sont les accords de la gamme majeure, dans l\'ordre ?',
       choices: [
         'I ii iii IV V vi vii° : MAJ min min MAJ MAJ min dim',
         'I II III IV V VI VII : tous majeurs',
@@ -505,7 +505,7 @@ const lesson8: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Quelle progression est l\'**épique mineur** de référence ?',
+      question: 'Quelle progression est la référence de l\'**épique en mineur** ?',
       choices: ['I – V – vi – IV', 'i – VI – III – VII', 'ii – V – I'],
       answer: 1,
       explain: 'i – VI – III – VII : Lam – Fa – Do – Sol en La mineur.',
