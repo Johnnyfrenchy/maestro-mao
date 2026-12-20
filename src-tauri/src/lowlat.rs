@@ -33,6 +33,13 @@ pub fn set_exclusive(on: bool) {
     WANT_EXCLUSIVE.store(on, Ordering::SeqCst);
 }
 
+/// Mise en pause pendant que la sortie ASIO joue (les deux ne doivent pas lire le moteur en même temps).
+static PAUSED: AtomicBool = AtomicBool::new(false);
+
+pub fn set_paused(on: bool) {
+    PAUSED.store(on, Ordering::SeqCst);
+}
+
 /// Taille de bloc visée en mode exclusif (échantillons), comme la « taille du tampon » de Live.
 /// La période minimale du pilote est souvent trop courte pour tenir sans craquements.
 static BLOCK: AtomicU32 = AtomicU32::new(256);
@@ -218,6 +225,10 @@ unsafe fn run(engine: Arc<Mutex<Engine>>, tx: Sender<Result<(), String>>) {
     let _ = AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut task);
     let mut tx = Some(tx);
     loop {
+        if PAUSED.load(Ordering::SeqCst) && tx.is_none() {
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            continue;
+        }
         let want_excl = WANT_EXCLUSIVE.load(Ordering::SeqCst);
         // Exclusif si demandé ; sinon (ou s'il est refusé) partagé, mode Raw d'abord, puis normal.
         let mut excl_err = None;
@@ -240,7 +251,9 @@ unsafe fn run(engine: Arc<Mutex<Engine>>, tx: Sender<Result<(), String>>) {
             }
         }
         // Sortie perdue (casque branché, carte son changée…) : on rouvre la sortie par défaut.
-        std::thread::sleep(std::time::Duration::from_millis(500));
+        if !PAUSED.load(Ordering::SeqCst) {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
     }
 }
 
@@ -293,6 +306,9 @@ unsafe fn play(
     crate::piano::set_output_info(c.sample_rate as f64, c.period, c.raw, c.exclusive, excl_err);
 
     loop {
+        if PAUSED.load(Ordering::Relaxed) {
+            break; // l'ASIO prend le relais
+        }
         if WANT_EXCLUSIVE.load(Ordering::Relaxed) != want_excl || (c.exclusive && BLOCK.load(Ordering::Relaxed) != block) {
             break; // l'utilisateur a changé de mode ou de taille de bloc : on rouvre
         }

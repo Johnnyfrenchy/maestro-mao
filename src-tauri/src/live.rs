@@ -1,6 +1,7 @@
-//! Détection d'Ableton Live : vérifie toutes les 3 secondes si un processus « Ableton Live … » tourne.
+//! Détection d'Ableton Live : vérifie chaque seconde si un processus « Ableton Live … » tourne.
 
 use serde::Serialize;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
@@ -12,6 +13,9 @@ pub struct LiveStatus {
     /// Nom du programme, ex. « Ableton Live 12 Suite »
     pub name: Option<String>,
 }
+
+/// Live tourne-t-il ? Lu par le moteur de son pour rendre l'ASIO à Live (un seul programme à la fois).
+pub static LIVE_RUNNING: AtomicBool = AtomicBool::new(false);
 
 #[derive(Default)]
 pub struct LiveState(pub Mutex<LiveStatus>);
@@ -39,6 +43,7 @@ pub fn spawn_live_watcher(app: AppHandle) {
         let mut last = LiveStatus { running: false, name: Some(String::new()) }; // force un premier envoi
         loop {
             let now = detect(&mut sys);
+            LIVE_RUNNING.store(now.running, Ordering::SeqCst);
             if now != last {
                 if let Some(state) = tauri::Manager::try_state::<LiveState>(&app) {
                     if let Ok(mut s) = state.0.lock() {
@@ -48,7 +53,8 @@ pub fn spawn_live_watcher(app: AppHandle) {
                 let _ = app.emit("live-status", now.clone());
                 last = now;
             }
-            std::thread::sleep(Duration::from_secs(3));
+            // Chaque seconde : Live doit trouver l'ASIO libre dès son lancement.
+            std::thread::sleep(Duration::from_secs(1));
         }
     });
 }
