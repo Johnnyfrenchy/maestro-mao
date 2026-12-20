@@ -31,7 +31,7 @@ const l2: Lesson = {
     { kind: 'text', title: 'Pourquoi le clip attend un peu ?', body: 'Quand tu lances un clip, Live le fait souvent démarrer sur le prochain temps fort plutôt qu\'à l\'instant précis du clic. C\'est voulu : tout reste en rythme. Ce réglage s\'appelle la **quantification globale** (Global Quantization), un menu de la barre de contrôle.' },
     { kind: 'action', instruction: 'Clique sur le bouton triangle d\'une **scène** (colonne de droite) pour lancer toute la ligne. Arrête un clip avec le petit carré (bouton Stop) de sa piste.' },
     { kind: 'liveCheck', check: { type: 'playing' }, instruction: 'Lance et arrête la lecture globale avec la barre d\'espace.', shortcut: 'Espace' },
-    { kind: 'quiz', question: 'Une scène, c\'est quoi ?', choices: ['Une colonne de clips', 'Une ligne de clips lancés ensemble', 'Un plugin'], answer: 1, explain: 'Une scène est une **ligne** : un clic lance tous ses clips.' },
+    { kind: 'quiz', question: 'Qu\'est-ce qu\'une scène dans la vue Session ?', choices: ['Une colonne de clips', 'Une ligne de clips lancés ensemble', 'Un plugin'], answer: 1, explain: 'Une scène est une **ligne** : un clic lance tous ses clips.' },
     { kind: 'link', title: 'Manuel officiel : l\'écran Session', url: MANUAL + 'session-view/', note: 'Chapitre 7 « écran Session » : 7.1 Clips d\'écran Session, 7.2 Pistes et Scènes.' },
   ],
   unlocksCards: ['sc-play-stop', 'sc-launch', 'sc-new-midi-clip', 'sc-new-scene', 'sc-capture-scene'],

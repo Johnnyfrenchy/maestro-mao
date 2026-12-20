@@ -114,7 +114,7 @@ const l7: Lesson = {
     { kind: 'play', instruction: 'Joue La mineur (**La Do Mi**), puis Fa en ne bougeant qu\'un doigt : **La Do Fa**.', notes: [57, 60, 65], mode: 'together', showTarget: true },
     { kind: 'text', title: 'Le rythme harmonique', body: 'C\'est la vitesse à laquelle les accords changent. Un accord toutes les 2 mesures : calme, majestueux (trailer, acte 1). Un accord par temps : urgence, élan (acte 3).\n\nAstuce de trailer : garder **le même rythme d\'accords** mais l\'accélérer au climax.' },
     { kind: 'action', instruction: 'Dans Live, crée un clip de 8 mesures avec ta progression enrichie. Essaie l\'outil MIDI **Stacks** (panneau Générer) : il propose des accords tout faits que tu peux enchaîner. Puis fais une version où les accords changent **deux fois plus vite**.', hint: '`Ctrl+Entrée` applique l\'outil MIDI actif. Écoute les deux versions et note l\'émotion de chacune.' },
-    { kind: 'quiz', question: 'Pour passer de La mineur (La Do Mi) à Fa de façon fluide, tu…', choices: ['Sautes toute la main sur Fa La Do', 'Gardes La et Do, et montes Mi vers Fa', 'Joues seulement la basse'], answer: 1, explain: 'Notes communes immobiles, un seul petit mouvement : c\'est une conduite des voix douce.' },
+    { kind: 'quiz', question: 'Comment passer de La mineur (La Do Mi) à Fa de façon fluide ?', choices: ['Sauter toute la main sur Fa La Do', 'Garder La et Do, et monter le Mi vers Fa', 'Jouer seulement la basse'], answer: 1, explain: 'Notes communes immobiles, un seul petit mouvement : c\'est une conduite des voix douce.' },
   ],
   unlocksCards: [],
 };
@@ -129,7 +129,7 @@ const l8: Lesson = {
     { kind: 'play', instruction: 'Joue ce motif de trois notes : **La, Do, Si**.', notes: [57, 60, 59], mode: 'sequence', showTarget: true },
     { kind: 'play', instruction: 'Maintenant transpose-le une tierce plus haut, dans la gamme : **Do, Mi, Ré**.', notes: [60, 64, 62], mode: 'sequence', showTarget: true },
     { kind: 'action', instruction: 'Dans Live, enregistre un motif de 3 à 5 notes. Duplique-le dans le clip et transforme chaque copie : plus haut (`Haut`), plus long (`Shift+Droite`), fin modifiée. Tu obtiens une phrase de 4 mesures.', shortcut: 'Shift+Droite', hint: 'Garde le Mode Gamme activé : la transposition par degrés reste dans la tonalité.' },
-    { kind: 'quiz', question: 'Après un grand saut vers le haut, une mélodie équilibrée…', choices: ['Fait un autre grand saut vers le haut', 'Redescend par petits pas', 'S\'arrête'], answer: 1, explain: 'Le saut crée une tension, le retour par pas la résout.' },
+    { kind: 'quiz', question: 'Après un grand saut vers le haut, que fait une mélodie équilibrée ?', choices: ['Elle fait un autre grand saut vers le haut', 'Elle redescend par petits pas', 'Elle s\'arrête'], answer: 1, explain: 'Le saut crée une tension, le retour par pas la résout.' },
   ],
   unlocksCards: [],
 };
@@ -145,7 +145,7 @@ const l9: Lesson = {
     { kind: 'action', instruction: 'Maintenant **efface** pour sculpter : au début, supprime presque tout (garde une nappe et un piano). Laisse les éléments entrer un par un vers le climax. Après le climax, retire à nouveau pour la retombée.', shortcut: 'Suppr', hint: 'Sélectionne une zone sur une piste dans la timeline et `Suppr` : seule cette portion disparaît. `Ctrl+E` coupe un clip à la sélection.' },
     { kind: 'text', title: 'Le pouvoir d\'effacer', body: 'Ton morceau sonne petit ou faible ? Le réflexe est d\'ajouter. Souvent, il faut **retirer** : chaque partie ajoutée oblige les autres à se battre pour l\'attention.\n\nTeste : coupe une piste (`0` ou l\'activateur) pendant 8 mesures avant le climax. Le retour sera deux fois plus fort.' },
     { kind: 'quiz', question: 'Dans la méthode par soustraction, par quoi commences-tu ?', choices: ['L\'intro, note par note', 'La section la plus dense (le climax)', 'L\'outro'], answer: 1, explain: 'Le climax d\'abord, puis on retire pour créer ce qui le précède et le suit.' },
-    { kind: 'quiz', question: 'Ton refrain manque de puissance. Premier réflexe à tester ?', choices: ['Ajouter trois pistes', 'Retirer des éléments juste avant pour créer du contraste', 'Monter le Main à +6 dB'], answer: 1, explain: 'Le contraste fait la puissance. Le vide avant rend le plein énorme.' },
+    { kind: 'quiz', question: 'Ton refrain manque de puissance. Quel est le premier réflexe à tester ?', choices: ['Ajouter trois pistes', 'Retirer des éléments juste avant pour créer du contraste', 'Monter le Main à +6 dB'], answer: 1, explain: 'Le contraste fait la puissance. Le vide avant rend le plein énorme.' },
   ],
   unlocksCards: [],
 };

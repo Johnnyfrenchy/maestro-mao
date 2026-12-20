@@ -173,7 +173,7 @@ const lesson3: Lesson = {
     },
     {
       kind: 'quiz',
-      question: 'Sur quelle sorte de note termine la **question** ?',
+      question: 'Sur quelle sorte de note se termine une phrase **question** ?',
       choices: ['Une note instable, qui laisse en suspens', 'Toujours le Do', 'N\'importe quelle note, aucune règle'],
       answer: 0,
       explain: 'La question reste ouverte, sur Ré ou Fa par exemple. C\'est la réponse qui retombe sur une note de repos.',
