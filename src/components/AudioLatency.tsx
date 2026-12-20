@@ -1,7 +1,7 @@
 // Réglages du son : moteur natif rapide (WASAPI) et mesure de la latence de la WebView.
 import { useEffect, useState } from 'preact/hooks';
 import { audioLatencyMs, ensureAudio } from '../core/audio';
-import { nativeStatus, onNativeChange, setNativeEnabled } from '../core/nativePiano';
+import { nativeStatus, onNativeChange, setNativeEnabled, setNativeExclusive } from '../core/nativePiano';
 import { getVolume, setVolume } from '../core/bridge';
 
 export function AudioLatency() {
@@ -30,6 +30,19 @@ export function AudioLatency() {
               : st.ready ? (st.enabled ? `Moteur rapide actif (son Windows WASAPI, partagé avec Live${st.output ? ` : ${st.output}` : ''}).` : 'Moteur rapide prêt, mais désactivé.')
               : 'Chargement du piano rapide…'}
           </p>
+          {st.enabled && !st.error && (
+            <>
+              <label class="row">
+                <input type="checkbox" checked={st.exclusive} onChange={(e) => setNativeExclusive((e.currentTarget as HTMLInputElement).checked)} />
+                Mode exclusif (le plus réactif, comme Live en ASIO)
+              </label>
+              <p class="small muted" style={{ margin: 0 }}>
+                Maestro prend ta carte son pour lui seul : plus de mixeur Windows, donc beaucoup moins de délai. Pendant ce temps,
+                les autres applis (navigateur, YouTube…) n'ont plus de son sur cette carte. Si Live l'utilise déjà, Maestro repasse
+                tout seul en mode partagé. Décoche-le avant de jouer dans Live.
+              </p>
+            </>
+          )}
         </>
       )}
       {!(st.available && st.enabled && st.ready) && (

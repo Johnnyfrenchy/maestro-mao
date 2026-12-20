@@ -6,6 +6,7 @@ let ready = false;
 let error: string | null = null;
 let output: string | null = null;
 let enabled = localStorage.getItem('maestro.nativeSound') !== 'off';
+let exclusive = localStorage.getItem('maestro.exclusive') === 'on';
 const listeners = new Set<() => void>();
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -16,7 +17,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 export const nativeAvailable = () => isTauri;
 export const nativeActive = () => isTauri && ready && enabled;
 export const nativeEnabled = () => enabled;
-export const nativeStatus = () => ({ ready, error, output, enabled, available: isTauri });
+export const nativeStatus = () => ({ ready, error, output, enabled, exclusive, available: isTauri });
 export function onNativeChange(f: () => void) { listeners.add(f); return () => listeners.delete(f); }
 const changed = () => listeners.forEach((f) => f());
 
@@ -29,6 +30,7 @@ export function setNativeEnabled(v: boolean) {
 /** Attend que le moteur natif ait chargé ses échantillons (quelques secondes au démarrage). */
 export async function startNative() {
   if (!isTauri) return;
+  if (exclusive) invoke('piano_set_exclusive', { on: true }).catch(() => {});
   for (let i = 0; i < 120 && !ready; i++) {
     try {
       const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
@@ -61,4 +63,20 @@ export function nativeSetDrumMode(on: boolean) {
 /** Volume général du moteur natif (0 à 2). */
 export function nativeSetVolume(volume: number) {
   if (isTauri) invoke('piano_set_volume', { volume }).catch(() => {});
+}
+
+/** Mode exclusif : Maestro prend la carte son pour lui seul (aussi rapide que Live en ASIO, mais les autres
+ *  applis n'ont plus de son sur cette carte). Relit l'état de la sortie une fois rouverte. */
+export function setNativeExclusive(on: boolean) {
+  exclusive = on;
+  localStorage.setItem('maestro.exclusive', on ? 'on' : 'off');
+  changed();
+  if (!isTauri) return;
+  invoke('piano_set_exclusive', { on }).catch(() => {});
+  setTimeout(async () => {
+    try {
+      const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
+      output = s.output; changed();
+    } catch { /* rien */ }
+  }, 1500);
 }
