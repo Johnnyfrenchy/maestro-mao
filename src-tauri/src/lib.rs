@@ -45,6 +45,7 @@ pub fn run() {
             piano::piano_set_volume,
             piano::piano_set_exclusive,
             piano::piano_set_block,
+            piano::piano_set_asio,
             update::update_install,
             save_to_documents,
             open_documents_folder,

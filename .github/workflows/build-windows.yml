@@ -23,6 +23,22 @@ jobs:
           workspaces: src-tauri
       - run: npm ci
       - run: npm test
+      # SDK ASIO de Steinberg pour la sortie ASIO (cpal). asio-sys sait le télécharger, mais son extraction
+      # PowerShell échoue sur les runners : on le prépare ici et on lui indique le dossier.
+      - name: SDK ASIO
+        shell: bash
+        run: |
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/asiosdk.zip" https://www.steinberg.net/asiosdk
+          7z x -y -o"$RUNNER_TEMP/asiosdk" "$RUNNER_TEMP/asiosdk.zip" > /dev/null
+          dir=$(dirname "$(find "$RUNNER_TEMP/asiosdk" -type d -name common | head -1)")
+          ls "$dir"
+          win=$(cygpath -w "$dir")
+          echo "CPAL_ASIO_DIR=$win" >> "$GITHUB_ENV"
+          # Le SDK 2.3.4 inclut « host/pc/asiolist.h » depuis sa racine : on ajoute la racine aux chemins d'en-têtes
+          # du compilateur (CL, lu par cl.exe) et de bindgen. Le clang du runner est plus ancien que celui qu'attend
+          # la bibliothèque standard de Visual Studio : on l'autorise quand même (bindgen ne fait que lire les en-têtes).
+          echo "CL=/I\"$win\"" >> "$GITHUB_ENV"
+          echo "BINDGEN_EXTRA_CLANG_ARGS=-I$(cygpath -m "$dir") -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" >> "$GITHUB_ENV"
       # Sur main : construit l'installeur et le publie dans une Release « vX.Y.Z » (version de tauri.conf.json).
       - name: Construire et publier la release
         if: github.event_name != 'pull_request'
