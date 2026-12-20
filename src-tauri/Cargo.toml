@@ -1,6 +1,6 @@
 [package]
 name = "maestro"
-version = "0.15.2"
+version = "0.15.3"
 description = "Maestro : apprendre Ableton Live, le clavier et la composition"
 edition = "2021"
 

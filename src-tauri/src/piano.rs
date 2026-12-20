@@ -455,12 +455,30 @@ fn start_lowlat(_engine: &Arc<Mutex<Engine>>) -> Result<(), String> {
 
 /// Décrit la sortie faible latence pour les réglages (appelé par lowlat.rs à chaque ouverture).
 #[allow(dead_code)]
-pub(crate) fn set_output_info(sr: f64, period: u32, raw: bool) {
+pub(crate) fn set_output_info(sr: f64, period: u32, raw: bool, exclusive: bool, excl_err: Option<String>) {
     if let Some(p) = get() {
-        let ms = period as f64 * 1000.0 / sr;
-        let raw = if raw { ", sans effets Windows" } else { "" };
-        *p.output.lock().unwrap() = Some(format!("faible latence, {:.1} ms par bloc{raw}", ms).replace('.', ","));
+        let ms = format!("{:.1}", period as f64 * 1000.0 / sr).replace('.', ",");
+        let text = if exclusive {
+            format!("mode exclusif, {ms} ms par bloc")
+        } else {
+            let raw = if raw { ", sans effets Windows" } else { "" };
+            let refused = match excl_err {
+                Some(e) => format!(" ; mode exclusif refusé : {e}"),
+                None => String::new(),
+            };
+            format!("partagé, {ms} ms par bloc{raw}{refused}")
+        };
+        *p.output.lock().unwrap() = Some(text);
     }
+}
+
+/// Mode exclusif : Maestro prend la carte son pour lui seul (plus rapide, mais les autres applis n'ont plus de son).
+#[tauri::command]
+pub fn piano_set_exclusive(on: bool) {
+    #[cfg(windows)]
+    crate::lowlat::set_exclusive(on);
+    #[cfg(not(windows))]
+    let _ = on;
 }
 
 fn start_cpal(engine: &Arc<Mutex<Engine>>) -> Result<cpal::Stream, String> {
