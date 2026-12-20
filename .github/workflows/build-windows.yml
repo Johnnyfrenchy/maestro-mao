@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           curl -L --fail --retry 3 -o "$RUNNER_TEMP/asiosdk.zip" https://www.steinberg.net/asiosdk
-          unzip -q -o "$RUNNER_TEMP/asiosdk.zip" -d "$RUNNER_TEMP/asiosdk"
+          7z x -y -o"$RUNNER_TEMP/asiosdk" "$RUNNER_TEMP/asiosdk.zip" > /dev/null
           dir=$(dirname "$(find "$RUNNER_TEMP/asiosdk" -type d -name common | head -1)")
           ls "$dir"
           echo "CPAL_ASIO_DIR=$(cygpath -w "$dir")" >> "$GITHUB_ENV"
