@@ -283,9 +283,8 @@ unsafe fn play(
     }
     // Partagé : deux périodes d'avance, assez pour ne pas craquer, sans retard inutile.
     // Exclusif : Windows demande un tampon entier à chaque réveil.
-    // Avec une grande période (10 ms, pilotes qui refusent les petites), une période et demie suffit : le réveil
-    // arrive juste après chaque lecture de Windows, qui ne reviendra pas avant une période entière.
-    let ahead = if c.period * 1000 >= c.sample_rate * 5 { c.period * 3 / 2 } else { c.period * 2 };
+    // Partagé : deux périodes d'avance (avec une et demie, la Scarlett grésillait à intervalle régulier).
+    let ahead = c.period * 2;
     let target = if c.exclusive { c.buffer } else { ahead.min(c.buffer) };
     let mut tmp: Vec<f32> = vec![0.0; c.buffer as usize * c.channels];
     let bytes_per_sample = c.fmt.bytes();
