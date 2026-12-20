@@ -7,6 +7,7 @@ let error: string | null = null;
 let output: string | null = null;
 let enabled = localStorage.getItem('maestro.nativeSound') !== 'off';
 let exclusive = localStorage.getItem('maestro.exclusive') === 'on';
+let block = Number(localStorage.getItem('maestro.block') ?? '256') || 256;
 const listeners = new Set<() => void>();
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -17,7 +18,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 export const nativeAvailable = () => isTauri;
 export const nativeActive = () => isTauri && ready && enabled;
 export const nativeEnabled = () => enabled;
-export const nativeStatus = () => ({ ready, error, output, enabled, exclusive, available: isTauri });
+export const nativeStatus = () => ({ ready, error, output, enabled, exclusive, block, available: isTauri });
 export function onNativeChange(f: () => void) { listeners.add(f); return () => listeners.delete(f); }
 const changed = () => listeners.forEach((f) => f());
 
@@ -30,6 +31,7 @@ export function setNativeEnabled(v: boolean) {
 /** Attend que le moteur natif ait chargé ses échantillons (quelques secondes au démarrage). */
 export async function startNative() {
   if (!isTauri) return;
+  invoke('piano_set_block', { frames: block }).catch(() => {});
   if (exclusive) invoke('piano_set_exclusive', { on: true }).catch(() => {});
   for (let i = 0; i < 120 && !ready; i++) {
     try {
@@ -73,6 +75,20 @@ export function setNativeExclusive(on: boolean) {
   changed();
   if (!isTauri) return;
   invoke('piano_set_exclusive', { on }).catch(() => {});
+  refreshOutput();
+}
+
+/** Taille de bloc du mode exclusif (128 = le plus réactif, 512 = le plus stable). */
+export function setNativeBlock(frames: number) {
+  block = frames;
+  localStorage.setItem('maestro.block', String(frames));
+  changed();
+  if (!isTauri) return;
+  invoke('piano_set_block', { frames }).catch(() => {});
+  refreshOutput();
+}
+
+function refreshOutput() {
   setTimeout(async () => {
     try {
       const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');

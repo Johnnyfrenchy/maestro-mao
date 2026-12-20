@@ -53,7 +53,7 @@ pub struct Piano {
     pub direct: AtomicBool,
     pub error: Mutex<Option<String>>,
     /// Filtre du bac à sable : pour chaque note jouée, les notes entendues (vide = ignorée).
-    map: Mutex<Option<Vec<Vec<u8>>>>,
+    map: Mutex<Option<Arc<Vec<Vec<u8>>>>>,
     /// Mode batterie : les touches du clavier jouent des sons de batterie.
     drum_mode: AtomicBool,
     output: Mutex<Option<String>>,
@@ -459,7 +459,7 @@ pub(crate) fn set_output_info(sr: f64, period: u32, raw: bool, exclusive: bool, 
     if let Some(p) = get() {
         let ms = format!("{:.1}", period as f64 * 1000.0 / sr).replace('.', ",");
         let text = if exclusive {
-            format!("mode exclusif, {ms} ms par bloc")
+            format!("mode exclusif, {period} échantillons, {ms} ms par bloc")
         } else {
             let raw = if raw { ", sans effets Windows" } else { "" };
             let refused = match excl_err {
@@ -470,6 +470,15 @@ pub(crate) fn set_output_info(sr: f64, period: u32, raw: bool, exclusive: bool, 
         };
         *p.output.lock().unwrap() = Some(text);
     }
+}
+
+/// Taille de bloc du mode exclusif (128, 256, 512…) : plus petit = plus réactif, plus grand = plus stable.
+#[tauri::command]
+pub fn piano_set_block(frames: u32) {
+    #[cfg(windows)]
+    crate::lowlat::set_block(frames);
+    #[cfg(not(windows))]
+    let _ = frames;
 }
 
 /// Mode exclusif : Maestro prend la carte son pour lui seul (plus rapide, mais les autres applis n'ont plus de son).
@@ -571,7 +580,7 @@ pub fn handle_midi(bytes: &[u8]) {
     let map = p.map.lock().ok().and_then(|m| m.clone());
     let Ok(mut e) = p.engine.lock() else { return };
     match status {
-        0x90 if on => e.key_on(bytes[1], bytes[2], map.as_ref()),
+        0x90 if on => e.key_on(bytes[1], bytes[2], map.as_deref()),
         0x80 | 0x90 => e.key_off(bytes[1]),
         _ => {
             drop(e);
@@ -634,7 +643,7 @@ pub fn piano_set_direct(on: bool) {
 #[tauri::command]
 pub fn piano_set_map(map: Option<Vec<Vec<u8>>>) {
     if let Some(p) = get() {
-        *p.map.lock().unwrap() = map.filter(|m| m.len() == 128);
+        *p.map.lock().unwrap() = map.filter(|m| m.len() == 128).map(Arc::new);
         if let Ok(mut e) = p.engine.lock() {
             e.all_off();
         }

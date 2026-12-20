@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "maestro"
-version = "0.15.3"
+version = "0.15.4"
 dependencies = [
  "cpal",
  "midir",

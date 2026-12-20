@@ -1,7 +1,7 @@
 // Réglages du son : moteur natif rapide (WASAPI) et mesure de la latence de la WebView.
 import { useEffect, useState } from 'preact/hooks';
 import { audioLatencyMs, ensureAudio } from '../core/audio';
-import { nativeStatus, onNativeChange, setNativeEnabled, setNativeExclusive } from '../core/nativePiano';
+import { nativeStatus, onNativeChange, setNativeBlock, setNativeEnabled, setNativeExclusive } from '../core/nativePiano';
 import { getVolume, setVolume } from '../core/bridge';
 
 export function AudioLatency() {
@@ -41,6 +41,17 @@ export function AudioLatency() {
                 les autres applis (navigateur, YouTube…) n'ont plus de son sur cette carte. Si Live l'utilise déjà, Maestro repasse
                 tout seul en mode partagé. Décoche-le avant de jouer dans Live.
               </p>
+              {st.exclusive && (
+                <label class="row">
+                  Taille du bloc
+                  <select value={String(st.block)} onChange={(e) => setNativeBlock(Number((e.currentTarget as HTMLSelectElement).value))}>
+                    <option value="128">128 (le plus réactif)</option>
+                    <option value="256">256 (conseillé)</option>
+                    <option value="512">512 (le plus stable)</option>
+                  </select>
+                  <span class="small muted">Si le son craque, monte d'un cran, comme la taille du tampon dans Live.</span>
+                </label>
+              )}
             </>
           )}
         </>

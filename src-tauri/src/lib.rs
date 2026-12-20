@@ -44,6 +44,7 @@ pub fn run() {
             piano::piano_set_drum_mode,
             piano::piano_set_volume,
             piano::piano_set_exclusive,
+            piano::piano_set_block,
             update::update_install,
             save_to_documents,
             open_documents_folder,
