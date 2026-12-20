@@ -32,7 +32,12 @@ export function setNativeEnabled(v: boolean) {
 export async function startNative() {
   if (!isTauri) return;
   invoke('piano_set_block', { frames: block }).catch(() => {});
-  if (exclusive) invoke('piano_set_exclusive', { on: true }).catch(() => {});
+  applyExclusive();
+  // Le mode exclusif bloque le son des autres applis (YouTube, navigateur, Live…) : Maestro ne garde la carte son
+  // que lorsqu'il est au premier plan, et la rend dès qu'on passe à une autre fenêtre.
+  addEventListener('focus', applyExclusive);
+  addEventListener('blur', applyExclusive);
+  document.addEventListener('visibilitychange', applyExclusive);
   for (let i = 0; i < 120 && !ready; i++) {
     try {
       const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
@@ -73,7 +78,16 @@ export function setNativeExclusive(on: boolean) {
   exclusive = on;
   localStorage.setItem('maestro.exclusive', on ? 'on' : 'off');
   changed();
+  applyExclusive();
+}
+
+let exclusiveSent: boolean | null = null;
+/** Exclusif seulement si l'option est cochée ET que la fenêtre de Maestro est au premier plan. */
+function applyExclusive() {
   if (!isTauri) return;
+  const on = exclusive && document.visibilityState === 'visible' && document.hasFocus();
+  if (on === exclusiveSent) return;
+  exclusiveSent = on;
   invoke('piano_set_exclusive', { on }).catch(() => {});
   refreshOutput();
 }

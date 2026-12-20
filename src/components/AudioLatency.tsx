@@ -37,9 +37,9 @@ export function AudioLatency() {
                 Mode exclusif (le plus réactif, comme Live en ASIO)
               </label>
               <p class="small muted" style={{ margin: 0 }}>
-                Maestro prend ta carte son pour lui seul : plus de mixeur Windows, donc beaucoup moins de délai. Pendant ce temps,
-                les autres applis (navigateur, YouTube…) n'ont plus de son sur cette carte. Si Live l'utilise déjà, Maestro repasse
-                tout seul en mode partagé. Décoche-le avant de jouer dans Live.
+                Maestro prend ta carte son pour lui seul : plus de mixeur Windows, donc beaucoup moins de délai. Il ne la garde que
+                quand sa fenêtre est au premier plan : dès que tu passes à YouTube, Live ou une autre fenêtre, il la rend et repasse
+                en mode partagé. Si une autre appli affiche une erreur de son, clique ailleurs que dans Maestro puis relance la lecture.
               </p>
               {st.exclusive && (
                 <label class="row">
