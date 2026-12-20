@@ -68,7 +68,9 @@ pub async fn update_install(app: AppHandle, url: String) -> Result<(), String> {
     })
     .await
     .map_err(|e| e.to_string())??;
-    std::process::Command::new(&path).spawn().map_err(|e| format!("Lancement de l'installeur impossible : {e}"))?;
+    // /P : installation « passive » (barre de progression, aucune question) ; /UPDATE : installe par-dessus
+    // sans proposer de désinstaller l'ancienne version ; /R : relance Maestro à la fin.
+    std::process::Command::new(&path).args(["/P", "/UPDATE", "/R"]).spawn().map_err(|e| format!("Lancement de l'installeur impossible : {e}"))?;
     app.exit(0);
     Ok(())
 }
