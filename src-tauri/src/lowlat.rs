@@ -10,7 +10,7 @@
 //! En cas d'échec, piano.rs revient à cpal.
 
 use crate::piano::Engine;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use windows::core::{w, Interface, GUID};
@@ -31,6 +31,14 @@ static WANT_EXCLUSIVE: AtomicBool = AtomicBool::new(false);
 
 pub fn set_exclusive(on: bool) {
     WANT_EXCLUSIVE.store(on, Ordering::SeqCst);
+}
+
+/// Taille de bloc visée en mode exclusif (échantillons), comme la « taille du tampon » de Live.
+/// La période minimale du pilote est souvent trop courte pour tenir sans craquements.
+static BLOCK: AtomicU32 = AtomicU32::new(256);
+
+pub fn set_block(frames: u32) {
+    BLOCK.store(frames.clamp(64, 2048), Ordering::SeqCst);
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -127,17 +135,20 @@ unsafe fn open_exclusive() -> Result<Client, String> {
     let (mut def, mut min) = (0i64, 0i64);
     probe.GetDevicePeriod(Some(&mut def), Some(&mut min)).map_err(e("période"))?;
     drop(probe);
+    // Période demandée : la taille de bloc choisie, jamais sous le minimum du pilote.
+    let block = BLOCK.load(Ordering::SeqCst);
+    let wanted = ((block as f64 * 10_000_000.0 / sr as f64) as i64).max(min);
     let init = |period: i64| -> Result<IAudioClient, windows::core::Error> {
         let c: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
         c.Initialize(AUDCLNT_SHAREMODE_EXCLUSIVE, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, period, period, &wf.Format, None)?;
         Ok(c)
     };
-    let client = match init(min) {
+    let client = match init(wanted) {
         Ok(c) => c,
         Err(x) if x.code() == AUDCLNT_E_BUFFER_SIZE_NOT_ALIGNED => {
             // Le pilote veut une taille alignée : on reprend celle qu'il propose.
             let c: IAudioClient = device.Activate(CLSCTX_ALL, None).map_err(e("IAudioClient"))?;
-            let _ = c.Initialize(AUDCLNT_SHAREMODE_EXCLUSIVE, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, min, min, &wf.Format, None);
+            let _ = c.Initialize(AUDCLNT_SHAREMODE_EXCLUSIVE, AUDCLNT_STREAMFLAGS_EVENTCALLBACK, wanted, wanted, &wf.Format, None);
             let frames = c.GetBufferSize().map_err(e("tampon"))?;
             drop(c);
             let period = (10_000_000.0 * frames as f64 / sr as f64 + 0.5) as i64;
@@ -278,11 +289,12 @@ unsafe fn play(
     if let Some(t) = tx.take() {
         let _ = t.send(Ok(()));
     }
+    let block = BLOCK.load(Ordering::SeqCst);
     crate::piano::set_output_info(c.sample_rate as f64, c.period, c.raw, c.exclusive, excl_err);
 
     loop {
-        if WANT_EXCLUSIVE.load(Ordering::Relaxed) != want_excl {
-            break; // l'utilisateur a changé de mode : on rouvre
+        if WANT_EXCLUSIVE.load(Ordering::Relaxed) != want_excl || (c.exclusive && BLOCK.load(Ordering::Relaxed) != block) {
+            break; // l'utilisateur a changé de mode ou de taille de bloc : on rouvre
         }
         if WaitForSingleObject(event, 200) != WAIT_OBJECT_0 {
             // Plus de réveil : la sortie a peut-être disparu.
