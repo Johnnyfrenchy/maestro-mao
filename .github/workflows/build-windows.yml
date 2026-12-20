@@ -35,9 +35,10 @@ jobs:
           win=$(cygpath -w "$dir")
           echo "CPAL_ASIO_DIR=$win" >> "$GITHUB_ENV"
           # Le SDK 2.3.4 inclut « host/pc/asiolist.h » depuis sa racine : on ajoute la racine aux chemins d'en-têtes
-          # du compilateur (CL, lu par cl.exe) et de bindgen.
+          # du compilateur (CL, lu par cl.exe) et de bindgen. Le clang du runner est plus ancien que celui qu'attend
+          # la bibliothèque standard de Visual Studio : on l'autorise quand même (bindgen ne fait que lire les en-têtes).
           echo "CL=/I\"$win\"" >> "$GITHUB_ENV"
-          echo "BINDGEN_EXTRA_CLANG_ARGS=-I$(cygpath -m "$dir")" >> "$GITHUB_ENV"
+          echo "BINDGEN_EXTRA_CLANG_ARGS=-I$(cygpath -m "$dir") -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" >> "$GITHUB_ENV"
       # Sur main : construit l'installeur et le publie dans une Release « vX.Y.Z » (version de tauri.conf.json).
       - name: Construire et publier la release
         if: github.event_name != 'pull_request'
