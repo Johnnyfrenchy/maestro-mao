@@ -32,7 +32,12 @@ jobs:
           7z x -y -o"$RUNNER_TEMP/asiosdk" "$RUNNER_TEMP/asiosdk.zip" > /dev/null
           dir=$(dirname "$(find "$RUNNER_TEMP/asiosdk" -type d -name common | head -1)")
           ls "$dir"
-          echo "CPAL_ASIO_DIR=$(cygpath -w "$dir")" >> "$GITHUB_ENV"
+          win=$(cygpath -w "$dir")
+          echo "CPAL_ASIO_DIR=$win" >> "$GITHUB_ENV"
+          # Le SDK 2.3.4 inclut « host/pc/asiolist.h » depuis sa racine : on ajoute la racine aux chemins d'en-têtes
+          # du compilateur (CL, lu par cl.exe) et de bindgen.
+          echo "CL=/I\"$win\"" >> "$GITHUB_ENV"
+          echo "BINDGEN_EXTRA_CLANG_ARGS=-I$(cygpath -m "$dir")" >> "$GITHUB_ENV"
       # Sur main : construit l'installeur et le publie dans une Release « vX.Y.Z » (version de tauri.conf.json).
       - name: Construire et publier la release
         if: github.event_name != 'pull_request'
