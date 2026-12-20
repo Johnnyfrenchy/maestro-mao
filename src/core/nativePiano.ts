@@ -4,6 +4,7 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 let ready = false;
 let error: string | null = null;
+let output: string | null = null;
 let enabled = localStorage.getItem('maestro.nativeSound') !== 'off';
 const listeners = new Set<() => void>();
 
@@ -15,7 +16,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 export const nativeAvailable = () => isTauri;
 export const nativeActive = () => isTauri && ready && enabled;
 export const nativeEnabled = () => enabled;
-export const nativeStatus = () => ({ ready, error, enabled, available: isTauri });
+export const nativeStatus = () => ({ ready, error, output, enabled, available: isTauri });
 export function onNativeChange(f: () => void) { listeners.add(f); return () => listeners.delete(f); }
 const changed = () => listeners.forEach((f) => f());
 
@@ -30,8 +31,8 @@ export async function startNative() {
   if (!isTauri) return;
   for (let i = 0; i < 120 && !ready; i++) {
     try {
-      const s = await invoke<{ ready: boolean; error: string | null }>('piano_status');
-      ready = s.ready; error = s.error;
+      const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
+      ready = s.ready; error = s.error; output = s.output;
       if (ready || error) break;
     } catch (e) { error = String(e); break; }
     await new Promise((r) => setTimeout(r, 500));
@@ -45,4 +46,19 @@ export function setDirect(on: boolean) {
 
 export function nativePlay(messages: number[][]) {
   if (isTauri && messages.length) invoke('piano_play', { messages }).catch(() => {});
+}
+
+/** Filtre du bac à sable appliqué par le moteur natif : 128 listes de notes entendues, ou null. */
+export function nativeSetMap(map: number[][] | null) {
+  if (isTauri) invoke('piano_set_map', { map }).catch(() => {});
+}
+
+/** Mode batterie : le moteur natif joue la batterie sur toutes les touches. */
+export function nativeSetDrumMode(on: boolean) {
+  if (isTauri) invoke('piano_set_drum_mode', { on }).catch(() => {});
+}
+
+/** Volume général du moteur natif (0 à 2). */
+export function nativeSetVolume(volume: number) {
+  if (isTauri) invoke('piano_set_volume', { volume }).catch(() => {});
 }
