@@ -6,7 +6,10 @@ let ready = false;
 let error: string | null = null;
 let output: string | null = null;
 let enabled = localStorage.getItem('maestro.nativeSound') !== 'off';
-let exclusive = localStorage.getItem('maestro.exclusive') === 'on';
+/** Pilote de sortie : 'asio' (comme Live), 'shared' (Windows partagé) ou 'exclusive' (Windows exclusif). */
+export type Driver = 'asio' | 'shared' | 'exclusive';
+let driver: Driver = (localStorage.getItem('maestro.driver') as Driver | null)
+  ?? (localStorage.getItem('maestro.exclusive') === 'on' ? 'exclusive' : 'asio');
 let block = Number(localStorage.getItem('maestro.block') ?? '256') || 256;
 const listeners = new Set<() => void>();
 
@@ -18,7 +21,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 export const nativeAvailable = () => isTauri;
 export const nativeActive = () => isTauri && ready && enabled;
 export const nativeEnabled = () => enabled;
-export const nativeStatus = () => ({ ready, error, output, enabled, exclusive, block, available: isTauri });
+export const nativeStatus = () => ({ ready, error, output, enabled, driver, block, available: isTauri });
 export function onNativeChange(f: () => void) { listeners.add(f); return () => listeners.delete(f); }
 const changed = () => listeners.forEach((f) => f());
 
@@ -32,12 +35,12 @@ export function setNativeEnabled(v: boolean) {
 export async function startNative() {
   if (!isTauri) return;
   invoke('piano_set_block', { frames: block }).catch(() => {});
-  applyExclusive();
-  // Le mode exclusif bloque le son des autres applis (YouTube, navigateur, Live…) : Maestro ne garde la carte son
-  // que lorsqu'il est au premier plan, et la rend dès qu'on passe à une autre fenêtre.
-  addEventListener('focus', applyExclusive);
-  addEventListener('blur', applyExclusive);
-  document.addEventListener('visibilitychange', applyExclusive);
+  applyDriver();
+  // L'ASIO (un seul programme à la fois, Live compris) et le mode exclusif (plus de son ailleurs) ne servent que lorsque
+  // Maestro est au premier plan : dès qu'on passe à une autre fenêtre, il rend la carte son et repasse par Windows.
+  addEventListener('focus', applyDriver);
+  addEventListener('blur', applyDriver);
+  document.addEventListener('visibilitychange', applyDriver);
   for (let i = 0; i < 120 && !ready; i++) {
     try {
       const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
@@ -72,27 +75,30 @@ export function nativeSetVolume(volume: number) {
   if (isTauri) invoke('piano_set_volume', { volume }).catch(() => {});
 }
 
-/** Mode exclusif : Maestro prend la carte son pour lui seul (aussi rapide que Live en ASIO, mais les autres
- *  applis n'ont plus de son sur cette carte). Relit l'état de la sortie une fois rouverte. */
-export function setNativeExclusive(on: boolean) {
-  exclusive = on;
-  localStorage.setItem('maestro.exclusive', on ? 'on' : 'off');
+/** Change de pilote de sortie et relit l'état de la sortie une fois rouverte. */
+export function setNativeDriver(d: Driver) {
+  driver = d;
+  localStorage.setItem('maestro.driver', d);
   changed();
-  applyExclusive();
+  applyDriver();
 }
 
-let exclusiveSent: boolean | null = null;
-/** Exclusif seulement si l'option est cochée ET que la fenêtre de Maestro est au premier plan. */
-function applyExclusive() {
+let sent = '';
+/** ASIO ou exclusif seulement si choisi ET que la fenêtre de Maestro est au premier plan. */
+function applyDriver() {
   if (!isTauri) return;
-  const on = exclusive && document.visibilityState === 'visible' && document.hasFocus();
-  if (on === exclusiveSent) return;
-  exclusiveSent = on;
-  invoke('piano_set_exclusive', { on }).catch(() => {});
+  const front = document.visibilityState === 'visible' && document.hasFocus();
+  const asio = driver === 'asio' && front;
+  const excl = driver === 'exclusive' && front;
+  const key = `${asio}/${excl}`;
+  if (key === sent) return;
+  sent = key;
+  invoke('piano_set_asio', { on: asio }).catch(() => {});
+  invoke('piano_set_exclusive', { on: excl }).catch(() => {});
   refreshOutput();
 }
 
-/** Taille de bloc du mode exclusif (128 = le plus réactif, 512 = le plus stable). */
+/** Taille de bloc en ASIO et en mode exclusif (128 = le plus réactif, 512 = le plus stable). */
 export function setNativeBlock(frames: number) {
   block = frames;
   localStorage.setItem('maestro.block', String(frames));
@@ -102,11 +108,14 @@ export function setNativeBlock(frames: number) {
   refreshOutput();
 }
 
+/** Relit l'état de la sortie quelques fois (l'ouverture de l'ASIO peut prendre une ou deux secondes). */
 function refreshOutput() {
-  setTimeout(async () => {
-    try {
-      const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
-      output = s.output; changed();
-    } catch { /* rien */ }
-  }, 1500);
+  for (const ms of [600, 1500, 4000]) {
+    setTimeout(async () => {
+      try {
+        const s = await invoke<{ ready: boolean; error: string | null; output: string | null }>('piano_status');
+        output = s.output; changed();
+      } catch { /* rien */ }
+    }, ms);
+  }
 }

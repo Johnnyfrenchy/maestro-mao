@@ -23,7 +23,9 @@ symphonia = { version = "0.5", default-features = false, features = ["mp3"] }
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 # Sortie audio faible latence (IAudioClient3) : même version que celle utilisée par cpal.
+# cpal avec ASIO (SDK Steinberg téléchargé à la compilation) : sortie directe comme Live.
 [target.'cfg(windows)'.dependencies]
+cpal = { version = "0.15", features = ["asio"] }
 windows = { version = "0.54", features = [
     "Win32_Foundation",
     "Win32_Media_Audio",

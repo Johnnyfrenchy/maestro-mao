@@ -1,7 +1,7 @@
 //! Piano natif à faible latence : les notes du Launchkey partent directement du thread MIDI
 //! vers la sortie audio WASAPI (cpal), sans passer par l'interface (WebView).
 //! Échantillons Salamander (CC-BY 3.0) décodés au démarrage, silence de début coupé, volume normalisé.
-//! Sous Windows, la sortie passe par lowlat.rs (période WASAPI minimale) ; cpal sert de secours.
+//! Sous Windows, la sortie passe par ASIO quand c'est possible (comme Live), sinon par lowlat.rs (WASAPI) ; cpal sert de secours.
 //! Le moteur joue aussi la batterie (pads canal 10, mode batterie) et applique le filtre du bac à sable
 //! (gamme verrouillée, accords à une touche) pour que rien ne repasse par l'interface.
 
@@ -57,6 +57,8 @@ pub struct Piano {
     /// Mode batterie : les touches du clavier jouent des sons de batterie.
     drum_mode: AtomicBool,
     output: Mutex<Option<String>>,
+    /// État de la sortie ASIO : texte si elle joue, « !raison » si elle a été refusée, rien sinon.
+    asio: Mutex<Option<String>>,
 }
 
 static PIANO: OnceLock<Piano> = OnceLock::new();
@@ -400,6 +402,7 @@ pub fn init(app: &AppHandle) {
         map: Mutex::new(None),
         drum_mode: AtomicBool::new(false),
         output: Mutex::new(None),
+        asio: Mutex::new(None),
     });
     let dir = app.path().resource_dir().map(|d| d.join("piano")).ok();
     std::thread::spawn(move || {
@@ -421,6 +424,10 @@ pub fn init(app: &AppHandle) {
                 Err(e) => return set_err(e),
             },
         };
+        #[cfg(windows)]
+        if _stream.is_none() {
+            spawn_asio_manager(engine.clone());
+        }
         if let Some(d) = dir {
             let samples = load_samples(&d);
             if samples.is_empty() {
@@ -475,6 +482,7 @@ pub(crate) fn set_output_info(sr: f64, period: u32, raw: bool, exclusive: bool, 
 /// Taille de bloc du mode exclusif (128, 256, 512…) : plus petit = plus réactif, plus grand = plus stable.
 #[tauri::command]
 pub fn piano_set_block(frames: u32) {
+    ASIO_BLOCK.store(frames.clamp(32, 2048), Ordering::SeqCst);
     #[cfg(windows)]
     crate::lowlat::set_block(frames);
     #[cfg(not(windows))]
@@ -493,59 +501,187 @@ pub fn piano_set_exclusive(on: bool) {
 fn start_cpal(engine: &Arc<Mutex<Engine>>) -> Result<cpal::Stream, String> {
     let host = cpal::default_host();
     let device = host.default_output_device().ok_or("Aucune sortie audio")?;
+    open_stream(&device, engine, 256, None).map(|(s, _, _)| s)
+}
+
+/// Remplit un tampon flottant depuis le moteur (un par flux).
+struct Filler {
+    eng: Arc<Mutex<Engine>>,
+    tmp: Vec<f32>,
+    channels: usize,
+}
+
+impl Filler {
+    fn fill(&mut self, n: usize) -> &[f32] {
+        self.tmp.resize(n, 0.0);
+        match self.eng.lock() {
+            Ok(mut e) => e.render(&mut self.tmp, self.channels),
+            Err(_) => self.tmp.iter_mut().for_each(|x| *x = 0.0),
+        }
+        &self.tmp
+    }
+}
+
+/// Ouvre un flux de sortie cpal (WASAPI ou ASIO) qui lit le moteur. Renvoie le flux, sa fréquence et son bloc.
+fn open_stream(
+    device: &cpal::Device,
+    engine: &Arc<Mutex<Engine>>,
+    block: u32,
+    lost: Option<Arc<AtomicBool>>,
+) -> Result<(cpal::Stream, f64, Option<u32>), String> {
     let config = device.default_output_config().map_err(|e| e.to_string())?;
     let channels = config.channels() as usize;
-    engine.lock().unwrap().set_sample_rate(config.sample_rate().0 as f64);
+    let sr = config.sample_rate().0 as f64;
     let mut cfg: cpal::StreamConfig = config.config();
-    // Petit tampon si le pilote l'accepte (sinon on garde celui de Windows).
+    // Bloc demandé si le pilote l'accepte (sinon on garde le sien).
+    let mut fixed = None;
     if let cpal::SupportedBufferSize::Range { min, max } = config.buffer_size() {
-        let want = 256u32.clamp(*min, *max);
+        let want = block.clamp(*min, *max);
         cfg.buffer_size = cpal::BufferSize::Fixed(want);
+        fixed = Some(want);
     }
     let build = |cfg: &cpal::StreamConfig| -> Result<cpal::Stream, String> {
         let eng = engine.clone();
-        let err_fn = |e| eprintln!("audio : {e}");
+        let lost = lost.clone();
+        let err_fn = move |e| {
+            eprintln!("audio : {e}");
+            if let Some(l) = &lost {
+                l.store(true, Ordering::SeqCst);
+            }
+        };
+        let mut f = Filler { eng, tmp: Vec::new(), channels };
         match config.sample_format() {
             cpal::SampleFormat::F32 => device.build_output_stream(
                 cfg,
                 move |data: &mut [f32], _| {
-                    if let Ok(mut e) = eng.lock() {
-                        e.render(data, channels)
-                    } else {
-                        data.iter_mut().for_each(|x| *x = 0.0)
+                    let n = data.len();
+                    data.copy_from_slice(f.fill(n));
+                },
+                err_fn,
+                None,
+            ),
+            cpal::SampleFormat::I16 => device.build_output_stream(
+                cfg,
+                move |data: &mut [i16], _| {
+                    let n = data.len();
+                    for (o, x) in data.iter_mut().zip(f.fill(n)) {
+                        *o = (x.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
                     }
                 },
                 err_fn,
                 None,
             ),
-            cpal::SampleFormat::I16 => {
-                let mut tmp: Vec<f32> = Vec::new();
-                device.build_output_stream(
-                    cfg,
-                    move |data: &mut [i16], _| {
-                        tmp.resize(data.len(), 0.0);
-                        if let Ok(mut e) = eng.lock() {
-                            e.render(&mut tmp, channels)
-                        }
-                        for (o, x) in data.iter_mut().zip(tmp.iter()) {
-                            *o = (x.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
-                        }
-                    },
-                    err_fn,
-                    None,
-                )
-            }
+            cpal::SampleFormat::I32 => device.build_output_stream(
+                cfg,
+                move |data: &mut [i32], _| {
+                    let n = data.len();
+                    for (o, x) in data.iter_mut().zip(f.fill(n)) {
+                        *o = (x.clamp(-1.0, 1.0) as f64 * i32::MAX as f64) as i32;
+                    }
+                },
+                err_fn,
+                None,
+            ),
             f => return Err(format!("Format audio non géré : {f:?}")),
         }
         .map_err(|e| e.to_string())
     };
-    let stream = build(&cfg).or_else(|_| {
-        let mut c2 = cfg.clone();
-        c2.buffer_size = cpal::BufferSize::Default;
-        build(&c2)
-    })?;
+    let (stream, fixed) = match build(&cfg) {
+        Ok(s) => (s, fixed),
+        Err(_) => {
+            let mut c2 = cfg.clone();
+            c2.buffer_size = cpal::BufferSize::Default;
+            (build(&c2)?, None)
+        }
+    };
+    if let Ok(mut e) = engine.lock() {
+        e.set_sample_rate(sr);
+    }
     stream.play().map_err(|e| e.to_string())?;
-    Ok(stream)
+    Ok((stream, sr, fixed))
+}
+
+// ---------------------------------------------------------------------------
+// ASIO : sortie directe vers la carte son, comme Live. Le pilote ASIO (Focusrite…) n'accepte souvent qu'un
+// programme à la fois : Maestro ne le prend que si sa fenêtre est au premier plan et que Live est fermé.
+// Le reste du temps, la sortie Windows (lowlat.rs) joue. YouTube & co passent par Windows et gardent le son.
+// ---------------------------------------------------------------------------
+
+/// L'interface veut l'ASIO (option cochée et fenêtre au premier plan).
+static ASIO_WANTED: AtomicBool = AtomicBool::new(false);
+static ASIO_BLOCK: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(256);
+
+#[tauri::command]
+pub fn piano_set_asio(on: bool) {
+    ASIO_WANTED.store(on, Ordering::SeqCst);
+}
+
+#[cfg(windows)]
+fn asio_device() -> Result<(cpal::Device, String), String> {
+    let host = cpal::host_from_id(cpal::HostId::Asio).map_err(|e| format!("ASIO indisponible : {e}"))?;
+    let devices: Vec<cpal::Device> = host.output_devices().map_err(|e| e.to_string())?.collect();
+    // Les pilotes ASIO « génériques » (ASIO4ALL, FL Studio…) passent eux-mêmes par Windows : on préfère celui de la carte.
+    let generic = |n: &str| {
+        let n = n.to_lowercase();
+        ["asio4all", "fl studio", "generic", "realtek"].iter().any(|g| n.contains(g))
+    };
+    let mut best: Option<(cpal::Device, String)> = None;
+    for d in devices {
+        let name = d.name().unwrap_or_default();
+        if best.is_none() || (best.as_ref().map(|(_, n)| generic(n)).unwrap_or(false) && !generic(&name)) {
+            best = Some((d, name));
+        }
+    }
+    best.ok_or_else(|| "aucun pilote ASIO installé".into())
+}
+
+/// Surveille les conditions et bascule entre ASIO et la sortie Windows.
+#[cfg(windows)]
+fn spawn_asio_manager(engine: Arc<Mutex<Engine>>) {
+    std::thread::spawn(move || {
+        let mut current: Option<(cpal::Stream, u32)> = None;
+        let lost = Arc::new(AtomicBool::new(false));
+        let mut retry_at = std::time::Instant::now();
+        loop {
+            let want = ASIO_WANTED.load(Ordering::SeqCst) && !crate::live::LIVE_RUNNING.load(Ordering::SeqCst);
+            let block = ASIO_BLOCK.load(Ordering::SeqCst);
+            let broken = lost.swap(false, Ordering::SeqCst);
+            if current.is_some() && (!want || broken || current.as_ref().map(|c| c.1) != Some(block)) {
+                current = None; // libère le pilote ASIO
+                crate::lowlat::set_paused(false);
+                set_asio_info(None);
+                if broken {
+                    retry_at = std::time::Instant::now() + std::time::Duration::from_secs(3);
+                }
+            }
+            if want && current.is_none() && std::time::Instant::now() >= retry_at {
+                // La sortie Windows se tait d'abord : les deux ne doivent pas lire le moteur en même temps.
+                crate::lowlat::set_paused(true);
+                std::thread::sleep(std::time::Duration::from_millis(40));
+                match asio_device().and_then(|(d, name)| open_stream(&d, &engine, block, Some(lost.clone())).map(|r| (r, name))) {
+                    Ok(((stream, sr, fixed), name)) => {
+                        let frames = fixed.unwrap_or(block);
+                        let ms = format!("{:.1}", frames as f64 * 1000.0 / sr).replace('.', ",");
+                        set_asio_info(Some(format!("ASIO ({name}), {frames} échantillons, {ms} ms par bloc")));
+                        current = Some((stream, block));
+                    }
+                    Err(e) => {
+                        crate::lowlat::set_paused(false);
+                        set_asio_info(Some(format!("!{e}")));
+                        retry_at = std::time::Instant::now() + std::time::Duration::from_secs(5);
+                    }
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    });
+}
+
+#[cfg(windows)]
+fn set_asio_info(text: Option<String>) {
+    if let Some(p) = get() {
+        *p.asio.lock().unwrap() = text;
+    }
 }
 
 /// Son de batterie visé par une touche en mode batterie (comme drumNoteOf dans drums.ts) :
@@ -625,7 +761,14 @@ pub fn piano_status() -> PianoStatus {
         Some(p) => PianoStatus {
             ready: p.ready.load(Ordering::SeqCst),
             error: p.error.lock().unwrap().clone(),
-            output: p.output.lock().unwrap().clone(),
+            output: {
+                let base = p.output.lock().unwrap().clone();
+                match p.asio.lock().unwrap().clone() {
+                    Some(a) if !a.starts_with('!') => Some(a),
+                    Some(a) => Some(format!("{} ; ASIO refusé : {}", base.unwrap_or_default(), &a[1..])),
+                    None => base,
+                }
+            },
         },
         None => PianoStatus { ready: false, error: Some("non démarré".into()), output: None },
     }

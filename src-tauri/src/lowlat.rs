@@ -33,6 +33,13 @@ pub fn set_exclusive(on: bool) {
     WANT_EXCLUSIVE.store(on, Ordering::SeqCst);
 }
 
+/// Mise en pause pendant que la sortie ASIO joue (les deux ne doivent pas lire le moteur en même temps).
+static PAUSED: AtomicBool = AtomicBool::new(false);
+
+pub fn set_paused(on: bool) {
+    PAUSED.store(on, Ordering::SeqCst);
+}
+
 /// Taille de bloc visée en mode exclusif (échantillons), comme la « taille du tampon » de Live.
 /// La période minimale du pilote est souvent trop courte pour tenir sans craquements.
 static BLOCK: AtomicU32 = AtomicU32::new(256);
@@ -218,6 +225,10 @@ unsafe fn run(engine: Arc<Mutex<Engine>>, tx: Sender<Result<(), String>>) {
     let _ = AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut task);
     let mut tx = Some(tx);
     loop {
+        if PAUSED.load(Ordering::SeqCst) && tx.is_none() {
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            continue;
+        }
         let want_excl = WANT_EXCLUSIVE.load(Ordering::SeqCst);
         // Exclusif si demandé ; sinon (ou s'il est refusé) partagé, mode Raw d'abord, puis normal.
         let mut excl_err = None;
@@ -240,7 +251,9 @@ unsafe fn run(engine: Arc<Mutex<Engine>>, tx: Sender<Result<(), String>>) {
             }
         }
         // Sortie perdue (casque branché, carte son changée…) : on rouvre la sortie par défaut.
-        std::thread::sleep(std::time::Duration::from_millis(500));
+        if !PAUSED.load(Ordering::SeqCst) {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
     }
 }
 
@@ -270,9 +283,8 @@ unsafe fn play(
     }
     // Partagé : deux périodes d'avance, assez pour ne pas craquer, sans retard inutile.
     // Exclusif : Windows demande un tampon entier à chaque réveil.
-    // Avec une grande période (10 ms, pilotes qui refusent les petites), une période et demie suffit : le réveil
-    // arrive juste après chaque lecture de Windows, qui ne reviendra pas avant une période entière.
-    let ahead = if c.period * 1000 >= c.sample_rate * 5 { c.period * 3 / 2 } else { c.period * 2 };
+    // Partagé : deux périodes d'avance (avec une et demie, la Scarlett grésillait à intervalle régulier).
+    let ahead = c.period * 2;
     let target = if c.exclusive { c.buffer } else { ahead.min(c.buffer) };
     let mut tmp: Vec<f32> = vec![0.0; c.buffer as usize * c.channels];
     let bytes_per_sample = c.fmt.bytes();
@@ -293,6 +305,9 @@ unsafe fn play(
     crate::piano::set_output_info(c.sample_rate as f64, c.period, c.raw, c.exclusive, excl_err);
 
     loop {
+        if PAUSED.load(Ordering::Relaxed) {
+            break; // l'ASIO prend le relais
+        }
         if WANT_EXCLUSIVE.load(Ordering::Relaxed) != want_excl || (c.exclusive && BLOCK.load(Ordering::Relaxed) != block) {
             break; // l'utilisateur a changé de mode ou de taille de bloc : on rouvre
         }

@@ -1,7 +1,7 @@
 // Réglages du son : moteur natif rapide (WASAPI) et mesure de la latence de la WebView.
 import { useEffect, useState } from 'preact/hooks';
 import { audioLatencyMs, ensureAudio } from '../core/audio';
-import { nativeStatus, onNativeChange, setNativeBlock, setNativeEnabled, setNativeExclusive } from '../core/nativePiano';
+import { nativeStatus, onNativeChange, setNativeBlock, setNativeDriver, setNativeEnabled, type Driver } from '../core/nativePiano';
 import { getVolume, setVolume } from '../core/bridge';
 
 export function AudioLatency() {
@@ -27,21 +27,27 @@ export function AudioLatency() {
           </label>
           <p class="small muted" style={{ margin: 0 }}>
             {st.error ? `Moteur rapide indisponible : ${st.error}. Maestro utilise le son classique.`
-              : st.ready ? (st.enabled ? `Moteur rapide actif (son Windows WASAPI, partagé avec Live${st.output ? ` : ${st.output}` : ''}).` : 'Moteur rapide prêt, mais désactivé.')
+              : st.ready ? (st.enabled ? `Moteur rapide actif${st.output ? ` : ${st.output}` : ''}.` : 'Moteur rapide prêt, mais désactivé.')
               : 'Chargement du piano rapide…'}
           </p>
           {st.enabled && !st.error && (
             <>
               <label class="row">
-                <input type="checkbox" checked={st.exclusive} onChange={(e) => setNativeExclusive((e.currentTarget as HTMLInputElement).checked)} />
-                Mode exclusif (le plus réactif, comme Live en ASIO)
+                Sortie du son
+                <select value={st.driver} onChange={(e) => setNativeDriver((e.currentTarget as HTMLSelectElement).value as Driver)}>
+                  <option value="asio">ASIO, comme Live (conseillé)</option>
+                  <option value="shared">Windows partagé</option>
+                  <option value="exclusive">Windows exclusif</option>
+                </select>
               </label>
               <p class="small muted" style={{ margin: 0 }}>
-                Maestro prend ta carte son pour lui seul : plus de mixeur Windows, donc beaucoup moins de délai. Il ne la garde que
-                quand sa fenêtre est au premier plan : dès que tu passes à YouTube, Live ou une autre fenêtre, il la rend et repasse
-                en mode partagé. Si une autre appli affiche une erreur de son, clique ailleurs que dans Maestro puis relance la lecture.
+                {st.driver === 'asio'
+                  ? "Maestro parle directement à ta carte son, comme Live : très réactif, et YouTube garde le son. Un seul programme peut utiliser l'ASIO à la fois : Maestro ne le prend que quand sa fenêtre est au premier plan et que Live est fermé ; sinon il passe tout seul par Windows."
+                  : st.driver === 'exclusive'
+                    ? "Maestro prend la carte son pour lui seul quand sa fenêtre est au premier plan : réactif, mais les autres applis n'ont plus de son pendant ce temps."
+                    : "Le son passe par le mixeur de Windows : compatible avec tout, mais moins réactif."}
               </p>
-              {st.exclusive && (
+              {st.driver !== 'shared' && (
                 <label class="row">
                   Taille du bloc
                   <select value={String(st.block)} onChange={(e) => setNativeBlock(Number((e.currentTarget as HTMLSelectElement).value))}>
