@@ -1,9 +1,13 @@
 //! Piano natif à faible latence : les notes du Launchkey partent directement du thread MIDI
 //! vers la sortie audio WASAPI (cpal), sans passer par l'interface (WebView).
-//! Échantillons Salamander (CC-BY 3.0) décodés au démarrage, silence de début coupé.
+//! Échantillons Salamander (CC-BY 3.0) décodés au démarrage, silence de début coupé, volume normalisé.
+//! Sous Windows, la sortie passe par lowlat.rs (période WASAPI minimale) ; cpal sert de secours.
+//! Le moteur joue aussi la batterie (pads canal 10, mode batterie) et applique le filtre du bac à sable
+//! (gamme verrouillée, accords à une touche) pour que rien ne repasse par l'interface.
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use std::path::Path;
+use crate::drums::{DrumVoice, MAX_DRUMS};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use tauri::{AppHandle, Manager};
@@ -28,12 +32,18 @@ struct Voice {
     age: u64,
 }
 
-struct Engine {
+pub(crate) struct Engine {
     samples: Vec<Sample>,
     voices: Vec<Voice>,
+    drums: Vec<DrumVoice>,
     out_sr: f64,
     pedal: bool,
     clock: u64,
+    /// Volume général réglé par l'utilisateur (1 = normal).
+    master: f32,
+    /// Notes réellement jouées pour chaque touche (filtre du bac à sable).
+    sounding: Vec<Vec<u8>>,
+    noise: u32,
 }
 
 pub struct Piano {
@@ -42,6 +52,11 @@ pub struct Piano {
     /// Le thread MIDI joue lui-même les notes du clavier (sinon c'est l'interface qui décide).
     pub direct: AtomicBool,
     pub error: Mutex<Option<String>>,
+    /// Filtre du bac à sable : pour chaque note jouée, les notes entendues (vide = ignorée).
+    map: Mutex<Option<Vec<Vec<u8>>>>,
+    /// Mode batterie : les touches du clavier jouent des sons de batterie.
+    drum_mode: AtomicBool,
+    output: Mutex<Option<String>>,
 }
 
 static PIANO: OnceLock<Piano> = OnceLock::new();
@@ -51,9 +66,64 @@ pub fn get() -> Option<&'static Piano> {
 }
 
 const MAX_VOICES: usize = 48;
-const VOLUME: f32 = 0.55;
+/// Gain d'une note à pleine vélocité, une fois les échantillons normalisés.
+const VOLUME: f32 = 0.75;
+/// Crête visée pour l'échantillon le plus fort après normalisation.
+const PEAK: f32 = 0.95;
 
 impl Engine {
+    pub(crate) fn set_sample_rate(&mut self, sr: f64) {
+        if (sr - self.out_sr).abs() < 0.5 {
+            return;
+        }
+        let k = self.out_sr / sr;
+        for v in self.voices.iter_mut() {
+            v.step *= k;
+        }
+        self.drums.clear();
+        self.out_sr = sr;
+    }
+
+    fn drum(&mut self, note: u8, velocity: u8) {
+        if self.drums.len() >= MAX_DRUMS {
+            self.drums.remove(0);
+        }
+        // Un charley fermé coupe le charley ouvert, comme sur une vraie batterie.
+        if matches!(note, 42 | 44) {
+            self.drums.retain(|d| d.note != 46);
+        }
+        self.noise = self.noise.wrapping_mul(1664525).wrapping_add(1013904223);
+        if let Some(d) = DrumVoice::new(note, velocity, self.out_sr as f32, self.noise | 1) {
+            self.drums.push(d);
+        }
+    }
+
+    /// Touche jouée avec le filtre du bac à sable.
+    fn key_on(&mut self, key: u8, velocity: u8, map: Option<&Vec<Vec<u8>>>) {
+        let out = match map.and_then(|m| m.get(key as usize)) {
+            Some(notes) => notes.clone(),
+            None => vec![key],
+        };
+        let prev = std::mem::take(&mut self.sounding[key as usize & 127]);
+        for n in prev {
+            self.note_off(n);
+        }
+        for &n in &out {
+            self.note_on(n, velocity);
+        }
+        self.sounding[key as usize & 127] = out;
+    }
+
+    fn key_off(&mut self, key: u8) {
+        let notes = std::mem::take(&mut self.sounding[key as usize & 127]);
+        if notes.is_empty() {
+            self.note_off(key);
+        }
+        for n in notes {
+            self.note_off(n);
+        }
+    }
+
     fn note_on(&mut self, note: u8, velocity: u8) {
         if self.samples.is_empty() {
             return;
@@ -84,7 +154,7 @@ impl Engine {
             sample: idx,
             pos: 0.0,
             step: ratio * s.sr / self.out_sr,
-            gain: vel.powf(1.6) * VOLUME,
+            gain: vel.powf(1.3) * VOLUME,
             held: true,
             sustained: false,
             release: 1.0,
@@ -118,6 +188,7 @@ impl Engine {
     }
 
     fn all_off(&mut self) {
+        self.sounding.iter_mut().for_each(|s| s.clear());
         let rel = fast_release(self.out_sr);
         for v in self.voices.iter_mut() {
             v.held = false;
@@ -127,7 +198,7 @@ impl Engine {
     }
 
     /// Remplit `out` (stéréo entrelacé, ou mono / multicanal : on copie L/R sur les deux premiers canaux).
-    fn render(&mut self, out: &mut [f32], channels: usize) {
+    pub(crate) fn render(&mut self, out: &mut [f32], channels: usize) {
         out.iter_mut().for_each(|x| *x = 0.0);
         let frames = out.len() / channels;
         let samples = &self.samples;
@@ -154,10 +225,33 @@ impl Engine {
             }
             true
         });
-        // Limiteur doux pour éviter la saturation quand on joue fort.
+        // Batterie (mono, sur les deux canaux).
+        self.drums.retain_mut(|d| {
+            for f in 0..frames {
+                let Some(x) = d.next() else { return false };
+                if channels == 1 {
+                    out[f] += x;
+                } else {
+                    out[f * channels] += x;
+                    out[f * channels + 1] += x;
+                }
+            }
+            true
+        });
+        // Volume, puis limiteur doux : transparent jusqu'à 0,8, arrondi au-delà (jamais plus de 1).
+        let m = self.master;
         for x in out.iter_mut() {
-            *x = x.tanh();
+            *x = soft_clip(*x * m);
         }
+    }
+}
+
+fn soft_clip(x: f32) -> f32 {
+    let a = x.abs();
+    if a <= 0.8 {
+        x
+    } else {
+        x.signum() * (0.8 + 0.2 * ((a - 0.8) / 0.2).tanh())
     }
 }
 
@@ -269,17 +363,43 @@ fn load_samples(dir: &Path) -> Vec<Sample> {
         }
     }
     out.sort_by_key(|s| s.midi);
+    normalize(&mut out);
     out
+}
+
+/// Les échantillons Salamander sont enregistrés bas : un même gain pour tous (l'équilibre entre notes est gardé),
+/// de façon que le plus fort atteigne PEAK.
+fn normalize(samples: &mut [Sample]) {
+    let peak = samples.iter().flat_map(|s| s.data.iter()).fold(0f32, |m, x| m.max(x.abs()));
+    if peak > 1e-4 {
+        let g = PEAK / peak;
+        for s in samples.iter_mut() {
+            s.data.iter_mut().for_each(|x| *x *= g);
+        }
+    }
 }
 
 /// Démarre le moteur : sortie audio + chargement des échantillons en arrière-plan.
 pub fn init(app: &AppHandle) {
-    let engine = Arc::new(Mutex::new(Engine { samples: vec![], voices: vec![], out_sr: 48000.0, pedal: false, clock: 0 }));
+    let engine = Arc::new(Mutex::new(Engine {
+        samples: vec![],
+        voices: vec![],
+        drums: vec![],
+        out_sr: 48000.0,
+        pedal: false,
+        clock: 0,
+        master: 1.0,
+        sounding: vec![Vec::new(); 128],
+        noise: 0x1234_5678,
+    }));
     let _ = PIANO.set(Piano {
         engine: engine.clone(),
         ready: AtomicBool::new(false),
         direct: AtomicBool::new(false),
         error: Mutex::new(None),
+        map: Mutex::new(None),
+        drum_mode: AtomicBool::new(false),
+        output: Mutex::new(None),
     });
     let dir = app.path().resource_dir().map(|d| d.join("piano")).ok();
     std::thread::spawn(move || {
@@ -288,68 +408,19 @@ pub fn init(app: &AppHandle) {
                 *p.error.lock().unwrap() = Some(e);
             }
         };
-        let host = cpal::default_host();
-        let Some(device) = host.default_output_device() else { return set_err("Aucune sortie audio".into()) };
-        let config = match device.default_output_config() {
-            Ok(c) => c,
-            Err(e) => return set_err(e.to_string()),
-        };
-        let channels = config.channels() as usize;
-        engine.lock().unwrap().out_sr = config.sample_rate().0 as f64;
-        let mut cfg: cpal::StreamConfig = config.config();
-        // Petit tampon si le pilote l'accepte (sinon on garde celui de Windows).
-        if let cpal::SupportedBufferSize::Range { min, max } = config.buffer_size() {
-            let want = 256u32.clamp(*min, *max);
-            cfg.buffer_size = cpal::BufferSize::Fixed(want);
-        }
-        let build = |cfg: &cpal::StreamConfig| -> Result<cpal::Stream, String> {
-            let eng = engine.clone();
-            let err_fn = |e| eprintln!("audio : {e}");
-            match config.sample_format() {
-                cpal::SampleFormat::F32 => device.build_output_stream(
-                    cfg,
-                    move |data: &mut [f32], _| {
-                        if let Ok(mut e) = eng.lock() {
-                            e.render(data, channels)
-                        } else {
-                            data.iter_mut().for_each(|x| *x = 0.0)
-                        }
-                    },
-                    err_fn,
-                    None,
-                ),
-                cpal::SampleFormat::I16 => {
-                    let mut tmp: Vec<f32> = Vec::new();
-                    device.build_output_stream(
-                        cfg,
-                        move |data: &mut [i16], _| {
-                            tmp.resize(data.len(), 0.0);
-                            if let Ok(mut e) = eng.lock() {
-                                e.render(&mut tmp, channels)
-                            }
-                            for (o, x) in data.iter_mut().zip(tmp.iter()) {
-                                *o = (x.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
-                            }
-                        },
-                        err_fn,
-                        None,
-                    )
+        // Sortie faible latence d'abord (Windows), cpal sinon. Le flux cpal doit rester vivant : on le garde ici.
+        let _stream = match start_lowlat(&engine) {
+            Ok(()) => None,
+            Err(why) => match start_cpal(&engine) {
+                Ok(s) => {
+                    if let Some(p) = get() {
+                        *p.output.lock().unwrap() = Some(format!("WASAPI standard ({why})"));
+                    }
+                    Some(s)
                 }
-                f => return Err(format!("Format audio non géré : {f:?}")),
-            }
-            .map_err(|e| e.to_string())
+                Err(e) => return set_err(e),
+            },
         };
-        let stream = match build(&cfg).or_else(|_| {
-            let mut c2 = cfg.clone();
-            c2.buffer_size = cpal::BufferSize::Default;
-            build(&c2)
-        }) {
-            Ok(s) => s,
-            Err(e) => return set_err(e),
-        };
-        if let Err(e) = stream.play() {
-            return set_err(e.to_string());
-        }
         if let Some(d) = dir {
             let samples = load_samples(&d);
             if samples.is_empty() {
@@ -360,32 +431,150 @@ pub fn init(app: &AppHandle) {
                 p.ready.store(true, Ordering::SeqCst);
             }
         }
-        // Le flux doit rester vivant : ce thread garde la main.
         loop {
             std::thread::park();
         }
     });
 }
 
+#[cfg(windows)]
+fn start_lowlat(engine: &Arc<Mutex<Engine>>) -> Result<(), String> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    crate::lowlat::spawn(engine.clone(), tx);
+    match rx.recv_timeout(std::time::Duration::from_secs(5)) {
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(e)) => Err(e),
+        Err(_) => Err("pas de réponse de la carte son".into()),
+    }
+}
+
+#[cfg(not(windows))]
+fn start_lowlat(_engine: &Arc<Mutex<Engine>>) -> Result<(), String> {
+    Err("hors Windows".into())
+}
+
+/// Décrit la sortie faible latence pour les réglages (appelé par lowlat.rs à chaque ouverture).
+#[allow(dead_code)]
+pub(crate) fn set_output_info(sr: f64, period: u32, raw: bool) {
+    if let Some(p) = get() {
+        let ms = period as f64 * 1000.0 / sr;
+        let raw = if raw { ", sans effets Windows" } else { "" };
+        *p.output.lock().unwrap() = Some(format!("faible latence, {:.1} ms par bloc{raw}", ms).replace('.', ","));
+    }
+}
+
+fn start_cpal(engine: &Arc<Mutex<Engine>>) -> Result<cpal::Stream, String> {
+    let host = cpal::default_host();
+    let device = host.default_output_device().ok_or("Aucune sortie audio")?;
+    let config = device.default_output_config().map_err(|e| e.to_string())?;
+    let channels = config.channels() as usize;
+    engine.lock().unwrap().set_sample_rate(config.sample_rate().0 as f64);
+    let mut cfg: cpal::StreamConfig = config.config();
+    // Petit tampon si le pilote l'accepte (sinon on garde celui de Windows).
+    if let cpal::SupportedBufferSize::Range { min, max } = config.buffer_size() {
+        let want = 256u32.clamp(*min, *max);
+        cfg.buffer_size = cpal::BufferSize::Fixed(want);
+    }
+    let build = |cfg: &cpal::StreamConfig| -> Result<cpal::Stream, String> {
+        let eng = engine.clone();
+        let err_fn = |e| eprintln!("audio : {e}");
+        match config.sample_format() {
+            cpal::SampleFormat::F32 => device.build_output_stream(
+                cfg,
+                move |data: &mut [f32], _| {
+                    if let Ok(mut e) = eng.lock() {
+                        e.render(data, channels)
+                    } else {
+                        data.iter_mut().for_each(|x| *x = 0.0)
+                    }
+                },
+                err_fn,
+                None,
+            ),
+            cpal::SampleFormat::I16 => {
+                let mut tmp: Vec<f32> = Vec::new();
+                device.build_output_stream(
+                    cfg,
+                    move |data: &mut [i16], _| {
+                        tmp.resize(data.len(), 0.0);
+                        if let Ok(mut e) = eng.lock() {
+                            e.render(&mut tmp, channels)
+                        }
+                        for (o, x) in data.iter_mut().zip(tmp.iter()) {
+                            *o = (x.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+                        }
+                    },
+                    err_fn,
+                    None,
+                )
+            }
+            f => return Err(format!("Format audio non géré : {f:?}")),
+        }
+        .map_err(|e| e.to_string())
+    };
+    let stream = build(&cfg).or_else(|_| {
+        let mut c2 = cfg.clone();
+        c2.buffer_size = cpal::BufferSize::Default;
+        build(&c2)
+    })?;
+    stream.play().map_err(|e| e.to_string())?;
+    Ok(stream)
+}
+
+/// Son de batterie visé par une touche en mode batterie (comme drumNoteOf dans drums.ts) :
+/// touches blanches = kick, caisse claire, charley fermé, ouvert, clap, tom bas, tom aigu ; Do aigu = crash.
+fn key_drum(note: u8) -> Option<u8> {
+    const KEY_DRUMS: [u8; 7] = [36, 38, 42, 46, 39, 45, 48];
+    const WHITE: [u8; 7] = [0, 2, 4, 5, 7, 9, 11];
+    if note % 12 == 0 && note >= 72 {
+        return Some(49);
+    }
+    WHITE.iter().position(|&w| w == note % 12).map(|i| KEY_DRUMS[i])
+}
+
 /// Appelé depuis le thread MIDI (aucun aller-retour par l'interface).
 pub fn handle_midi(bytes: &[u8]) {
     let Some(p) = get() else { return };
-    if !p.direct.load(Ordering::Relaxed) || !p.ready.load(Ordering::Relaxed) {
+    if !p.direct.load(Ordering::Relaxed) || !p.ready.load(Ordering::Relaxed) || bytes.len() < 3 {
         return;
     }
-    p.apply(bytes);
+    let status = bytes[0] & 0xF0;
+    let on = status == 0x90 && bytes[2] > 0;
+    // Pads (canal 10) : batterie. Mode batterie : toutes les touches jouent la batterie.
+    if bytes[0] & 0x0F == 9 || (p.drum_mode.load(Ordering::Relaxed) && matches!(status, 0x80 | 0x90)) {
+        let drum = if bytes[0] & 0x0F == 9 { Some(bytes[1]) } else { key_drum(bytes[1]) };
+        if let (true, Some(d)) = (on, drum) {
+            if let Ok(mut e) = p.engine.lock() {
+                e.drum(d, bytes[2]);
+            }
+        }
+        return;
+    }
+    let map = p.map.lock().ok().and_then(|m| m.clone());
+    let Ok(mut e) = p.engine.lock() else { return };
+    match status {
+        0x90 if on => e.key_on(bytes[1], bytes[2], map.as_ref()),
+        0x80 | 0x90 => e.key_off(bytes[1]),
+        _ => {
+            drop(e);
+            p.apply(bytes);
+        }
+    }
 }
 
 impl Piano {
+    /// Messages déjà prêts (notes entendues) : piano, ou batterie sur le canal 10.
     fn apply(&self, bytes: &[u8]) {
         if bytes.len() < 3 {
             return;
         }
-        // Canal 10 (pads de batterie) : pas de piano.
+        let Ok(mut e) = self.engine.lock() else { return };
         if bytes[0] & 0x0F == 9 {
+            if bytes[0] & 0xF0 == 0x90 && bytes[2] > 0 {
+                e.drum(bytes[1], bytes[2]);
+            }
             return;
         }
-        let Ok(mut e) = self.engine.lock() else { return };
         match bytes[0] & 0xF0 {
             0x90 if bytes[2] > 0 => e.note_on(bytes[1], bytes[2]),
             0x80 | 0x90 => e.note_off(bytes[1]),
@@ -400,13 +589,18 @@ impl Piano {
 pub struct PianoStatus {
     ready: bool,
     error: Option<String>,
+    output: Option<String>,
 }
 
 #[tauri::command]
 pub fn piano_status() -> PianoStatus {
     match get() {
-        Some(p) => PianoStatus { ready: p.ready.load(Ordering::SeqCst), error: p.error.lock().unwrap().clone() },
-        None => PianoStatus { ready: false, error: Some("non démarré".into()) },
+        Some(p) => PianoStatus {
+            ready: p.ready.load(Ordering::SeqCst),
+            error: p.error.lock().unwrap().clone(),
+            output: p.output.lock().unwrap().clone(),
+        },
+        None => PianoStatus { ready: false, error: Some("non démarré".into()), output: None },
     }
 }
 
@@ -415,6 +609,35 @@ pub fn piano_status() -> PianoStatus {
 pub fn piano_set_direct(on: bool) {
     if let Some(p) = get() {
         p.direct.store(on, Ordering::SeqCst);
+    }
+}
+
+/// Filtre du bac à sable : 128 listes (notes entendues pour chaque note jouée), ou rien pour le couper.
+#[tauri::command]
+pub fn piano_set_map(map: Option<Vec<Vec<u8>>>) {
+    if let Some(p) = get() {
+        *p.map.lock().unwrap() = map.filter(|m| m.len() == 128);
+        if let Ok(mut e) = p.engine.lock() {
+            e.all_off();
+        }
+    }
+}
+
+/// Mode batterie : les touches du clavier jouent la batterie.
+#[tauri::command]
+pub fn piano_set_drum_mode(on: bool) {
+    if let Some(p) = get() {
+        p.drum_mode.store(on, Ordering::SeqCst);
+    }
+}
+
+/// Volume général du moteur rapide (0 à 2, 1 = normal).
+#[tauri::command]
+pub fn piano_set_volume(volume: f32) {
+    if let Some(p) = get() {
+        if let Ok(mut e) = p.engine.lock() {
+            e.master = volume.clamp(0.0, 2.0);
+        }
     }
 }
 
@@ -437,5 +660,19 @@ mod tests {
         assert_eq!(note_from_name("Ds4"), Some(63));
         assert_eq!(note_from_name("A0"), Some(21));
         assert_eq!(note_from_name("C8"), Some(108));
+    }
+    #[test]
+    fn batterie_au_clavier() {
+        assert_eq!(key_drum(60), Some(36));
+        assert_eq!(key_drum(62), Some(38));
+        assert_eq!(key_drum(61), None);
+        assert_eq!(key_drum(72), Some(49));
+        assert_eq!(key_drum(71), Some(48));
+    }
+    #[test]
+    fn limiteur() {
+        assert_eq!(soft_clip(0.5), 0.5);
+        assert!(soft_clip(3.0) <= 1.0 && soft_clip(3.0) > 0.99);
+        assert!(soft_clip(-3.0) >= -1.0);
     }
 }

@@ -38,6 +38,7 @@ function trimLeadingSilence(buf: AudioBuffer): AudioBuffer {
 /** À appeler après un geste utilisateur (contrainte des navigateurs pour l'audio). */
 export async function ensureAudio(): Promise<void> {
   if (Tone.getContext().state !== 'running') await Tone.start();
+  if (!limiter) applyVolume();
   if (!loading) {
     loading = new Promise<void>((resolve) => {
       const urls = sampleUrls();
@@ -51,12 +52,29 @@ export async function ensureAudio(): Promise<void> {
           }
           const reverb = new Tone.Reverb({ decay: 2.2, wet: 0.18 }).toDestination();
           sampler = new Tone.Sampler({ urls: trimmed, release: 1.2, onload: () => resolve() }).connect(reverb);
+          // Les échantillons Salamander sont enregistrés bas : on remonte le piano (le limiteur général évite la saturation).
+          sampler.volume.value = 8;
           if (sampler.loaded) resolve();
         },
       });
     });
   }
   return loading;
+}
+
+// Volume général de l'interface (exemples, métronome, piano classique), avec un limiteur pour ne jamais saturer.
+let limiter: Tone.Limiter | null = null;
+let masterVolume = Number(typeof localStorage !== 'undefined' ? localStorage.getItem('maestro.volume') ?? '1' : '1') || 1;
+function applyVolume() {
+  if (!limiter) { limiter = new Tone.Limiter(-1); Tone.getDestination().chain(limiter); }
+  Tone.getDestination().volume.value = masterVolume <= 0.001 ? -Infinity : 20 * Math.log10(masterVolume);
+}
+export const getMasterVolume = () => masterVolume;
+/** Volume général, de 0 à 2 (1 = normal). */
+export function setMasterVolume(v: number) {
+  masterVolume = Math.max(0, Math.min(2, v));
+  localStorage.setItem('maestro.volume', String(masterVolume));
+  applyVolume();
 }
 
 /** Latence de l'audio telle que mesurée par le système (ms), pour les Réglages. */

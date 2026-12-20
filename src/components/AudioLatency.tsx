@@ -2,15 +2,23 @@
 import { useEffect, useState } from 'preact/hooks';
 import { audioLatencyMs, ensureAudio } from '../core/audio';
 import { nativeStatus, onNativeChange, setNativeEnabled } from '../core/nativePiano';
+import { getVolume, setVolume } from '../core/bridge';
 
 export function AudioLatency() {
   const [lat, setLat] = useState<{ base: number; output: number } | null>(null);
   const [st, setSt] = useState(nativeStatus());
+  const [vol, setVol] = useState(getVolume());
   useEffect(() => { const off = onNativeChange(() => setSt(nativeStatus())); return () => { off(); }; }, []);
   const measure = async () => { await ensureAudio(); setLat(audioLatencyMs()); };
   const total = lat ? lat.base + lat.output : 0;
   return (
     <div class="grid" style={{ gap: 6 }}>
+      <label class="row">
+        Volume
+        <input type="range" min={0} max={2} step={0.05} value={vol} style={{ flex: 1, maxWidth: 260 }}
+          onInput={(e) => { const v = Number((e.currentTarget as HTMLInputElement).value); setVol(v); setVolume(v); }} />
+        <strong>{Math.round(vol * 100)} %</strong>
+      </label>
       {st.available && (
         <>
           <label class="row">
@@ -19,7 +27,7 @@ export function AudioLatency() {
           </label>
           <p class="small muted" style={{ margin: 0 }}>
             {st.error ? `Moteur rapide indisponible : ${st.error}. Maestro utilise le son classique.`
-              : st.ready ? (st.enabled ? 'Moteur rapide actif (son Windows WASAPI, partagé avec Live).' : 'Moteur rapide prêt, mais désactivé.')
+              : st.ready ? (st.enabled ? `Moteur rapide actif (son Windows WASAPI, partagé avec Live${st.output ? ` : ${st.output}` : ''}).` : 'Moteur rapide prêt, mais désactivé.')
               : 'Chargement du piano rapide…'}
           </p>
         </>

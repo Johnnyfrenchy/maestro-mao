@@ -1,4 +1,7 @@
+mod drums;
 mod live;
+#[cfg(windows)]
+mod lowlat;
 mod midi;
 mod osc;
 mod piano;
@@ -37,6 +40,9 @@ pub fn run() {
             piano::piano_status,
             piano::piano_set_direct,
             piano::piano_play,
+            piano::piano_set_map,
+            piano::piano_set_drum_mode,
+            piano::piano_set_volume,
             update::update_install,
             save_to_documents,
             open_documents_folder,

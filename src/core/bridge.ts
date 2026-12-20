@@ -1,7 +1,7 @@
 // Relie le MIDI au son (le Launchkey joue le piano de l'app) et le clavier d'ordinateur au MIDI.
 import { midi } from './midi';
-import { ensureAudio, noteOff as toneOff, noteOn as toneOn } from './audio';
-import { nativeActive, nativePlay, onNativeChange, setDirect, startNative } from './nativePiano';
+import { ensureAudio, getMasterVolume, noteOff as toneOff, noteOn as toneOn, setMasterVolume } from './audio';
+import { nativeActive, nativePlay, nativeSetDrumMode, nativeSetMap, nativeSetVolume, onNativeChange, setDirect, startNative } from './nativePiano';
 import { drumHit, drumNoteOf } from './drums';
 
 let soundOn = localStorage.getItem('maestro.sound') !== 'off';
@@ -12,10 +12,23 @@ export function setSoundOn(v: boolean) {
   syncDirect();
 }
 
-/** Le thread MIDI natif joue-t-il lui-même le Launchkey ? Oui, sauf si l'interface doit transformer les notes. */
+/** Volume général (moteur natif + son de l'interface), de 0 à 2. */
+export const getVolume = getMasterVolume;
+export function setVolume(v: number) {
+  setMasterVolume(v);
+  nativeSetVolume(getMasterVolume());
+}
+
+/** Le thread MIDI natif joue-t-il lui-même le Launchkey ? Oui dès qu'il est prêt : il sait aussi appliquer
+ *  le filtre du bac à sable et jouer la batterie, donc les notes ne repassent jamais par l'interface. */
 let directOn = false;
 function syncDirect() {
-  directOn = nativeActive() && soundOn && !noteMap && drumMode === 0;
+  directOn = nativeActive() && soundOn;
+  if (nativeActive()) {
+    nativeSetMap(noteMap ? Array.from({ length: 128 }, (_, n) => noteMap!(n).filter((x) => x >= 0 && x <= 127)) : null);
+    nativeSetDrumMode(drumMode > 0);
+    nativeSetVolume(getMasterVolume());
+  }
   setDirect(directOn);
 }
 const noteOn = (n: number, v: number) => (nativeActive() ? nativePlay([[0x90, n, Math.max(1, v)]]) : toneOn(n, v));
@@ -40,13 +53,16 @@ export function startBridge() {
   startNative();
   midi.soundHook = (e) => {
     if (!soundOn) return;
+    // Notes, pads et pédale du Launchkey déjà joués par le moteur natif, directement depuis le thread MIDI.
+    if (directOn && e.device !== 'écran') return;
     // Pads de batterie (canal 10), ou tout le clavier en mode batterie : sons de batterie, pas de piano.
     if (e.channel === 10 || drumMode > 0) {
-      if (e.type === 'noteon') { const d = drumNoteOf(e); if (d !== null) drumHit(d, e.velocity); }
+      if (e.type === 'noteon') {
+        const d = drumNoteOf(e);
+        if (d !== null) { if (nativeActive()) nativePlay([[0x99, d, Math.max(1, e.velocity)]]); else drumHit(d, e.velocity); }
+      }
       return;
     }
-    // Notes du Launchkey déjà jouées par le moteur natif, directement depuis le thread MIDI.
-    if (directOn && e.device !== 'écran') return;
     if (e.type === 'noteon') {
       const out = noteMap ? noteMap(e.note) : [e.note];
       sounding.get(e.note)?.forEach(noteOff);
